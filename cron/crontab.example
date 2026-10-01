@@ -1,0 +1,79 @@
+# East Africa WMS — crontab example
+# Install with:  crontab -e
+# Adjust /var/www/wms to your actual install path.
+# All cron jobs log to storage/logs/cron.log.
+
+PHP=/usr/bin/php
+WMS=/var/www/wms
+
+# ── Every minute ─────────────────────────────────────────────────────────────
+# Process notification queue (email, SMS)
+* * * * * $PHP $WMS/cron/notification-queue.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Process webhook retry queue
+* * * * * $PHP $WMS/cron/webhook-retries.php >> $WMS/storage/logs/cron.log 2>&1
+
+# ── Every 5 minutes ──────────────────────────────────────────────────────────
+# Mobile-money callback retries and status queries
+*/5 * * * * $PHP $WMS/cron/momo-retries.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Tax invoice queue retry
+*/5 * * * * $PHP $WMS/cron/tax-invoice-queue.php >> $WMS/storage/logs/cron.log 2>&1
+
+# ── Hourly ────────────────────────────────────────────────────────────────────
+# IoT telemetry hourly rollups (no-op when iot_enabled=false)
+0 * * * * $PHP $WMS/cron/iot-rollups.php >> $WMS/storage/logs/cron.log 2>&1
+
+# ── Daily (2:00 AM tenant timezone — run at UTC+0 as approximation) ──────────
+# Generate rolling 30-day collection schedules
+0 2 * * * $PHP $WMS/cron/generate-schedules.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Auto-generate invoices for subscriptions due today
+5 2 * * * $PHP $WMS/cron/generate-invoices.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Dunning: email/SMS reminders for overdue invoices
+10 2 * * * $PHP $WMS/cron/dunning.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Payout batch retries
+15 2 * * * $PHP $WMS/cron/payout-retries.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Wallet integrity check (balance == ledger sum)
+20 2 * * * $PHP $WMS/cron/wallet-integrity.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Custody hash chain integrity check
+25 2 * * * $PHP $WMS/cron/custody-integrity.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Compliance and licence expiry reminders
+30 2 * * * $PHP $WMS/cron/compliance-reminders.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Driver licence, vehicle insurance, service date alerts
+35 2 * * * $PHP $WMS/cron/fleet-reminders.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Contract renewal reminders
+40 2 * * * $PHP $WMS/cron/contract-reminders.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Auto-suspend accounts overdue beyond grace period
+45 2 * * * $PHP $WMS/cron/auto-suspend.php >> $WMS/storage/logs/cron.log 2>&1
+
+# IoT raw telemetry purge (older than configured retention days)
+50 2 * * * $PHP $WMS/cron/iot-retention.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Clean up expired sessions and throttle buckets
+55 2 * * * $PHP $WMS/cron/cleanup.php >> $WMS/storage/logs/cron.log 2>&1
+
+# ── Weekly (Sunday 3:00 AM) ───────────────────────────────────────────────────
+# Reward points expiry
+0 3 * * 0 $PHP $WMS/cron/reward-expiry.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Collector quality score recalculation
+15 3 * * 0 $PHP $WMS/cron/collector-scores.php >> $WMS/storage/logs/cron.log 2>&1
+
+# ── Monthly (1st of month 4:00 AM) ───────────────────────────────────────────
+# Generate EPR monthly summaries
+0 4 1 * * $PHP $WMS/cron/epr-monthly.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Generate platform subscription invoices daily (catches missed runs)
+10 4 * * * $PHP $WMS/cron/generate-platform-invoices.php >> $WMS/storage/logs/cron.log 2>&1
+
+# Database backup (supplement with off-site backup solution)
+30 4 1 * * $PHP $WMS/cron/db-backup.php >> $WMS/storage/logs/cron.log 2>&1

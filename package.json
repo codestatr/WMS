@@ -1,0 +1,14 @@
+{
+  "name": "east-africa-wms",
+  "version": "1.0.0",
+  "description": "East Africa Waste Management System - frontend assets",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i public/css/app.css -o public/css/app.min.css --minify",
+    "watch": "tailwindcss -i public/css/app.css -o public/css/app.min.css --watch",
+    "dev": "tailwindcss -i public/css/app.css -o public/css/app.min.css"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.0"
+  }
+}

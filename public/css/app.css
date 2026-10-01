@@ -1,0 +1,479 @@
+/*
+ * East Africa WMS — Master stylesheet
+ * Built with Tailwind CSS.  Run: npm run build
+ *
+ * Architecture:
+ *  1. CSS custom properties (brand tokens + semantic tokens, light & dark)
+ *  2. Tailwind directives
+ *  3. Ethiopian/Amharic font loading (only for am/ti locales)
+ *  4. Global resets and accessibility helpers
+ *  5. Print styles
+ */
+
+/* ── 1. BRAND TOKENS & SEMANTIC TOKENS ───────────────────────────────────── */
+:root {
+  /* ── Neutral shell — only the sidebar keeps the green accent */
+  --brand-50:  248 250 252;
+  --brand-100: 241 245 249;
+  --brand-200: 226 232 240;
+  --brand-300: 148 163 184;
+  --brand-400: 100 116 139;
+  --brand-500:  71  85 105;
+  --brand-600:  51  65  85;
+  --brand-700:  30  41  59;
+  --brand-800:  15  23  42;
+  --brand-900:   2   6  23;
+  --brand-950:  15  23  42;
+
+  --bg:                  #F8FAFC;
+  --surface:             #FFFFFF;
+  --surface-border:      #E2E8F0;
+  --surface-tint:        #F1F5F9;
+  --surface-tint-border: #CBD5E1;
+  --text:                #0F172A;
+  --text-muted:          #475569;
+  --primary:             #0F172A;
+  --on-primary:          #FFFFFF;
+  --primary-hover:       #1E293B;
+  --link:                #0F172A;
+  --focus-ring:          #475569;
+  --input-border:        #64748B;
+  --chart-accent:         #287A54;
+  --success-bg:           #F0FDF4;
+  --success-text:         #15803D;
+  --success-border:       #BBF7D0;
+  --warning-bg:           #FFFBEB;
+  --warning-text:         #B45309;
+  --warning-border:       #FDE68A;
+  --danger-bg:            #FEF2F2;
+  --danger-text:          #B91C1C;
+  --danger-border:        #FECACA;
+  --info-bg:              #F0F9FF;
+  --info-text:            #0369A1;
+  --info-border:          #BAE6FD;
+  --neutral-bg:           #F9FAFB;
+  --neutral-text:         #374151;
+  --neutral-border:       #E5E7EB;
+  --danger-action:        #DC2626;
+  --danger-action-hover:  #B91C1C;
+  --on-danger-action:     #FFFFFF;
+  --danger-focus:          #EF4444;
+  --qr-ink:                #000000;
+
+  --sidebar-bg:          #14532D;
+  --sidebar-bg-dark:     #052E16;
+  --sidebar-text:        #FFFFFF;
+  --sidebar-active-bg:   #166534;
+  --sidebar-active-indicator: #86EFAC;
+
+  --topbar-bg:           #FFFFFF;
+  --topbar-border:       #E2E8F0;
+}
+
+/* ── DARK MODE ── driven by [data-theme="dark"] attribute ───────────────── */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:                  #181A17;
+  --surface:             #20231F;
+  --surface-border:      #41463E;
+  --surface-tint:        #292D27;
+  --surface-tint-border: #4B5148;
+  --text:                #F1F1E9;
+  --text-muted:          #C4C7BC;
+  --primary:             #F1F1E9;
+  --on-primary:          #20231F;
+  --primary-hover:       #D8DCCF;
+  --link:                #DDE8D7;
+  --focus-ring:          #D4E4CB;
+  --input-border:        #72796E;
+  --sidebar-bg:          #183D2B;
+  --sidebar-active-bg:   #264A36;
+  --topbar-bg:           #20231F;
+  --topbar-border:       #41463E;
+}
+
+/* Older screens still use a few Tailwind gray utilities; keep them legible in dark mode. */
+[data-theme="dark"] .bg-white { background-color: var(--surface) !important; }
+[data-theme="dark"] .bg-gray-50,
+[data-theme="dark"] .bg-gray-100,
+[data-theme="dark"] .bg-brand-50 { background-color: var(--surface-tint) !important; }
+[data-theme="dark"] .text-gray-900,
+[data-theme="dark"] .text-gray-800,
+[data-theme="dark"] .text-gray-700 { color: var(--text) !important; }
+[data-theme="dark"] .text-gray-600,
+[data-theme="dark"] .text-gray-500,
+[data-theme="dark"] .text-gray-400 { color: var(--text-muted) !important; }
+[data-theme="dark"] .border-gray-100,
+[data-theme="dark"] .border-gray-200,
+[data-theme="dark"] .border-gray-300,
+[data-theme="dark"] .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--surface-border) !important; }
+
+/* Auto dark mode fallback (no JS) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg:                  #181A17;
+    --surface:             #20231F;
+    --surface-border:      #41463E;
+    --surface-tint:        #292D27;
+    --surface-tint-border: #4B5148;
+    --text:                #F1F1E9;
+    --text-muted:          #C4C7BC;
+    --primary:             #F1F1E9;
+    --on-primary:          #20231F;
+    --primary-hover:       #D8DCCF;
+    --link:                #DDE8D7;
+    --focus-ring:          #D4E4CB;
+    --input-border:        #72796E;
+    --sidebar-bg:          #183D2B;
+    --sidebar-active-bg:   #264A36;
+    --topbar-bg:           #20231F;
+    --topbar-border:       #41463E;
+  }
+  :root:not([data-theme="light"]) .bg-white { background-color: var(--surface) !important; }
+  :root:not([data-theme="light"]) .bg-gray-50,
+  :root:not([data-theme="light"]) .bg-gray-100,
+  :root:not([data-theme="light"]) .bg-brand-50 { background-color: var(--surface-tint) !important; }
+  :root:not([data-theme="light"]) .text-gray-900,
+  :root:not([data-theme="light"]) .text-gray-800,
+  :root:not([data-theme="light"]) .text-gray-700 { color: var(--text) !important; }
+  :root:not([data-theme="light"]) .text-gray-600,
+  :root:not([data-theme="light"]) .text-gray-500,
+  :root:not([data-theme="light"]) .text-gray-400 { color: var(--text-muted) !important; }
+  :root:not([data-theme="light"]) .border-gray-100,
+  :root:not([data-theme="light"]) .border-gray-200,
+  :root:not([data-theme="light"]) .border-gray-300,
+  :root:not([data-theme="light"]) .divide-gray-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--surface-border) !important; }
+}
+
+/* ── 2. TAILWIND DIRECTIVES ──────────────────────────────────────────────── */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── 3. ETHIOPIC FONT (loaded only when locale is am or ti) ─────────────── */
+/* Self-hosted subsetted Noto Sans Ethiopic.  Files placed in public/fonts/. */
+@font-face {
+  font-family: 'Noto Sans Ethiopic';
+  src: url('/fonts/NotoSansEthiopic-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style:  normal;
+  font-display: swap;
+  unicode-range: U+1200-137F, U+1380-139F, U+2D80-2DDF, U+AB00-AB2F;
+}
+@font-face {
+  font-family: 'Noto Sans Ethiopic';
+  src: url('/fonts/NotoSansEthiopic-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style:  normal;
+  font-display: swap;
+  unicode-range: U+1200-137F, U+1380-139F, U+2D80-2DDF, U+AB00-AB2F;
+}
+
+/* ── 4. GLOBAL RESETS & ACCESSIBILITY ───────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg);
+  color:            var(--text);
+  font-family:      'Segoe UI', Tahoma, Arial, sans-serif;
+  line-height:      1.6;
+  font-size:        0.9375rem;
+}
+
+/* Staff dashboard: practical hierarchy, restrained surfaces and legible data. */
+.dashboard-page { max-width: 1680px; margin-inline: auto; }
+.dashboard-heading { display: flex; align-items: end; justify-content: space-between; padding: 0.15rem 0 0.25rem; }
+.dashboard-heading h1 { margin: 0; color: var(--text); font-size: 1.45rem; line-height: 1.3; font-weight: 600; }
+.dashboard-eyebrow { margin: 0 0 0.15rem; color: var(--text-muted); font-size: 0.75rem; font-weight: 600; }
+.dashboard-date { margin: 0.25rem 0 0; color: var(--text-muted); font-size: 0.8rem; }
+.dashboard-kpi { min-width: 0; min-height: 142px; padding: 1rem; text-decoration: none; box-shadow: none; border-radius: 0.45rem; }
+.dashboard-kpi:hover { background: var(--surface); }
+.dashboard-kpi-icon { display: inline-flex; width: 1.2rem; height: 1.2rem; color: var(--chart-accent); }
+.dashboard-kpi-icon svg { width: 100%; height: 100%; }
+.dashboard-kpi-label { margin: 0.25rem 0 0; color: var(--text-muted); font-size: 0.75rem; line-height: 1.35; }
+.dashboard-kpi-value { margin: 0; color: var(--text); font-size: clamp(1.12rem, 1.35vw, 1.45rem); line-height: 1.35; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dashboard-kpi-note { margin: 0.1rem 0 0; font-size: 0.72rem; line-height: 1.35; }
+.dashboard-page .card { border-radius: 0.45rem; box-shadow: none; }
+.dashboard-page canvas { display: block; width: 100%; }
+.dashboard-page h3 { color: var(--text); }
+.ui-icon { display: inline-block; width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.125em; }
+
+.brand-asset-slot {
+  display: inline-flex;
+  min-width: 4rem;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--sidebar-active-indicator);
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  color: inherit;
+  font-size: 0.65rem;
+  line-height: 1.2;
+  text-align: center;
+}
+.brand-asset-slot-auth { min-width: 8rem; min-height: 3.5rem; color: var(--text-muted); border-color: var(--surface-border); }
+.brand-asset-slot-sidebar { flex: 0 0 auto; }
+
+html, body { overflow-x: clip; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ethiopic locale body */
+[lang="am"] body,
+[lang="ti"] body,
+body[data-locale="am"],
+body[data-locale="ti"] {
+  font-family: 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+
+/* RTL layout */
+[dir="rtl"] {
+  direction: rtl;
+}
+
+/* ── Accessible focus ring ─ consistent, high-contrast ─────────────────── */
+:focus-visible {
+  outline:        2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Skip-to-main link (keyboard / screen reader) */
+.skip-link {
+  position:   absolute;
+  top:        -40px;
+  left:       0;
+  padding:    8px 16px;
+  background: var(--primary);
+  color:      var(--on-primary);
+  font-weight: 700;
+  z-index:    9999;
+  border-radius: 0 0 4px 4px;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+/* ── Staff dashboard sidebar ─────────────────────────────────────────────── */
+.sidebar {
+  background-color: var(--sidebar-bg);
+  color:            var(--sidebar-text);
+  width:            17rem;
+  min-height:       100vh;
+  flex-shrink:      0;
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.25rem 0;
+}
+
+.sidebar-group-title {
+  margin: 0;
+  padding: 0.5rem 0.875rem 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.72);
+}
+
+.sidebar-nav-item,
+.sidebar-portal-link {
+  display:         flex;
+  align-items:     center;
+  gap:             0.75rem;
+  padding:         0.7rem 0.9rem;
+  border-radius:   0.5rem;
+  color:           var(--sidebar-text);
+  text-decoration: none;
+  font-size:       0.875rem;
+  transition:      background-color 150ms, transform 150ms;
+}
+
+.sidebar-nav-item:hover,
+.sidebar-portal-link:hover {
+  background-color: rgba(255,255,255,0.08);
+}
+
+.sidebar-nav-item.active {
+  background-color: rgba(255,255,255,0.12);
+  box-shadow: inset 3px 0 0 var(--sidebar-active-indicator);
+  font-weight: 600;
+}
+
+.sidebar-brand-mark,
+.sidebar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.sidebar-brand-mark svg,
+.sidebar-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sidebar-portal-link {
+  margin: 0.25rem 0.5rem 0;
+  color: rgba(255,255,255,0.82);
+}
+
+/* ── Top bar ────────────────────────────────────────────────────────────── */
+.topbar {
+  background-color: var(--topbar-bg);
+  border-bottom:    1px solid var(--topbar-border);
+  color:            var(--text);
+  height:           3.5rem;
+  display:          flex;
+  align-items:      center;
+  padding:          0 1.25rem;
+  gap:              1rem;
+  position:         sticky;
+  top:              0;
+  z-index:          40;
+}
+
+.wordmark {
+  color: var(--text);
+}
+
+/* ── Customer portal top nav ────────────────────────────────────────────── */
+.portal-nav {
+  background-color: var(--topbar-bg);
+  border-bottom:    2px solid var(--topbar-border);
+}
+
+/* ── Wordmark ────────────────────────────────────────────────────────────── */
+.wordmark {
+  font-size:   1.25rem;
+  font-weight: 700;
+  color:       var(--primary);
+  text-decoration: none;
+}
+
+/* ── Toast notifications ─────────────────────────────────────────────────── */
+.toast-container {
+  position: fixed;
+  bottom:   1.5rem;
+  right:    1.5rem;
+  z-index:  9000;
+  display:  flex;
+  flex-direction: column;
+  gap:      0.5rem;
+  max-width: 360px;
+}
+
+.toast {
+  display:       flex;
+  align-items:   flex-start;
+  gap:           0.75rem;
+  padding:       0.75rem 1rem;
+  border-radius: 0.5rem;
+  box-shadow:    0 4px 12px rgb(0 0 0 / 0.15);
+  border-left:   4px solid transparent;
+  background:    var(--surface);
+  animation:     toast-in 250ms ease;
+}
+
+.toast-success { border-color: #15803D; }
+.toast-warning { border-color: #B45309; }
+.toast-error   { border-color: #B91C1C; }
+.toast-info    { border-color: #0369A1; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Low-data mode ─────────────────────────────────────────────────────── */
+body[data-low-data="1"] .map-container,
+body[data-low-data="1"] .chart-container {
+  display: none;
+}
+body[data-low-data="1"] .map-load-trigger,
+body[data-low-data="1"] .chart-load-trigger {
+  display: flex;
+  align-items:     center;
+  justify-content: center;
+  min-height:      180px;
+  border:          1px dashed var(--input-border);
+  border-radius:   0.5rem;
+  color:           var(--text-muted);
+  cursor:          pointer;
+  font-size:       0.875rem;
+}
+
+/* ── Simple / low-literacy mode large buttons ────────────────────────────── */
+body[data-simple-mode="1"] .btn-primary,
+body[data-simple-mode="1"] .btn-secondary {
+  min-height:  56px;
+  font-size:   1rem;
+  padding:     0.75rem 1.5rem;
+}
+
+/* ── Driver / Collector PWA header ──────────────────────────────────────── */
+.pwa-header {
+  background-color: var(--primary);
+  color:            var(--on-primary);
+  padding:          1rem 1.25rem;
+}
+
+/* ── 5. PRINT STYLES ─────────────────────────────────────────────────────── */
+@media print {
+  /* Greyscale-safe: never rely on colour alone in printed documents */
+  .sidebar, .topbar, .portal-nav, .toast-container, .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #fff;
+    color:      #000;
+    font-size:  12pt;
+  }
+
+  .print-page {
+    page-break-after: always;
+  }
+
+  /* Invoice / PDF header bar — print in greyscale */
+  .pdf-header {
+    border-bottom: 2px solid #000;
+    padding-bottom: 8pt;
+    margin-bottom: 12pt;
+  }
+
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #ccc; padding: 4pt 6pt; }
+  th { background: #eee !important; color: #000 !important; }
+
+  a { text-decoration: none; color: #000; }
+  a[href]::after { content: ''; }  /* suppress URL printing */
+}
+
+@media (max-width: 767px) {
+  .dashboard-heading { align-items: start; }
+  .dashboard-heading h1 { font-size: 1.25rem; }
+  .dashboard-kpi { min-height: 132px; padding: 0.85rem; }
+}

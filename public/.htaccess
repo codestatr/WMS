@@ -1,0 +1,67 @@
+Options -MultiViews -Indexes
+RewriteEngine On
+
+# Force HTTPS (enable in production)
+# RewriteCond %{HTTPS} !=on
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Block access to hidden files (.env, .git, etc.)
+RewriteRule ^\.                         - [F,L]
+RewriteRule (^|/)\.                     - [F,L]
+
+# Only the front controller and documented utility endpoints may execute PHP.
+<FilesMatch "^(?!index\.php$|install\.php$|cron\.php$).+\.php$">
+  Require all denied
+</FilesMatch>
+
+# Serve existing files/directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Route everything else through index.php
+RewriteRule ^ index.php [L]
+
+# Security headers (Apache)
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options    "nosniff"
+  Header always set X-Frame-Options           "DENY"
+  Header always set Referrer-Policy           "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy        "geolocation=(self), camera=(self)"
+  # Uncomment when HTTPS is configured:
+  # Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
+
+# Gzip / brotli compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json
+</IfModule>
+
+# Long cache for hashed assets (css/js with content hash in filename)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css                  "access plus 1 year"
+  ExpiresByType application/javascript    "access plus 1 year"
+  ExpiresByType image/png                 "access plus 1 month"
+  ExpiresByType image/svg+xml             "access plus 1 month"
+  ExpiresByType font/woff2                "access plus 1 year"
+</IfModule>
+
+# Service Worker scope header (required for PWA install)
+<Files "sw.js">
+  Header set Service-Worker-Allowed "/"
+  Header set Content-Type "application/javascript"
+  Header set Cache-Control "no-cache, no-store, must-revalidate"
+</Files>
+
+# PWA offline page — no cache
+<Files "offline.html">
+  Header set Cache-Control "no-cache"
+</Files>
+
+# Block PHP execution in uploads directory (belt-and-suspenders)
+<FilesMatch "\.(php|phtml|php3|php4|php5|php7|phar)$">
+  <If "%{REQUEST_URI} =~ m|^/storage/|">
+    Require all denied
+  </If>
+</FilesMatch>

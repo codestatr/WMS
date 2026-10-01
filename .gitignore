@@ -1,0 +1,46 @@
+# Environment — NEVER commit
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Compiled assets (re-built from source)
+/public/css/app.min.css
+/public/js/i18n/
+
+# Storage (user uploads, logs, sessions, exports)
+# Ignore runtime-generated files but keep the folder structure via .gitkeep
+/storage/app/private/*
+/storage/app/public/*
+/storage/app/tenants/*
+/storage/uploads/*
+/storage/exports/*
+/storage/backups/*
+/storage/logs/*
+!storage/logs/wms.log
+/storage/framework/cache/*
+/storage/framework/sessions/*
+
+# Keep .gitkeep and .htaccess files so the directory structure exists after clone
+!storage/**/.gitkeep
+!storage/.htaccess
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# PHPUnit cache
+.phpunit.cache/
+.phpunit.result.cache
+/coverage/
+
+# Temporary
+*.tmp
+*.bak

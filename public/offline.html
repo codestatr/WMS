@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="theme-color" content="#166534">
+  <title>You are offline — WMS</title>
+  <link rel="stylesheet" href="/css/app.min.css">
+</head>
+<body class="min-h-screen bg-surface-tint flex flex-col items-center justify-center px-4 text-center">
+
+  <span class="text-6xl" aria-hidden="true">📶</span>
+  <h1 class="text-2xl font-bold text-brand-800 mt-4">You are offline</h1>
+  <p class="text-muted mt-2 max-w-xs">
+    Your job actions are saved on your device and will sync automatically when you reconnect.
+  </p>
+
+  <div id="queue-info" class="mt-4 panel-tint text-sm hidden">
+    <span id="queue-count"></span> action(s) queued.
+  </div>
+
+  <div class="mt-6 flex flex-col gap-3 w-full max-w-xs">
+    <a href="/driver/jobs" class="btn-primary justify-center">My Jobs</a>
+    <button type="button" onclick="location.reload()" class="btn-secondary justify-center">
+      Try reconnecting
+    </button>
+  </div>
+
+  <script>
+    // Show queue size if offline module loaded
+    function updateQueue() {
+      if (window.WmsOffline?.queueSize) {
+        window.WmsOffline.queueSize().then(n => {
+          const el = document.getElementById('queue-info');
+          const cnt = document.getElementById('queue-count');
+          if (n > 0) { cnt.textContent = n; el.classList.remove('hidden'); }
+        });
+      }
+    }
+    // Listen for SW SYNC_NOW message
+    navigator.serviceWorker?.addEventListener('message', e => {
+      if (e.data?.type === 'SYNC_NOW') window.WmsOffline?.syncNow?.();
+    });
+    setTimeout(updateQueue, 500);
+  </script>
+  <script src="/js/pwa-offline.js" defer></script>
+</body>
+</html>

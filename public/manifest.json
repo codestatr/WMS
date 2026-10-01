@@ -1,0 +1,27 @@
+{
+  "name": "WMS",
+  "short_name": "WMS",
+  "description": "Waste Management System for East Africa",
+  "start_url": "./portal",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#14532D",
+  "background_color": "#F8FAFC",
+  "lang": "en",
+  "icons": [],
+  "x-assets-needed": [
+    { "asset": "official WMS app icon", "path": "/images/icon-192.png", "format": "PNG", "size": "192x192" },
+    { "asset": "official WMS app icon", "path": "/images/icon-512.png", "format": "PNG", "size": "512x512" },
+    { "asset": "official touch icon", "path": "/images/apple-touch-icon.png", "format": "PNG", "size": "180x180" }
+  ],
+  "shortcuts": [
+    {
+      "name": "My Schedule",
+      "url": "./portal/schedule"
+    },
+    {
+      "name": "Pay Now",
+      "url": "./portal/pay"
+    }
+  ]
+}

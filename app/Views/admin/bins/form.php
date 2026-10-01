@@ -1,0 +1,73 @@
+<?php $isEdit = $bin !== null; $old = $old ?? ($bin ?? []); $errors = $errors ?? []; ?>
+<div class="max-w-xl space-y-6">
+  <div class="flex items-center gap-3">
+    <a href="/bins" class="text-muted hover:text-base">←</a>
+    <h2 class="text-xl font-bold text-brand-800"><?= e($title) ?></h2>
+  </div>
+  <form method="POST" action="<?= $isEdit ? '/bins/'.(int)$bin['id'] : '/bins' ?>" novalidate>
+    <?= csrf_field() ?>
+    <?php if ($isEdit): ?><input type="hidden" name="_method" value="PUT"><?php endif; ?>
+    <div class="card space-y-4">
+      <?php if (!$isEdit): ?>
+        <div>
+          <label for="bf_code" class="form-label">Bin Code *</label>
+          <div class="flex gap-2">
+            <input type="text" id="bf_code" name="code" value="<?= e($old['code'] ?? $suggestedCode ?? '') ?>"
+                   class="form-input font-mono uppercase flex-1 <?= !empty($errors['code'])?'border-red-500':'' ?>" required>
+            <button type="button" class="btn-secondary text-sm whitespace-nowrap"
+                    onclick="document.getElementById('bf_code').value='<?= e($suggestedCode) ?>'">Generate</button>
+          </div>
+          <?php if (!empty($errors['code'])): ?><p class="form-error"><?= e($errors['code'][0]) ?></p><?php endif; ?>
+        </div>
+      <?php endif; ?>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="bf_type" class="form-label">Type</label>
+          <input type="text" id="bf_type" name="type" value="<?= e($old['type'] ?? 'wheelie_bin') ?>" class="form-input">
+        </div>
+        <div>
+          <label for="bf_size" class="form-label">Size (litres)</label>
+          <input type="number" id="bf_size" name="size_litres" value="<?= e($old['size_litres'] ?? '') ?>" min="0" step="1" class="form-input">
+        </div>
+        <div>
+          <label for="bf_material" class="form-label">Material</label>
+          <input type="text" id="bf_material" name="material" value="<?= e($old['material'] ?? '') ?>" class="form-input" placeholder="HDPE, Steel…">
+        </div>
+        <div>
+          <label for="bf_color" class="form-label">Colour</label>
+          <input type="text" id="bf_color" name="color" value="<?= e($old['color'] ?? '') ?>" class="form-input" placeholder="e.g. brand green">
+        </div>
+        <div>
+          <label for="bf_cond" class="form-label">Condition</label>
+          <select id="bf_cond" name="condition" class="form-input">
+            <?php foreach (['new','good','fair','damaged','under_repair'] as $c): ?>
+              <option value="<?= e($c) ?>" <?= ($old['condition']??'new')===$c?'selected':'' ?>><?= e(ucwords(str_replace('_',' ',$c))) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <?php if ($isEdit): ?>
+          <div>
+            <label for="bf_status" class="form-label"><?= te('common.status') ?: 'Status' ?></label>
+            <select id="bf_status" name="status" class="form-input">
+              <?php foreach (['in_stock','deployed','damaged','under_repair','retired'] as $s): ?>
+                <option value="<?= e($s) ?>" <?= ($old['status']??'in_stock')===$s?'selected':'' ?>><?= e(ucwords(str_replace('_',' ',$s))) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </div>
+        <?php endif; ?>
+        <div>
+          <label for="bf_loc" class="form-label">Service Location ID</label>
+          <input type="number" id="bf_loc" name="service_location_id" value="<?= e($old['service_location_id'] ?? '') ?>" min="0" class="form-input">
+        </div>
+      </div>
+      <div>
+        <label for="bf_notes" class="form-label">Notes</label>
+        <textarea id="bf_notes" name="notes" rows="2" class="form-input"><?= e($old['notes'] ?? '') ?></textarea>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-4">
+      <button type="submit" class="btn-primary"><?= te('action.save') ?></button>
+      <a href="<?= $isEdit ? '/bins/'.(int)$bin['id'] : '/bins' ?>" class="btn-secondary"><?= te('action.cancel') ?></a>
+    </div>
+  </form>
+</div>
