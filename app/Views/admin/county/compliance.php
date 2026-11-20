@@ -10,7 +10,7 @@
   <div class="card p-0 overflow-x-auto">
     <?php if (empty($rows)): ?><div class="p-8 text-center text-muted">No data for this period.</div><?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Operator</th><th class="text-center">Customers</th><th class="text-center">Tasks Done</th><th class="text-center">Missed</th><th class="text-end">Waste (kg)</th><th class="text-end">Levy</th></tr></thead>
+        <thead><tr><th>Operator</th><th class="text-center"><?= t('common.auto.customers') ?></th><th class="text-center"><?= t('common.auto.tasks_done') ?></th><th class="text-center">Missed</th><th class="text-end">Waste (kg)</th><th class="text-end">Levy</th></tr></thead>
         <tbody>
           <?php foreach ($rows as $r): ?>
             <tr>

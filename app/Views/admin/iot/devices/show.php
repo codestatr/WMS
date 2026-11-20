@@ -78,7 +78,7 @@ $ls = $latestState ?? [];
       <!-- Send command -->
       <?php if ($gate?->allows('iot.manage')): ?>
         <div class="card space-y-2">
-          <h3 class="font-semibold text-sm">Send Command</h3>
+          <h3 class="font-semibold text-sm"><?= t('common.auto.send_command') ?></h3>
           <form method="POST" action="/iot/devices/<?= (int)$device['id'] ?>/command" class="space-y-2">
             <?= csrf_field() ?>
             <select name="command_type" class="form-input text-sm">
@@ -99,7 +99,7 @@ $ls = $latestState ?? [];
     <div class="card p-0 overflow-x-auto">
       <div class="px-4 py-3 border-b border-surface font-semibold text-sm">Recent Readings (last 10)</div>
       <table class="table-brand">
-        <thead><tr><th>Timestamp</th><th class="text-end">Fill %</th><th class="text-end">Temp °C</th><th class="text-end">Battery %</th></tr></thead>
+        <thead><tr><th><?= t('common.auto.timestamp') ?></th><th class="text-end">Fill %</th><th class="text-end">Temp °C</th><th class="text-end">Battery %</th></tr></thead>
         <tbody>
           <?php foreach ($recent as $r): ?>
             <tr>

@@ -7,6 +7,11 @@ namespace App\Controllers\Admin {
     {
         return copy($from, $to);
     }
+
+    function getimagesize(string $filename): array|false
+    {
+        return ['mime' => 'image/png', 0 => 1, 1 => 1];
+    }
 }
 
 namespace Tests\Unit {
@@ -68,14 +73,16 @@ namespace Tests\Unit {
         public function test_upload_logo_writes_logo_path_to_tenant_settings(): void
         {
             $db = $this->createMock(Database::class);
-            $expectedPath = 'tenants/42/logo.png';
+            $expectedPath = null;
 
             $db->expects($this->exactly(2))
                 ->method('statement')
-                ->willReturnCallback(function (string $sql, array $bindings = []) use ($expectedPath) {
+                ->willReturnCallback(function (string $sql, array $bindings = []) use (&$expectedPath) {
                     if (str_contains($sql, 'INSERT INTO tenant_settings')) {
-                        $this->assertStringContainsString('tenant_id, key, value, updated_at', $sql);
-                        $this->assertSame([42, 'logo_path', $expectedPath], $bindings);
+                        $this->assertStringContainsString('tenant_id, `key`, `value`, updated_at', $sql);
+                        $this->assertSame([42, 'logo_path'], array_slice($bindings, 0, 2));
+                        $this->assertMatchesRegularExpression('#^tenants/42/logo_[a-f0-9]+\.png$#', $bindings[2]);
+                        $expectedPath = $bindings[2];
                         return 1;
                     }
 

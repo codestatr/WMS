@@ -1,52 +1,23 @@
-<?php /* Drivers list */ ?>
-<div class="space-y-4">
-  <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Drivers</h2>
-    <?php if ($gate?->allows('drivers.manage')): ?>
-      <a href="/drivers/create" class="btn-primary text-sm">+ <?= te('action.create') ?></a>
-    <?php endif; ?>
-  </div>
-  <?php if (!empty($expiring)): ?>
-    <div class="panel-tint border-amber-400 text-amber-900 text-sm space-y-1">
-      <p class="font-semibold"><?= ui_icon('alert') ?> Licence Expiry Alerts (next 30 days)</p>
-      <?php foreach ($expiring as $d): ?>
-        <p>• <?= e($d['name']) ?> - licence expires <?= e(substr($d['licence_expiry'],0,10)) ?></p>
-      <?php endforeach; ?>
-    </div>
-  <?php endif; ?>
-  <form method="GET" class="card flex gap-3 items-end">
-    <div class="flex-1"><label for="q" class="form-label"><?= te('action.search') ?></label>
-      <input type="search" id="q" name="q" value="<?= e($query) ?>" class="form-input"></div>
-    <button type="submit" class="btn-primary"><?= te('action.filter') ?></button>
-    <?php if ($query): ?><a href="/drivers" class="btn-secondary"><?= te('action.cancel') ?></a><?php endif; ?>
-  </form>
-  <div class="card p-0 overflow-x-auto">
-    <?php if (empty($drivers)): ?>
-      <div class="p-8 text-center text-muted"><?= ui_icon('user', 'ui-icon text-4xl') ?><p class="mt-2"><?= te('general.no_results') ?></p></div>
-    <?php else: ?>
-      <table class="table-brand">
-        <thead><tr><th>Name</th><th>Phone</th><th>Licence</th><th>Licence Expiry</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
-        <tbody>
-          <?php foreach ($drivers as $d): ?>
-            <?php $exp = $d['licence_expiry'] ? new DateTime($d['licence_expiry']) : null; $alert = $exp && $exp->diff(new DateTime())->days <= 30 && $exp >= new DateTime(); ?>
-            <tr>
-              <td class="font-medium"><a href="/drivers/<?= (int)$d['id'] ?>" class="text-link hover:underline"><?= e($d['name']) ?></a></td>
-              <td class="font-mono text-sm"><?= e($d['phone'] ?? $d['user_phone'] ?? '-') ?></td>
-              <td class="text-sm font-mono"><?= e($d['licence_number'] ?? '-') ?></td>
-              <td class="text-sm <?= $alert ? 'text-amber-700 font-semibold' : '' ?>">
-                <?= e(substr($d['licence_expiry']??'-',0,10)) ?><?= $alert ? ui_icon('alert') : '' ?>
-              </td>
-              <td><span class="badge <?= $d['status']==='active' ? 'badge-success' : 'badge-neutral' ?>">
-                <?= ui_icon($d['status'] === 'active' ? 'check' : 'circle') ?>
-                <?= e(ucfirst($d['status'])) ?></span>
-              </td>
-              <td class="text-end">
-                <a href="/drivers/<?= (int)$d['id'] ?>/edit" class="text-sm text-link hover:underline"><?= te('action.edit') ?></a>
-              </td>
-            </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
-    <?php endif; ?>
+<?php
+$rows = $drivers ?? [];
+$activeCount = count(array_filter($rows, static fn($d) => ($d['status'] ?? '') === 'active'));
+$expiredSoon = count($expiring ?? []);
+$today = new DateTimeImmutable('today');
+?>
+<div class="space-y-6">
+  <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-950 via-blue-900 to-indigo-800 p-6 text-white shadow-sm sm:p-8">
+    <div class="absolute -right-8 -top-14 h-56 w-56 rounded-full border-[28px] border-white/5"></div>
+    <div class="relative flex flex-wrap items-end justify-between gap-5"><div><p class="text-xs font-semibold uppercase tracking-[.2em] text-sky-200">Fleet · people</p><h2 class="mt-2 text-3xl font-bold">Drivers</h2><p class="mt-2 max-w-xl text-sm text-blue-100">Manage driver accounts, licence details, and the people moving your collection routes.</p></div>
+      <?php if ($gate?->allows('drivers.manage')): ?><a href="/drivers/create" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-blue-900 shadow-sm hover:bg-blue-50">＋ <?= te('action.create') ?></a><?php endif; ?></div>
+    <div class="relative mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3"><div class="rounded-xl border border-white/10 bg-white/10 px-4 py-3"><p class="text-2xl font-bold"><?= number_format(count($rows)) ?></p><p class="mt-1 text-xs text-blue-100">Drivers shown</p></div><div class="rounded-xl border border-white/10 bg-white/10 px-4 py-3"><p class="text-2xl font-bold"><?= $activeCount ?></p><p class="mt-1 text-xs text-blue-100">Active drivers</p></div><div class="rounded-xl border border-white/10 bg-white/10 px-4 py-3"><p class="text-2xl font-bold"><?= $expiredSoon ?></p><p class="mt-1 text-xs text-blue-100">Licences expiring soon</p></div></div>
+  </section>
+  <?php if ($expiredSoon): ?><div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><div class="flex items-center gap-2 font-semibold"><?= ui_icon('alert') ?> Licence expiry alerts <span class="rounded-full bg-amber-200 px-2 py-0.5 text-xs"><?= $expiredSoon ?></span></div><div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3"><?php foreach ($expiring as $d): ?><a href="/drivers/<?= (int)$d['id'] ?>" class="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white/70 px-3 py-2 text-sm hover:bg-white"><span class="font-medium"><?= e($d['name']) ?></span><span class="text-xs text-amber-800">Expires <?= e(substr($d['licence_expiry'],0,10)) ?></span></a><?php endforeach; ?></div></div><?php endif; ?>
+  <form method="GET" class="card flex flex-wrap items-end gap-3 border border-surface shadow-sm"><div class="min-w-56 flex-1"><label for="q" class="form-label"><?= te('action.search') ?></label><input type="search" id="q" name="q" value="<?= e($query) ?>" class="form-input" placeholder="Name, phone, or licence number"></div><button type="submit" class="btn-primary"><?= te('action.filter') ?></button><?php if ($query): ?><a href="/drivers" class="btn-secondary"><?= te('action.cancel') ?></a><?php endif; ?></form>
+  <div class="overflow-hidden rounded-2xl border border-surface bg-white shadow-sm"><div class="flex flex-wrap items-center justify-between gap-2 border-b border-surface px-5 py-4"><div><h3 class="font-semibold text-brand-800">Driver directory</h3><p class="mt-0.5 text-xs text-muted">Contact and licence information</p></div><span class="rounded-full bg-surface-tint px-3 py-1 text-xs font-medium text-muted"><?= count($rows) ?> driver<?= count($rows) === 1 ? '' : 's' ?></span></div>
+    <?php if (!$rows): ?><div class="p-12 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700"><?= ui_icon('user', 'ui-icon text-2xl') ?></div><p class="mt-3 font-semibold text-brand-800">No drivers found</p><p class="mt-1 text-sm text-muted">Try another search or add a driver account.</p><?php if ($gate?->allows('drivers.manage')): ?><a href="/drivers/create" class="btn-primary mt-4 inline-flex"><?= te('action.create') ?></a><?php endif; ?></div>
+    <?php else: ?><div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left"><thead class="bg-surface-tint/70 text-[11px] uppercase tracking-wider text-muted"><tr><th class="px-5 py-3">Driver</th><th class="px-4 py-3">Licence</th><th class="px-4 py-3">Expiry</th><th class="px-4 py-3">Status</th><th class="px-5 py-3 text-right">Account</th></tr></thead><tbody class="divide-y divide-surface">
+      <?php foreach ($rows as $d): $exp = !empty($d['licence_expiry']) ? new DateTimeImmutable($d['licence_expiry']) : null; $alert = $exp && $exp >= $today && $exp <= $today->modify('+30 days'); $initial = strtoupper(substr((string)($d['name'] ?? 'D'), 0, 1)); ?>
+        <tr class="transition hover:bg-sky-50/30"><td class="px-5 py-4"><div class="flex items-center gap-3"><div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-100 font-bold text-sky-800"><?= e($initial) ?></div><div class="min-w-0"><a href="/drivers/<?= (int)$d['id'] ?>" class="font-semibold text-brand-800 hover:text-sky-700"><?= e($d['name']) ?></a><p class="mt-0.5 text-xs text-muted"><?= e($d['phone'] ?? $d['user_phone'] ?? 'No phone') ?></p></div></div></td><td class="px-4 py-4"><span class="font-mono text-sm font-medium"><?= e($d['licence_number'] ?? '—') ?></span><?php if (!empty($d['licence_class'])): ?><p class="mt-0.5 text-xs text-muted">Class <?= e($d['licence_class']) ?></p><?php endif; ?></td><td class="px-4 py-4"><span class="text-sm <?= $alert ? 'font-semibold text-amber-800' : 'text-muted' ?>"><?= e(substr($d['licence_expiry']??'—',0,10)) ?></span><?php if ($alert): ?><span class="ms-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Due soon</span><?php endif; ?></td><td class="px-4 py-4"><span class="badge <?= $d['status']==='active' ? 'badge-success' : 'badge-neutral' ?>"><?= ui_icon($d['status'] === 'active' ? 'check' : 'circle') ?> <?= e(ucfirst($d['status'])) ?></span></td><td class="px-5 py-4 text-right"><a href="/drivers/<?= (int)$d['id'] ?>" class="rounded-lg border border-surface px-3 py-2 text-xs font-semibold text-brand-800 hover:border-sky-300 hover:bg-sky-50">View <span aria-hidden="true">→</span></a><?php if ($gate?->allows('drivers.manage')): ?><a href="/drivers/<?= (int)$d['id'] ?>/edit" class="ms-2 text-xs font-semibold text-sky-700 hover:underline"><?= te('action.edit') ?></a><?php endif; ?></td></tr>
+      <?php endforeach; ?></tbody></table></div><?php endif; ?>
   </div>
 </div>

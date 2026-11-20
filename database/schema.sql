@@ -790,6 +790,9 @@ CREATE TABLE IF NOT EXISTS `collection_tasks` (
   `skip_reason`     VARCHAR(255)  NULL,
   `problem_note`    TEXT          NULL,
   `problem_photo_path` VARCHAR(500) NULL,
+  `proof_photo_path` VARCHAR(500) NULL,
+  `proof_confirmed_by` VARCHAR(150) NULL,
+  `proof_confirmed_role` ENUM('customer','caretaker','site_manager','other','not_present') NOT NULL DEFAULT 'not_present',
   `weight_kg`       DECIMAL(10,2) NULL,
   `volume_l`        DECIMAL(10,2) NULL,
   `weight_source`   ENUM('manual','iot','import','qr','api') NOT NULL DEFAULT 'manual',
@@ -2597,4 +2600,46 @@ CREATE TABLE IF NOT EXISTS `portal_otps` (
   KEY `idx_potps_phone_tenant` (`tenant_id`,`phone`,`expires_at`),
   CONSTRAINT `fk_potps_tenant`   FOREIGN KEY (`tenant_id`)   REFERENCES `tenants`(`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_potps_customer` FOREIGN KEY (`customer_id`) REFERENCES `customers`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- EQUIPMENT INVENTORY
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS `equipment_inventory` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `tenant_id` INT UNSIGNED NOT NULL,
+  `item_name` VARCHAR(150) NOT NULL,
+  `category` VARCHAR(80) NOT NULL,
+  `asset_tag` VARCHAR(80) NULL,
+  `quantity_total` INT UNSIGNED NOT NULL DEFAULT 0,
+  `quantity_assigned` INT UNSIGNED NOT NULL DEFAULT 0,
+  `reorder_level` INT UNSIGNED NOT NULL DEFAULT 0,
+  `condition_status` ENUM('good','fair','needs_repair','damaged') NOT NULL DEFAULT 'good',
+  `storage_location` VARCHAR(150) NULL,
+  `notes` TEXT NULL,
+  `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_equipment_asset_tag` (`tenant_id`,`asset_tag`),
+  KEY `idx_equipment_tenant_active` (`tenant_id`,`is_active`,`category`),
+  CONSTRAINT `fk_equipment_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `equipment_inventory_events` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `tenant_id` INT UNSIGNED NOT NULL,
+  `inventory_id` INT UNSIGNED NOT NULL,
+  `user_id` INT UNSIGNED NULL,
+  `action` ENUM('received','issued','returned','adjusted') NOT NULL,
+  `quantity` INT UNSIGNED NOT NULL,
+  `assigned_to` VARCHAR(150) NULL,
+  `notes` VARCHAR(500) NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_equipment_events_item` (`tenant_id`,`inventory_id`,`created_at`),
+  CONSTRAINT `fk_equipment_event_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_equipment_event_item` FOREIGN KEY (`inventory_id`) REFERENCES `equipment_inventory`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_equipment_event_user` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

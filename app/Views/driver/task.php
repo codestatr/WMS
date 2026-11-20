@@ -72,7 +72,7 @@ $jobsPath = !empty($collector) ? '/collector/jobs' : '/driver/jobs';
     <form method="POST" action="/driver/tasks/<?= (int)$task['id'] ?>/start" class="card space-y-2">
       <?= csrf_field() ?>
       <p class="text-sm text-muted">Let the customer know you are heading to this collection.</p>
-      <button type="submit" class="btn-primary w-full justify-center">On my way</button>
+      <button type="submit" class="btn-primary w-full justify-center"><?= t('common.auto.on_my_way') ?></button>
     </form>
   <?php elseif ($status === 'in_progress'): ?>
     <div class="panel-tint text-sm text-center py-3">On the way — customer notified.</div>
@@ -83,7 +83,7 @@ $jobsPath = !empty($collector) ? '/collector/jobs' : '/driver/jobs';
   <!-- COLLECTED -->
   <details class="card" id="form-collected">
     <summary class="font-semibold text-brand-800 cursor-pointer py-1 list-none flex items-center gap-2">
-      <span class="w-8 h-8 rounded-full bg-brand-800 text-white flex items-center justify-center text-sm flex-shrink-0"><?= ui_icon('check') ?></span>
+      <span class="w-8 h-8 rounded-sm bg-brand-800 text-white flex items-center justify-center text-sm flex-shrink-0"><?= ui_icon('check') ?></span>
       Collected
     </summary>
     <form method="POST" action="/driver/tasks/<?= (int)$task['id'] ?>/complete"
@@ -109,9 +109,9 @@ $jobsPath = !empty($collector) ? '/collector/jobs' : '/driver/jobs';
                  class="form-input" inputmode="numeric" placeholder="0">
         </div>
         <div>
-          <label for="sorting_quality" class="form-label text-xs">Sorting Quality</label>
+          <label for="sorting_quality" class="form-label text-xs"><?= t('common.auto.sorting_quality') ?></label>
           <select id="sorting_quality" name="sorting_quality" class="form-input">
-            <option value="not_checked">Not checked</option>
+            <option value="not_checked"><?= t('common.auto.not_checked') ?></option>
             <option value="good">Good</option>
             <option value="fair">Fair</option>
             <option value="poor">Poor</option>
@@ -133,6 +133,22 @@ $jobsPath = !empty($collector) ? '/collector/jobs' : '/driver/jobs';
         <input type="file" id="photo_proof" name="photo" accept="image/*" capture="environment"
                class="form-input">
       </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="proof_role" class="form-label text-xs"><?= t('common.auto.pickup_confirmed_by') ?></label>
+          <select id="proof_role" name="proof_confirmed_role" class="form-input">
+            <option value="not_present"><?= t('common.auto.no_one_present') ?></option>
+            <option value="customer">Customer</option>
+            <option value="caretaker"><?= t('common.auto.caretaker') ?></option>
+            <option value="site_manager"><?= t('common.auto.site_manager') ?></option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="proof_name" class="form-label text-xs"><?= t('common.auto.confirming_person') ?></label>
+          <input type="text" id="proof_name" name="proof_confirmed_by" maxlength="150" class="form-input" autocomplete="name">
+        </div>
+      </div>
 
       <div>
         <label for="notes_c" class="form-label text-xs">Notes</label>
@@ -148,7 +164,7 @@ $jobsPath = !empty($collector) ? '/collector/jobs' : '/driver/jobs';
   <!-- SKIPPED (mandatory reason) -->
   <details class="card">
     <summary class="font-semibold text-amber-700 cursor-pointer py-1 list-none flex items-center gap-2">
-      <span class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm flex-shrink-0"><?= ui_icon('forward') ?></span>
+      <span class="w-8 h-8 rounded-sm bg-amber-500 text-white flex items-center justify-center text-sm flex-shrink-0"><?= ui_icon('forward') ?></span>
       Skip this stop
     </summary>
     <form method="POST" action="/driver/tasks/<?= (int)$task['id'] ?>/skip"
@@ -162,15 +178,15 @@ $jobsPath = !empty($collector) ? '/collector/jobs' : '/driver/jobs';
         <select id="skip_reason" name="reason" class="form-input" required>
           <option value="">- Select reason -</option>
           <option value="no_waste">No waste / already collected</option>
-          <option value="access_denied">Access denied</option>
-          <option value="customer_not_home">Customer not home</option>
-          <option value="wrong_address">Wrong address</option>
-          <option value="unsafe_conditions">Unsafe conditions</option>
+          <option value="access_denied"><?= t('common.auto.access_denied') ?></option>
+          <option value="customer_not_home"><?= t('common.auto.customer_not_home') ?></option>
+          <option value="wrong_address"><?= t('common.auto.wrong_address') ?></option>
+          <option value="unsafe_conditions"><?= t('common.auto.unsafe_conditions') ?></option>
           <option value="other">Other (add note)</option>
         </select>
       </div>
       <div>
-        <label for="skip_notes" class="form-label text-xs">Additional notes</label>
+        <label for="skip_notes" class="form-label text-xs"><?= t('common.auto.additional_notes') ?></label>
         <textarea id="skip_notes" name="notes" rows="2" class="form-input"></textarea>
       </div>
       <button type="submit" class="btn-secondary w-full justify-center border-amber-500 text-amber-700">
@@ -182,7 +198,7 @@ $jobsPath = !empty($collector) ? '/collector/jobs' : '/driver/jobs';
   <!-- PROBLEM -->
   <details class="card">
     <summary class="font-semibold text-red-600 cursor-pointer py-1 list-none flex items-center gap-2">
-      <span class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center text-sm flex-shrink-0"><?= ui_icon('alert') ?></span>
+      <span class="w-8 h-8 rounded-sm bg-red-600 text-white flex items-center justify-center text-sm flex-shrink-0"><?= ui_icon('alert') ?></span>
       Report problem
     </summary>
     <form method="POST" action="/driver/tasks/<?= (int)$task['id'] ?>/problem"

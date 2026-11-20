@@ -16,7 +16,7 @@ $statusIcons = [
 ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">SMS Outbox</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.sms_outbox') ?></h2>
     <div class="flex gap-2">
       <a href="/sms/inbox"    class="btn-secondary text-sm"><?= ui_icon('message') ?> Inbox</a>
       <a href="/sms/opt-outs" class="btn-secondary text-sm"><?= ui_icon('close') ?> Opt-Outs (<?= (int)$optOutCount ?>)</a>

@@ -21,7 +21,7 @@ $hasPendingItems = count(array_filter($batch['items'], static fn($item) => $item
     <div class="flex gap-2 flex-wrap">
       <?php if ($batch['status']==='draft' && $gate?->allows('payouts.manage')): ?>
         <form method="POST" action="/payouts/<?= (int)$batch['id'] ?>/submit"><?= csrf_field() ?>
-          <button class="btn-primary text-sm">Submit for Approval</button>
+          <button class="btn-primary text-sm"><?= t('common.auto.submit_for_approval') ?></button>
         </form>
       <?php endif; ?>
 
@@ -47,7 +47,7 @@ $hasPendingItems = count(array_filter($batch['items'], static fn($item) => $item
 
       <?php if (in_array($batch['status'],['partial','failed']) && $gate?->allows('payouts.approve')): ?>
         <form method="POST" action="/payouts/<?= (int)$batch['id'] ?>/retry"><?= csrf_field() ?>
-          <button class="btn-warning text-sm"><?= ui_icon('refresh') ?> Retry Failed</button>
+          <button class="btn-warning text-sm"><?= ui_icon('refresh') ?> <?= t('common.auto.retry_failed') ?></button>
         </form>
       <?php endif; ?>
 
@@ -72,12 +72,12 @@ $hasPendingItems = count(array_filter($batch['items'], static fn($item) => $item
 
   <!-- Items table -->
   <div class="card p-0 overflow-x-auto">
-    <div class="px-4 py-3 border-b border-surface font-semibold text-sm">Payout Items</div>
+    <div class="px-4 py-3 border-b border-surface font-semibold text-sm"><?= t('common.auto.payout_items') ?></div>
     <?php if ($gate?->allows('payouts.approve') && in_array($batch['status'], ['approved','processing','partial','failed'], true)): ?>
-      <p class="px-4 py-3 text-sm text-muted">For a transfer completed outside the mobile-money gateway, use <strong>Record Manual Payment</strong> on that collector’s row and enter the bank receipt/reference. This updates both the payout item and collector earning to paid.</p>
+      <p class="px-4 py-3 text-sm text-muted">For a transfer completed outside the mobile-money gateway, use <strong><?= t('common.auto.record_manual_payment') ?></strong> on that collector’s row and enter the bank receipt/reference. This updates both the payout item and collector earning to paid.</p>
     <?php endif; ?>
     <table class="table-brand">
-      <thead><tr><th>Collector</th><th>Phone</th><th class="text-end">Amount</th><th>Status</th><th>Payment Method</th><th>Receipt / Provider Ref</th><th>Paid At</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <thead><tr><th><?= t('common.auto.collector') ?></th><th>Phone</th><th class="text-end">Amount</th><th>Status</th><th><?= t('common.auto.payment_method') ?></th><th>Receipt / Provider Ref</th><th>Paid At</th><th><span class="sr-only">Actions</span></th></tr></thead>
       <tbody>
         <?php foreach ($batch['items'] as $item): ?>
           <tr>
@@ -93,7 +93,7 @@ $hasPendingItems = count(array_filter($batch['items'], static fn($item) => $item
                   && in_array($item['status'], ['pending','processing','failed'], true); ?>
               <?php if ($manualReconcile && $gate?->allows('payouts.approve')): ?>
                 <button type="button" class="text-xs text-link hover:underline"
-                        onclick="markPaid(<?= (int)$item['id'] ?>)">Record Manual Payment</button>
+                        onclick="markPaid(<?= (int)$item['id'] ?>)"><?= t('common.auto.record_manual_payment') ?></button>
               <?php endif; ?>
             </td>
           </tr>
@@ -104,8 +104,8 @@ $hasPendingItems = count(array_filter($batch['items'], static fn($item) => $item
 </div>
 
 <!-- Mark paid manually modal -->
-<dialog id="mark-paid-modal" class="rounded-xl shadow-xl p-6 w-full max-w-sm backdrop:bg-black/40">
-  <h3 class="font-semibold mb-4">Mark Item Paid Manually</h3>
+<dialog id="mark-paid-modal" class="rounded-md shadow-sm p-6 w-full max-w-sm backdrop:bg-black/40">
+  <h3 class="font-semibold mb-4"><?= t('common.auto.mark_item_paid_manually') ?></h3>
   <p class="text-sm text-muted mb-3">Confirm only after the transfer has actually been completed. Enter its receipt or payment reference.</p>
   <form method="POST" id="mark-paid-form">
     <?= csrf_field() ?>
@@ -113,7 +113,7 @@ $hasPendingItems = count(array_filter($batch['items'], static fn($item) => $item
       <div>
         <label class="form-label">Method</label>
         <select name="method" class="form-input">
-          <option value="bank_transfer">Bank Transfer</option>
+          <option value="bank_transfer"><?= t('common.auto.bank_transfer') ?></option>
           <option value="cash">Cash</option>
           <option value="mobile_money">Mobile Money (manual)</option>
         </select>
@@ -125,7 +125,7 @@ $hasPendingItems = count(array_filter($batch['items'], static fn($item) => $item
     </div>
     <div class="flex justify-end gap-3 mt-4">
       <button type="button" onclick="document.getElementById('mark-paid-modal').close()" class="btn-secondary">Cancel</button>
-      <button type="submit" class="btn-primary">Confirm Paid</button>
+      <button type="submit" class="btn-primary"><?= t('common.auto.confirm_paid') ?></button>
     </div>
   </form>
 </dialog>

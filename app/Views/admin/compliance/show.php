@@ -8,7 +8,7 @@ $statusIcons  = ['current'=>'check','expiring_soon'=>'alert','expired'=>'close',
   <div class="flex items-start justify-between gap-4 flex-wrap">
     <div>
       <nav class="text-sm text-muted mb-1">
-        <a href="/compliance" class="hover:text-primary">Compliance Register</a>
+        <a href="/compliance" class="hover:text-primary"><?= t('common.auto.compliance_register') ?></a>
         <span aria-hidden="true" class="mx-1">/</span>
         <span><?= e($instance['template_name']) ?></span>
       </nav>
@@ -63,7 +63,7 @@ $statusIcons  = ['current'=>'check','expiring_soon'=>'alert','expired'=>'close',
     <h3 class="font-semibold border-b border-surface pb-2"><?= te('action.edit') ?></h3>
     <div class="grid grid-cols-2 gap-4">
       <div>
-        <label class="form-label text-xs">Licence Number</label>
+        <label class="form-label text-xs"><?= t('common.auto.licence_number') ?></label>
         <input type="text" name="licence_number" value="<?= e($instance['licence_number'] ?? '') ?>" class="form-input">
       </div>
       <div>
@@ -77,11 +77,11 @@ $statusIcons  = ['current'=>'check','expiring_soon'=>'alert','expired'=>'close',
         </select>
       </div>
       <div>
-        <label class="form-label text-xs">Issue Date</label>
+        <label class="form-label text-xs"><?= t('common.auto.issue_date') ?></label>
         <input type="date" name="issue_date" value="<?= e($instance['issue_date'] ?? '') ?>" class="form-input">
       </div>
       <div>
-        <label class="form-label text-xs">Expiry Date</label>
+        <label class="form-label text-xs"><?= t('common.auto.expiry_date') ?></label>
         <input type="date" name="expiry_date" value="<?= e($instance['expiry_date'] ?? '') ?>" class="form-input">
       </div>
     </div>
@@ -121,7 +121,7 @@ $statusIcons  = ['current'=>'check','expiring_soon'=>'alert','expired'=>'close',
       <p class="px-4 py-4 text-muted text-sm text-center"><?= te('general.no_results') ?></p>
     <?php else: ?>
       <table class="table-brand text-sm">
-        <thead><tr><th>Filename</th><th>Uploaded By</th><th>Date</th><th><span class="sr-only">Download</span></th></tr></thead>
+        <thead><tr><th>Filename</th><th><?= t('common.auto.uploaded_by') ?></th><th>Date</th><th><span class="sr-only">Download</span></th></tr></thead>
         <tbody>
           <?php foreach ($docs as $d): ?>
             <tr>

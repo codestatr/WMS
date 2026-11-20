@@ -19,6 +19,18 @@ $currency = $tenant?->currencyCode() ?? 'KES';
     </div>
   <?php endif; ?>
 
+  <?php if (!empty($maintenanceDue)): ?>
+    <div class="panel-tint border-amber-400 text-sm space-y-1" role="status">
+      <p class="font-semibold"><?= ui_icon('wrench') ?> Maintenance due (next 30 days)</p>
+      <?php foreach ($maintenanceDue as $alert): ?>
+        <p class="<?= $alert['alert_status'] === 'overdue' ? 'text-red-700 font-semibold' : '' ?>">
+          • <a href="/vehicles/<?= (int)$alert['vehicle_id'] ?>" class="text-link hover:underline"><?= e($alert['registration']) ?></a>
+          — <?= e($alert['type']) ?> <?= $alert['alert_status'] === 'overdue' ? 'overdue' : 'due' ?> <?= e(substr($alert['next_due_at'],0,10)) ?>
+        </p>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
+
   <form method="GET" class="card flex gap-3 items-end">
     <div class="flex-1"><label for="q" class="form-label"><?= te('action.search') ?></label>
       <input type="search" id="q" name="q" value="<?= e($query) ?>" class="form-input"></div>

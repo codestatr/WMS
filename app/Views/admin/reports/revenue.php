@@ -1,7 +1,7 @@
 <?php /* Revenue report */ ?>
 <div class="space-y-5">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <div class="flex items-center gap-3"><a href="/reports" class="text-muted hover:text-base">← Reports</a><h2 class="text-xl font-bold text-brand-800">Revenue Report</h2></div>
+    <div class="flex items-center gap-3"><a href="/reports" class="text-muted hover:text-base">← Reports</a><h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.revenue_report') ?></h2></div>
     <div class="flex gap-2"><a href="/reports/revenue?from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&export=csv" class="btn-secondary text-sm">CSV</a><a href="/reports/revenue?from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&export=pdf" class="btn-secondary text-sm">PDF</a></div>
   </div>
 
@@ -15,7 +15,7 @@
   <!-- Monthly bars -->
   <?php if (!empty($byMonth)): ?>
     <div class="card space-y-3">
-      <h3 class="font-semibold text-sm">Monthly Revenue</h3>
+      <h3 class="font-semibold text-sm"><?= t('common.auto.monthly_revenue') ?></h3>
       <?php $maxMonth = max(array_column($byMonth,'collected_minor') ?: [1]); ?>
       <?php foreach ($byMonth as $m): ?>
         <div>
@@ -23,8 +23,8 @@
             <span><?= e($m['month']) ?></span>
             <span class="font-medium"><?= format_money((int)$m['collected_minor'],$currency) ?></span>
           </div>
-          <div class="w-full bg-gray-100 rounded-full h-2">
-            <div class="bg-brand-800 h-2 rounded-full" style="width:<?= $maxMonth>0?round((int)$m['collected_minor']/$maxMonth*100):0 ?>%"></div>
+          <div class="w-full bg-gray-100 rounded-sm h-2">
+            <div class="bg-brand-800 h-2 rounded-sm" style="width:<?= $maxMonth>0?round((int)$m['collected_minor']/$maxMonth*100):0 ?>%"></div>
           </div>
         </div>
       <?php endforeach; ?>
@@ -34,9 +34,9 @@
   <!-- By plan -->
   <?php if (!empty($byPlan)): ?>
     <div class="card p-0 overflow-x-auto">
-      <div class="px-4 py-3 border-b border-surface font-semibold text-sm">Revenue by Plan</div>
+      <div class="px-4 py-3 border-b border-surface font-semibold text-sm"><?= t('common.auto.revenue_by_plan') ?></div>
       <table class="table-brand">
-        <thead><tr><th>Plan</th><th>Cycle</th><th class="text-center">Subscribers</th><th class="text-end">Collected</th></tr></thead>
+        <thead><tr><th>Plan</th><th>Cycle</th><th class="text-center"><?= t('common.auto.subscribers') ?></th><th class="text-end"><?= t('common.auto.collected') ?></th></tr></thead>
         <tbody>
           <?php foreach ($byPlan as $p): ?>
             <tr>
@@ -58,7 +58,7 @@
       <div class="p-6 text-center text-muted">No payments in this period.</div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Customer</th><th>Type</th><th class="text-end">Paid</th><th class="text-end">Outstanding</th></tr></thead>
+        <thead><tr><th>Customer</th><th>Type</th><th class="text-end">Paid</th><th class="text-end"><?= t('common.auto.outstanding') ?></th></tr></thead>
         <tbody>
           <?php foreach ($byCustomer as $c): ?>
             <tr>

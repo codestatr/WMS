@@ -17,6 +17,7 @@ $dashboardIcons = [
 ];
 ?>
 <div class="dashboard-page space-y-5">
+  <div class="dashboard-intro">
   <header class="dashboard-heading">
     <div>
       <p class="dashboard-eyebrow"><?= e(wms_brand_name($tenant ?? null)) ?></p>
@@ -26,6 +27,7 @@ $dashboardIcons = [
       <p class="dashboard-date"><?= e(date('l, j F Y')) ?></p>
     </div>
   </header>
+  </div>
   <!-- KPI cards -->
   <div class="dashboard-kpis grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
 
@@ -64,7 +66,7 @@ $dashboardIcons = [
     foreach ($cards as $c):
     ?>
       <a href="<?= e($c['href']) ?>"
-         class="card dashboard-kpi flex flex-col gap-1 hover:border-brand-300 transition-colors group">
+         class="dashboard-kpi flex flex-col gap-1 transition-colors group">
         <span class="dashboard-kpi-icon" aria-hidden="true"><?= $dashboardIcons[$c['icon']] ?></span>
         <p class="dashboard-kpi-label"><?= e($c['label']) ?></p>
         <p class="dashboard-kpi-value"><?= e((string)$c['value']) ?></p>
@@ -74,7 +76,7 @@ $dashboardIcons = [
   </div>
 
   <!-- Charts row -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <div class="dashboard-analytics grid grid-cols-1 md:grid-cols-2 gap-4">
 
     <!-- Revenue sparkline -->
     <div class="card space-y-2">
@@ -96,7 +98,7 @@ $dashboardIcons = [
   </div>
 
   <!-- Bottom row: activity + routes + alerts -->
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+  <div class="dashboard-lower grid grid-cols-1 lg:grid-cols-3 gap-4">
 
     <!-- Activity feed -->
     <div class="card lg:col-span-2 space-y-3">
@@ -107,7 +109,7 @@ $dashboardIcons = [
         <ul class="divide-y divide-surface">
           <?php foreach ($activity as $a): ?>
             <li class="py-2.5 flex items-center gap-3">
-              <span class="w-6 h-6 text-brand-800 flex-shrink-0" aria-hidden="true"><?= $dashboardIcons[$a['icon']] ?? $dashboardIcons['ticket'] ?></span>
+              <span class="w-4 h-4 text-brand-800 flex-shrink-0" aria-hidden="true"><?= $dashboardIcons[$a['icon']] ?? $dashboardIcons['ticket'] ?></span>
               <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium truncate"><?= e($a['label'] ?? '') ?></p>
                 <p class="text-xs text-muted"><?= e(ucfirst($a['type'])) ?> · <?= e(substr($a['occurred_at'] ?? '', 0, 16)) ?></p>
@@ -136,9 +138,9 @@ $dashboardIcons = [
                 <span class="truncate"><?= e($r['route_name']) ?></span>
                 <span class="font-medium"><?= $r['rate'] ?>%</span>
               </div>
-              <div class="w-full bg-gray-200 rounded-full h-1.5" role="progressbar"
+              <div class="w-full bg-gray-200 rounded-sm h-1.5" role="progressbar"
                    aria-valuenow="<?= (int)$r['rate'] ?>" aria-valuemin="0" aria-valuemax="100">
-                <div class="bg-brand-800 h-1.5 rounded-full"
+                <div class="bg-brand-800 h-1.5 rounded-sm"
                      style="width:<?= min(100,(int)$r['rate']) ?>%"></div>
               </div>
             </div>

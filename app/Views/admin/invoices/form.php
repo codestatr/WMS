@@ -2,7 +2,7 @@
 <div class="max-w-2xl space-y-6">
   <div class="flex items-center gap-3">
     <a href="/invoices" class="text-muted hover:text-base">←</a>
-    <h2 class="text-xl font-bold text-brand-800">New Invoice</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.new_invoice') ?></h2>
   </div>
   <form method="POST" action="/invoices" id="invoice-form" novalidate>
     <?= csrf_field() ?>
@@ -23,7 +23,7 @@
       <!-- Line items (added dynamically) -->
       <div>
         <div class="flex items-center justify-between mb-2">
-          <h3 class="font-semibold text-sm">Line Items</h3>
+          <h3 class="font-semibold text-sm"><?= t('common.auto.line_items') ?></h3>
           <button type="button" id="add-line" class="btn-secondary text-xs">+ Add Line</button>
         </div>
         <div id="lines-container" class="space-y-2">
@@ -47,7 +47,7 @@
       </div>
     </div>
     <div class="flex gap-3 mt-4">
-      <button type="submit" class="btn-primary">Create Invoice</button>
+      <button type="submit" class="btn-primary"><?= t('common.auto.create_invoice') ?></button>
       <a href="/invoices" class="btn-secondary"><?= te('action.cancel') ?></a>
     </div>
   </form>

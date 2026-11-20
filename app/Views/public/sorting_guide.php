@@ -6,7 +6,7 @@
   </div>
 
   <?php if (empty($byCategory)): ?>
-    <div class="rounded-xl border border-gray-200 bg-white p-10 text-center text-gray-400">
+    <div class="rounded-md border border-gray-200 bg-white p-10 text-center text-gray-400">
       <?= ui_icon('recycle', 'ui-icon text-4xl') ?>
       <p class="mt-2"><?= te('public.sorting_guide_empty') ?></p>
     </div>
@@ -22,9 +22,9 @@
         </h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <?php foreach ($items as $item): ?>
-            <div class="rounded-xl border border-gray-200 bg-white p-4 flex gap-4">
+            <div class="rounded-md border border-gray-200 bg-white p-4 flex gap-4">
               <?php if (!empty($item['color_hex'])): ?>
-                <div class="w-3 rounded-full flex-shrink-0 self-stretch" style="background-color: <?= e($item['color_hex']) ?>;" aria-hidden="true"></div>
+                <div class="w-3 rounded-sm flex-shrink-0 self-stretch" style="background-color: <?= e($item['color_hex']) ?>;" aria-hidden="true"></div>
               <?php endif; ?>
               <div class="flex-1 space-y-1">
                 <p class="font-semibold text-gray-800"><?= e($item['name'] ?? '') ?></p>

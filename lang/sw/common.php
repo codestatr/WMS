@@ -142,6 +142,6 @@ return [
     'datetime.ago'           => 'kabla ya :time',
     'datetime.in'            => 'baada ya :time',
 
-    'footer.credit'          => 'Imetengenezwa na SANTO DEVELOPERS',
+    'footer.credit'          => 'Imetengenezwa na Dev Reggy',
     'footer.rights'          => 'Haki zote zimehifadhiwa.',
 ];

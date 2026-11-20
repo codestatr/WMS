@@ -33,6 +33,7 @@ $billingLabels = ['landlord'=>'Landlord Lump Sum','per_unit'=>'Per Unit','fee_sp
         ['Owner',        $property['owner_name'] ?? '-'],
         ['Owner Phone',  $property['owner_phone'] ?? '-'],
         ['Estate',       $property['estate_name'] ?? '-'],
+        ['County / Constituency / Ward', $property['area_label'] ?? '-'],
         ['Plot No.',     $property['plot_number'] ?? '-'],
         ['LR Number',    $property['lr_number'] ?? '-'],
         ['Billing Mode', $billingLabels[$property['billing_mode']] ?? $property['billing_mode']],
@@ -140,7 +141,7 @@ $billingLabels = ['landlord'=>'Landlord Lump Sum','per_unit'=>'Per Unit','fee_sp
                       <?= csrf_field() ?>
                       <input type="hidden" name="unit_id" value="<?= (int)$u['id'] ?>">
                       <div>
-                        <label class="form-label text-xs">Customer ID</label>
+                        <label class="form-label text-xs"><?= t('common.auto.customer_id') ?></label>
                         <input type="number" name="customer_id" class="form-input w-32" required>
                       </div>
                       <div>
@@ -168,7 +169,7 @@ $billingLabels = ['landlord'=>'Landlord Lump Sum','per_unit'=>'Per Unit','fee_sp
     <div class="overflow-x-auto">
       <table class="table-brand">
         <thead>
-          <tr><th>Unit</th><th>Occupant</th><th>Move-in</th><th>Outstanding</th><th>Status</th></tr>
+          <tr><th>Unit</th><th>Occupant</th><th>Move-in</th><th><?= t('common.auto.outstanding') ?></th><th>Status</th></tr>
         </thead>
         <tbody>
           <?php

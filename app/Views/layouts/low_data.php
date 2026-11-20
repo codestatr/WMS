@@ -65,7 +65,7 @@
       <?php elseif ($user ?? null): ?>
         <a href="/logout"><?= e($user['name'] ?? '') ?> · Out</a>
       <?php endif; ?>
-      <a href="<?= e($_SERVER['REQUEST_URI'] ?? '/') ?>?low_data=0" class="toggle-ld">Full site</a>
+      <a href="<?= e($_SERVER['REQUEST_URI'] ?? '/') ?>?low_data=0" class="toggle-ld"><?= t('common.auto.full_site') ?></a>
     </div>
   </div>
 
@@ -83,7 +83,7 @@
 
   <hr style="margin-top:16px;border:none;border-top:1px solid var(--ld-border)">
   <p class="muted" style="margin-top:4px">
-    <a href="?low_data=0">Switch to full site</a> ·
+    <a href="?low_data=0"><?= t('common.auto.switch_to_full_site') ?></a> ·
     <a href="/faq">Help</a>
     <?php if ($tenant?->footerCreditVisible()): ?> · <?= te('footer.credit') ?><?php endif; ?>
   </p>

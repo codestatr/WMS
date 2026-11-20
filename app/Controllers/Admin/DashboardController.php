@@ -26,10 +26,16 @@ class DashboardController
     {
         $user = $request->get('user') ?? [];
         $role = $user['role_slug'] ?? '';
+        $tenantId = (int) $request->get('tenant')->id();
         if ($role === 'customer') {
             return $response->redirect('/portal/login');
         }
-        if ($role === 'community_collector') {
+        $linkedCollector = $role !== 'driver' && (bool) Database::getInstance()->scalar(
+            "SELECT 1 FROM collectors
+             WHERE user_id=? AND tenant_id=? AND deleted_at IS NULL LIMIT 1",
+            [(int)($user['id'] ?? 0), $tenantId]
+        );
+        if ($role === 'community_collector' || $linkedCollector) {
             return $response->redirect('/collector/jobs');
         }
         if ($role === 'driver') {
@@ -74,7 +80,6 @@ class DashboardController
         }
         $request->get('gate')?->authorize('reports.view');
 
-        $tenantId = $request->get('tenant')->id();
         $db       = Database::getInstance();
         $svc      = new ReportService($db);
         $currency = $request->get('tenant')->currencyCode();

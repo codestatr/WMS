@@ -2,93 +2,99 @@
 $statusColors = ['sent'=>'badge-info','overdue'=>'badge-danger','paid'=>'badge-success','partially_paid'=>'badge-warning','draft'=>'badge-neutral'];
 ?>
 <div class="space-y-5">
-  <section class="rounded-2xl p-5 sm:p-7 text-white overflow-hidden" style="background:linear-gradient(120deg,var(--primary),color-mix(in srgb,var(--primary) 72%,#0f172a));color:var(--on-primary)">
-    <p class="text-sm opacity-85"><?= e(date('l, d F Y')) ?></p>
-    <h1 class="text-2xl sm:text-3xl font-bold mt-1">Welcome, <?= e($customer['name']) ?></h1>
-    <p class="text-sm opacity-85 mt-2">Your service, account and support in one place.</p>
-    <a href="/portal/pickups" class="inline-flex mt-5 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-100">Request a pickup <span class="ms-2" aria-hidden="true">→</span></a>
-  </section>
+  <header class="flex flex-wrap items-end justify-between gap-3 border-b border-surface pb-4">
+    <div>
+      <p class="text-xs font-medium uppercase tracking-wider text-muted"><?= e(date('l, d F Y')) ?></p>
+      <h1 class="mt-1 text-xl font-semibold tracking-tight text-gray-900">Welcome, <?= e($customer['name']) ?></h1>
+    </div>
+    <a href="/portal/pickups" class="btn-primary"><?= t('common.auto.request_a_pickup') ?><span aria-hidden="true">→</span></a>
+  </header>
 
-  <!-- KPI strip -->
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-    <a href="/portal/invoices" class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 text-center hover:border-brand-300 hover:shadow-md transition-all group">
-      <p class="text-xl font-bold <?= $outstanding > 0 ? 'text-red-600' : 'text-green-700' ?>">
+  <section aria-label="Account summary" class="grid grid-cols-2 gap-x-4 sm:grid-cols-4">
+    <a href="/portal/invoices" class="metric-link border-t border-surface py-3">
+      <p class="metric-value text-lg font-semibold tabular-nums <?= $outstanding > 0 ? 'text-red-700' : 'text-green-700' ?>">
         <?= format_money($outstanding, $currency) ?>
       </p>
-      <p class="text-xs text-gray-400 mt-0.5">Outstanding</p>
+      <p class="mt-1 text-xs font-medium uppercase tracking-wider text-muted"><?= t('common.auto.outstanding') ?></p>
     </a>
-    <a href="/portal/pickups" class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 text-center hover:border-brand-300 hover:shadow-md transition-all">
-      <p class="text-xl font-bold text-brand-800">
+    <a href="/portal/pickups" class="metric-link border-t border-surface py-3">
+      <p class="metric-value text-lg font-semibold tabular-nums text-gray-900">
         <?= $nextCollection ? date('d M', strtotime($nextCollection['scheduled_date'])) : '-' ?>
       </p>
-      <p class="text-xs text-gray-400 mt-0.5">Next Collection</p>
+      <p class="mt-1 text-xs font-medium uppercase tracking-wider text-muted"><?= t('common.auto.next_collection') ?></p>
     </a>
-    <a href="/portal/tickets" class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 text-center hover:border-brand-300 hover:shadow-md transition-all">
-      <p class="text-xl font-bold <?= $openTickets > 0 ? 'text-orange-600' : 'text-green-700' ?>">
+    <a href="/portal/tickets" class="metric-link border-t border-surface py-3">
+      <p class="metric-value text-lg font-semibold tabular-nums <?= $openTickets > 0 ? 'text-orange-700' : 'text-green-700' ?>">
         <?= $openTickets ?>
       </p>
-      <p class="text-xs text-gray-400 mt-0.5">Open Tickets</p>
+      <p class="mt-1 text-xs font-medium uppercase tracking-wider text-muted"><?= t('common.auto.open_tickets') ?></p>
     </a>
-    <a href="/portal/rewards" class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 text-center hover:border-brand-300 hover:shadow-md transition-all">
-      <p class="text-xl font-bold text-brand-800"><?= number_format($points) ?></p>
-      <p class="text-xs text-gray-400 mt-0.5">Reward Points</p>
+    <a href="/portal/rewards" class="metric-link border-t border-surface py-3">
+      <p class="metric-value text-lg font-semibold tabular-nums text-gray-900"><?= number_format($points) ?></p>
+      <p class="mt-1 text-xs font-medium uppercase tracking-wider text-muted"><?= t('common.auto.reward_points') ?></p>
     </a>
-  </div>
+  </section>
 
-  <!-- Subscription status -->
   <?php if ($subscription): ?>
-    <div class="bg-brand-50 border border-brand-200 rounded-xl p-4 flex items-center justify-between flex-wrap gap-3">
+    <section aria-label="Subscription" class="grid gap-3 border-y border-surface py-3 sm:grid-cols-2">
       <div>
-        <p class="font-semibold text-brand-800"><?= e($subscription['plan_name']) ?></p>
-        <p class="text-sm text-brand-700"><?= e(ucfirst($subscription['frequency'])) ?> collection</p>
+        <p class="text-xs font-medium uppercase tracking-wider text-muted"><?= t('common.auto.subscription') ?></p>
+        <p class="mt-1 text-sm font-semibold text-gray-900"><?= e($subscription['plan_name']) ?></p>
+        <p class="text-sm text-muted"><?= e(ucfirst($subscription['frequency'])) ?> collection</p>
       </div>
-      <div class="text-end">
-        <p class="text-xs text-gray-500">Next billing</p>
-        <p class="text-sm font-medium"><?= $subscription['next_billing'] ? e(date('d M Y', strtotime($subscription['next_billing']))) : '-' ?></p>
+      <div class="sm:text-end">
+        <p class="text-xs font-medium uppercase tracking-wider text-muted"><?= t('common.auto.next_billing') ?></p>
+        <p class="mt-1 text-sm font-medium text-gray-900"><?= $subscription['next_billing'] ? e(date('d M Y', strtotime($subscription['next_billing']))) : '-' ?></p>
       </div>
-    </div>
+    </section>
   <?php endif; ?>
 
-  <!-- Recent invoices -->
   <?php if (!empty($recentInvoices)): ?>
-    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
-        <h2 class="font-semibold text-sm">Recent Invoices</h2>
-        <a href="/portal/invoices" class="text-xs text-brand-800 hover:underline">View all →</a>
+    <section aria-labelledby="recent-invoices-heading">
+      <div class="flex items-center justify-between border-t border-surface py-3">
+        <h2 id="recent-invoices-heading" class="text-sm font-semibold tracking-tight text-gray-900"><?= t('common.auto.recent_invoices') ?></h2>
+        <a href="/portal/invoices" class="text-sm text-link"><?= t('common.auto.view_all') ?><span aria-hidden="true">→</span></a>
       </div>
-      <ul class="divide-y divide-gray-100">
+      <ul class="divide-y divide-surface">
         <?php foreach ($recentInvoices as $inv): ?>
           <li>
-            <a href="/portal/invoices/<?= (int)$inv['id'] ?>"
-               class="flex items-center justify-between px-4 py-3 hover:bg-gray-50">
-              <div>
-                <p class="text-sm font-medium"><?= e($inv['invoice_number']) ?></p>
-                <p class="text-xs text-gray-400"><?= e(date('d M Y', strtotime($inv['issued_at'] ?? 'now'))) ?></p>
+            <a href="/portal/invoices/<?= (int)$inv['id'] ?>" class="flex items-center justify-between gap-4 py-3 hover:bg-surface-tint">
+              <div class="min-w-0">
+                <p class="truncate text-sm font-medium text-gray-900"><?= e($inv['invoice_number']) ?></p>
+                <p class="text-xs text-muted"><?= e(date('d M Y', strtotime($inv['issued_at'] ?? 'now'))) ?></p>
               </div>
-              <div class="text-end">
-                <p class="text-sm font-semibold"><?= format_money((int)$inv['total_minor'], $inv['currency_code']) ?></p>
+              <div class="shrink-0 text-end">
+                <p class="text-sm font-semibold tabular-nums text-gray-900"><?= format_money((int)$inv['total_minor'], $inv['currency_code']) ?></p>
                 <span class="badge <?= $statusColors[$inv['status']] ?? 'badge-neutral' ?> text-xs"><?= e(ucfirst(str_replace('_',' ',$inv['status']))) ?></span>
               </div>
             </a>
           </li>
         <?php endforeach; ?>
       </ul>
-    </div>
+    </section>
   <?php endif; ?>
 
-  <!-- Quick actions -->
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-    <a href="/portal/pickups" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:border-brand-300 transition-colors">
-      <div><p class="text-sm font-medium">Request Pickup</p><p class="text-xs text-gray-400">Bulky, e-waste, garden</p></div>
-    </a>
-    <a href="/portal/tickets" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:border-brand-300 transition-colors">
-      <div><p class="text-sm font-medium">Get Support</p><p class="text-xs text-gray-400">Open a support ticket</p></div>
-    </a>
-    <a href="/portal/payments" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:border-brand-300 transition-colors">
-      <div><p class="text-sm font-medium">Payments</p><p class="text-xs text-gray-400">View payment history</p></div>
-    </a>
-    <a href="/portal/rewards" class="bg-white rounded-xl border border-gray-200 p-4 flex items-center gap-3 hover:border-brand-300 transition-colors">
-      <div><p class="text-sm font-medium">Rewards</p><p class="text-xs text-gray-400">Use your reward points</p></div>
-    </a>
-  </div>
+  <section aria-labelledby="account-actions-heading">
+    <h2 id="account-actions-heading" class="border-t border-surface py-3 text-sm font-semibold tracking-tight text-gray-900"><?= t('common.auto.account_actions') ?></h2>
+    <ul class="grid gap-x-5 sm:grid-cols-3">
+      <li class="border-t border-surface">
+        <a href="/portal/tickets" class="block py-3">
+          <span class="text-sm font-medium text-gray-900"><?= t('common.auto.contact_support') ?></span>
+          <span class="mt-0.5 block text-xs text-muted"><?= t('common.auto.open_or_review_a_support_ticket') ?></span>
+        </a>
+      </li>
+      <li class="border-t border-surface">
+        <a href="/portal/payments" class="block py-3">
+          <span class="text-sm font-medium text-gray-900"><?= t('common.auto.payment_history') ?></span>
+          <span class="mt-0.5 block text-xs text-muted"><?= t('common.auto.review_account_payments') ?></span>
+        </a>
+      </li>
+      <li class="border-t border-surface">
+        <a href="/portal/rewards" class="block py-3">
+          <span class="text-sm font-medium text-gray-900">Rewards</span>
+          <span class="mt-0.5 block text-xs text-muted"><?= t('common.auto.check_points_and_available_rewards') ?></span>
+        </a>
+      </li>
+    </ul>
+  </section>
 </div>

@@ -17,8 +17,16 @@ class GuestMiddleware implements MiddlewareInterface
     {
         $userId = Session::userId();
         if ($userId !== null) {
+            // A signed-in user may intentionally switch to another account.
+            // Let the login handler verify the submitted credentials and
+            // replace the current identity after successful authentication.
+            if (rtrim($request->path(), '/') === '/login') {
+                return $next($request, $response);
+            }
+
             $user = $this->db->selectOne(
-                "SELECT r.slug AS role_slug
+                "SELECT r.slug AS role_slug,
+                        EXISTS(SELECT 1 FROM collectors c WHERE c.user_id=u.id AND c.tenant_id=u.tenant_id AND c.deleted_at IS NULL) AS has_collector_profile
                  FROM users u
                  JOIN roles r ON r.id = u.role_id
                  WHERE u.id = ? AND u.deleted_at IS NULL LIMIT 1",
@@ -27,13 +35,8 @@ class GuestMiddleware implements MiddlewareInterface
 
             $role = $user['role_slug'] ?? '';
 
-            // Customers can still reach staff sign-in to switch accounts.
-            if ($role === 'customer' && rtrim($request->path(), '/') === '/login') {
-                return $next($request, $response);
-            }
-
             // Send field workers to their workspace instead of the staff dashboard.
-            if ($role === 'community_collector') {
+            if ($role === 'community_collector' || !empty($user['has_collector_profile'])) {
                 return $response->redirect('/collector/jobs');
             }
             if ($role === 'driver') {

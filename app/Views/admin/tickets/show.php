@@ -17,7 +17,7 @@ $slaBreach = $slaLeft < 0 && $isOpen;
         <span class="badge <?= $sc[$ticket['status']]??'badge-neutral' ?>"><?= e(ucwords(str_replace('_',' ',$ticket['status']))) ?></span>
         <span class="badge <?= $pc[$ticket['priority']]??'badge-neutral' ?>"><?= e(ucfirst($ticket['priority'])) ?></span>
         <?php if ($slaBreach): ?>
-          <span class="badge badge-danger"><?= ui_icon('alert') ?> SLA Breached</span>
+          <span class="badge badge-danger"><?= ui_icon('alert') ?> <?= t('common.auto.sla_breached') ?></span>
         <?php elseif ($isOpen && $slaLeft > 0): ?>
           <span class="badge badge-neutral"><?= ui_icon('clock') ?> <?= round($slaLeft/60,1) ?>h left</span>
         <?php endif; ?>
@@ -55,7 +55,7 @@ $slaBreach = $slaLeft < 0 && $isOpen;
       <div class="card <?= $isInternal ? 'bg-amber-50 border-amber-200' : ($isAgent ? 'border-brand-300' : '') ?>">
         <div class="flex items-center gap-2 mb-2 text-xs text-muted">
           <span class="font-medium text-sm"><?= e($r['user_name'] ?? $r['customer_name'] ?? 'System') ?></span>
-          <?php if ($isInternal): ?><span class="badge badge-warning text-xs">Internal note</span><?php endif; ?>
+          <?php if ($isInternal): ?><span class="badge badge-warning text-xs"><?= t('common.auto.internal_note') ?></span><?php endif; ?>
           <span class="ms-auto"><?= e(substr($r['created_at'],0,16)) ?></span>
         </div>
         <p class="text-sm whitespace-pre-wrap"><?= e($r['body']) ?></p>
@@ -75,7 +75,7 @@ $slaBreach = $slaLeft < 0 && $isOpen;
             <input type="checkbox" name="is_internal" value="1" class="h-4 w-4">
             Internal note (not visible to customer)
           </label>
-          <button type="submit" class="btn-primary text-sm">Send Reply</button>
+          <button type="submit" class="btn-primary text-sm"><?= t('common.auto.send_reply') ?></button>
         </div>
       </form>
     </div>
@@ -99,19 +99,19 @@ $slaBreach = $slaLeft < 0 && $isOpen;
   <!-- Close with satisfaction rating -->
   <?php if ($canManage && $ticket['status'] === 'resolved'): ?>
     <div class="card space-y-3">
-      <h3 class="font-semibold">Close Ticket</h3>
+      <h3 class="font-semibold"><?= t('common.auto.close_ticket') ?></h3>
       <form method="POST" action="/tickets/<?= (int)$ticket['id'] ?>/close" class="flex gap-3 items-end flex-wrap">
         <?= csrf_field() ?>
         <div>
           <label class="form-label text-xs">Customer Satisfaction (1–5)</label>
           <select name="satisfaction" class="form-input">
-            <option value="">Not rated</option>
+            <option value=""><?= t('common.auto.not_rated') ?></option>
             <?php for($i=1;$i<=5;$i++): ?>
               <option value="<?= $i ?>"><?= $i ?> star<?= $i === 1 ? '' : 's' ?></option>
             <?php endfor; ?>
           </select>
         </div>
-        <button type="submit" class="btn-secondary text-sm" data-confirm="Close this ticket?"><?= ui_icon('close') ?> Close Ticket</button>
+        <button type="submit" class="btn-secondary text-sm" data-confirm="Close this ticket?"><?= ui_icon('close') ?> <?= t('common.auto.close_ticket') ?></button>
       </form>
     </div>
   <?php endif; ?>

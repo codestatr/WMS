@@ -1,7 +1,7 @@
 <?php /* Audit Log viewer */ ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Audit Log</h2>
+    <h2 class="text-xl font-bold text-brand-800"> <?= te('audit.heading') ?></h2>
     <a href="/audit-log?export=csv&<?= http_build_query(array_filter($filters)) ?>"
        class="btn-secondary text-sm">↓ CSV</a>
   </div>
@@ -9,9 +9,9 @@
   <!-- Filters -->
   <form method="GET" class="card flex flex-wrap gap-3 items-end">
     <div>
-      <label class="form-label">User</label>
+      <label class="form-label"> <?= te('audit.user') ?></label>
       <select name="user_id" class="form-input">
-        <option value="">All users</option>
+        <option value=""> <?= te('audit.all_users') ?></option>
         <?php foreach ($users as $u): ?>
           <option value="<?= (int)$u['id'] ?>" <?= ($filters['user_id']??'')===(string)$u['id']?'selected':'' ?>>
             <?= e($u['name']) ?>
@@ -20,9 +20,9 @@
       </select>
     </div>
     <div>
-      <label class="form-label">Action</label>
+      <label class="form-label"> <?= te('audit.action') ?></label>
       <select name="action" class="form-input">
-        <option value="">All actions</option>
+        <option value=""> <?= te('audit.all_actions') ?></option>
         <?php foreach ($actions as $a): ?>
           <option value="<?= e($a['action']) ?>" <?= ($filters['action']??'')===$a['action']?'selected':'' ?>>
             <?= e($a['action']) ?>
@@ -31,15 +31,15 @@
       </select>
     </div>
     <div>
-      <label class="form-label">From</label>
+      <label class="form-label"> <?= te('audit.from') ?></label>
       <input type="date" name="from" value="<?= e($filters['from']??'') ?>" class="form-input">
     </div>
     <div>
-      <label class="form-label">To</label>
+      <label class="form-label"> <?= te('audit.to') ?></label>
       <input type="date" name="to" value="<?= e($filters['to']??'') ?>" class="form-input">
     </div>
-    <button type="submit" class="btn-primary">Filter</button>
-    <?php if (array_filter($filters)): ?><a href="/audit-log" class="btn-secondary">Clear</a><?php endif; ?>
+    <button type="submit" class="btn-primary"> <?= te('audit.filter') ?></button>
+    <?php if (array_filter($filters)): ?><a href="/audit-log" class="btn-secondary"> <?= te('audit.clear') ?></a><?php endif; ?>
   </form>
 
   <!-- Table -->
@@ -47,18 +47,18 @@
     <?php if (empty($rows)): ?>
       <div class="p-8 text-center text-muted">
         <?= ui_icon('clipboard', 'ui-icon text-4xl') ?>
-        <p class="mt-2">No audit log entries found.</p>
+        <p class="mt-2"> <?= te('audit.empty') ?></p>
       </div>
     <?php else: ?>
       <table class="table-brand">
         <thead>
-          <tr><th>Timestamp</th><th>User</th><th>Action</th><th>IP</th><th>Notes</th></tr>
+          <tr><th><?= te('audit.timestamp') ?></th><th><?= te('audit.user') ?></th><th><?= te('audit.action') ?></th><th>IP</th><th><?= te('audit.notes') ?></th></tr>
         </thead>
         <tbody>
           <?php foreach ($rows as $row): ?>
             <tr>
               <td class="font-mono text-xs text-muted"><?= e(substr($row['created_at'],0,19)) ?></td>
-              <td class="text-sm"><?= e($row['user_name'] ?? 'System') ?></td>
+              <td class="text-sm"><?= e($row['user_name'] ?? te('audit.system')) ?></td>
               <td>
                 <span class="badge badge-info text-xs font-mono"><?= e($row['action']) ?></span>
               </td>
@@ -87,7 +87,7 @@
       </table>
 
       <div class="px-4 py-3 border-t border-surface flex items-center justify-between text-sm text-muted flex-wrap gap-2">
-        <span><?= number_format($total) ?> entries</span>
+        <span><?= number_format($total) ?> <?= te('audit.entries') ?></span>
         <?php if ($last_page > 1): ?>
           <div class="flex gap-1">
             <?php for ($p=max(1,$page-2);$p<=min($last_page,$page+2);$p++): ?>

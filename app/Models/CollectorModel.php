@@ -17,6 +17,20 @@ class CollectorModel extends BaseModel
 {
     protected static string $table = 'collectors';
 
+    /** Collectors available for task assignment. */
+    public static function active(int $tenantId): array
+    {
+        return static::db()->select(
+            "SELECT c.id, c.phone, u.name
+             FROM collectors c
+             JOIN users u ON u.id = c.user_id
+             WHERE c.tenant_id = ? AND c.status = 'active' AND c.deleted_at IS NULL
+               AND u.status = 'active' AND u.deleted_at IS NULL
+             ORDER BY u.name",
+            [$tenantId]
+        );
+    }
+
     // ── Finders ───────────────────────────────────────────────────────────────
 
     public static function findById(int $id, int $tenantId): ?array
@@ -178,7 +192,8 @@ class CollectorModel extends BaseModel
              JOIN collection_tasks ct ON ct.id = ca.collection_task_id
              JOIN service_locations sl ON sl.id = ct.service_location_id
              LEFT JOIN customers c ON c.id = sl.customer_id
-             WHERE ca.collector_id=? AND ca.tenant_id=? AND DATE(ct.created_at)=CURDATE()
+             WHERE ca.collector_id=? AND ca.tenant_id=? AND DATE(ca.assigned_at)=CURDATE()
+               AND ca.status IN ('assigned','accepted','completed')
              ORDER BY ca.assigned_at ASC, ca.id ASC",
             [$collectorId, $tenantId]
         );

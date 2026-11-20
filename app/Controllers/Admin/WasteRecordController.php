@@ -266,6 +266,10 @@ class WasteRecordController
         $app  = htmlspecialchars($appName, ENT_QUOTES, 'UTF-8');
         $ten  = htmlspecialchars($tenantName, ENT_QUOTES, 'UTF-8');
         $status = htmlspecialchars(ucfirst($m['status'] ?? ''), ENT_QUOTES, 'UTF-8');
+        $labels = [];
+        foreach (['hazardous','generator_information','generator_name','waste_details','waste_category','description','transporter','disposal_facility'] as $label) {
+            $labels[$label] = htmlspecialchars(t('common.auto.' . $label), ENT_QUOTES, 'UTF-8');
+        }
 
         return <<<HTML
 <!DOCTYPE html><html><head><meta charset="UTF-8">
@@ -285,19 +289,19 @@ class WasteRecordController
 </head><body>
 <div class="header">
   <div><h1>⚠ Hazardous Waste Manifest</h1><p>{$app} · {$ten}</p></div>
-  <div><span class="badge">HAZARDOUS</span><p style="font-size:11px;margin-top:4px">Consignment: <strong>{$cn}</strong></p><p style="font-size:11px">Date: {$date}</p></div>
+  <div><span class="badge">{$labels['hazardous']}</span><p style="font-size:11px;margin-top:4px">Consignment: <strong>{$cn}</strong></p><p style="font-size:11px">Date: {$date}</p></div>
 </div>
 <table>
-  <tr><th colspan="2">Generator Information</th></tr>
-  <tr><td style="width:30%"><strong>Generator Name</strong></td><td>{$gen}</td></tr>
+  <tr><th colspan="2">{$labels['generator_information']}</th></tr>
+  <tr><td style="width:30%"><strong>{$labels['generator_name']}</strong></td><td>{$gen}</td></tr>
   <tr><td><strong>Address</strong></td><td>{$addr}</td></tr>
-  <tr><th colspan="2" style="margin-top:8px">Waste Details</th></tr>
-  <tr><td><strong>Waste Category</strong></td><td>{$cat}</td></tr>
-  <tr><td><strong>Description</strong></td><td>{$desc}</td></tr>
+  <tr><th colspan="2" style="margin-top:8px">{$labels['waste_details']}</th></tr>
+  <tr><td><strong>{$labels['waste_category']}</strong></td><td>{$cat}</td></tr>
+  <tr><td><strong>{$labels['description']}</strong></td><td>{$desc}</td></tr>
   <tr><td><strong>Quantity</strong></td><td><strong>{$qty}</strong></td></tr>
   <tr><th colspan="2">Transport &amp; Disposal</th></tr>
-  <tr><td><strong>Transporter</strong></td><td>{$drv}</td></tr>
-  <tr><td><strong>Disposal Facility</strong></td><td>{$fac}</td></tr>
+  <tr><td><strong>{$labels['transporter']}</strong></td><td>{$drv}</td></tr>
+  <tr><td><strong>{$labels['disposal_facility']}</strong></td><td>{$fac}</td></tr>
   <tr><td><strong>Status</strong></td><td>{$status}</td></tr>
 </table>
 <div class="sig-row">

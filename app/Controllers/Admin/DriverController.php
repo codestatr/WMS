@@ -62,6 +62,7 @@ class DriverController
         $v = new Validator($input, $trans, \App\Core\Database::getInstance());
         $v->required('name')->required('phone')->phone('phone', $tenant->country())
           ->required('password')->password('password')
+          ->unique('phone', 'users', 'phone', null, $tenantId)
           ->unique('email', 'users', 'email', null, $tenantId);
 
         if ($v->fails()) {

@@ -21,7 +21,7 @@
       </select>
     </div>
     <div>
-      <label class="form-label">Customer ID</label>
+      <label class="form-label"><?= t('common.auto.customer_id') ?></label>
       <input type="number" name="customer_id" value="<?= e($filters['customer_id']??'') ?>" class="form-input w-28" placeholder="All">
     </div>
     <button type="submit" class="btn-primary">Filter</button>
@@ -74,17 +74,17 @@
 </div>
 
 <!-- Fulfil modal -->
-<dialog id="fulfil-modal" class="rounded-xl shadow-xl p-6 w-full max-w-sm backdrop:bg-black/40">
-  <h3 class="font-semibold mb-4">Fulfil Redemption</h3>
+<dialog id="fulfil-modal" class="rounded-md shadow-sm p-6 w-full max-w-sm backdrop:bg-black/40">
+  <h3 class="font-semibold mb-4"><?= t('common.auto.fulfil_redemption') ?></h3>
   <form method="POST" id="fulfil-form" class="space-y-3">
     <?= csrf_field() ?>
     <div>
-      <label class="form-label">Fulfilment Note</label>
+      <label class="form-label"><?= t('common.auto.fulfilment_note') ?></label>
       <input type="text" name="note" class="form-input" placeholder="e.g. Discount applied to invoice reference">
     </div>
     <div class="flex justify-end gap-3">
       <button type="button" onclick="document.getElementById('fulfil-modal').close()" class="btn-secondary">Cancel</button>
-      <button type="submit" class="btn-primary">Confirm Fulfilled</button>
+      <button type="submit" class="btn-primary"><?= t('common.auto.confirm_fulfilled') ?></button>
     </div>
   </form>
 </dialog>

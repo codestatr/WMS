@@ -3,13 +3,13 @@
   <h1 class="text-2xl font-bold text-brand-800"><?= te('public.announcements_title') ?></h1>
 
   <?php if (empty($items)): ?>
-    <div class="rounded-xl border border-gray-200 bg-white p-10 text-center text-gray-400">
+    <div class="rounded-md border border-gray-200 bg-white p-10 text-center text-gray-400">
       <?= ui_icon('bell', 'ui-icon text-4xl') ?>
       <p class="mt-2"><?= te('public.no_announcements') ?></p>
     </div>
   <?php else: ?>
     <?php foreach ($items as $ann): ?>
-      <article class="bg-white rounded-xl border border-gray-200 p-5 space-y-2">
+      <article class="bg-white rounded-md border border-gray-200 p-5 space-y-2">
         <?php if (!empty($ann['type']) && $ann['type'] !== 'general'): ?>
           <span class="inline-block text-xs text-gray-400 uppercase tracking-wide"><?= e($ann['type']) ?></span>
         <?php endif; ?>

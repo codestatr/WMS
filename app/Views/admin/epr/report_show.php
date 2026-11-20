@@ -9,18 +9,18 @@
     <div class="flex gap-2 flex-wrap">
       <span class="badge <?= $sc[$report['status']]??'badge-neutral' ?> self-center"><?= e(ucfirst(str_replace('_',' ',$report['status']))) ?></span>
       <?php if ($report['status']==='draft' && $gate?->allows('epr.manage')): ?>
-        <form method="POST" action="/epr/reports/<?= (int)$report['id'] ?>/submit"><?= csrf_field() ?><button class="btn-primary text-sm">Submit for Verification</button></form>
+        <form method="POST" action="/epr/reports/<?= (int)$report['id'] ?>/submit"><?= csrf_field() ?><button class="btn-primary text-sm"><?= t('common.auto.submit_for_verification') ?></button></form>
       <?php endif; ?>
       <?php if ($report['status']==='submitted' && $gate?->allows('epr.verify')): ?>
         <form method="POST" action="/epr/reports/<?= (int)$report['id'] ?>/verify" class="flex gap-2">
           <?= csrf_field() ?>
           <input type="text" name="notes" class="form-input text-sm" placeholder="Verification notes">
-          <select name="verdict" class="form-input text-sm"><option value="compliant">Compliant</option><option value="non_compliant">Non-Compliant</option></select>
+          <select name="verdict" class="form-input text-sm"><option value="compliant"><?= t('common.auto.compliant') ?></option><option value="non_compliant">Non-Compliant</option></select>
           <button class="btn-primary text-sm">Verify</button>
         </form>
       <?php endif; ?>
       <?php if ($report['status']==='accepted' && $gate?->allows('epr.verify')): ?>
-        <form method="POST" action="/epr/reports/<?= (int)$report['id'] ?>/certificate"><?= csrf_field() ?><button class="btn-primary text-sm bg-green-700 hover:bg-green-800"><?= ui_icon('file') ?> Issue Certificate</button></form>
+        <form method="POST" action="/epr/reports/<?= (int)$report['id'] ?>/certificate"><?= csrf_field() ?><button class="btn-primary text-sm bg-green-700 hover:bg-green-800"><?= ui_icon('file') ?> <?= t('common.auto.issue_certificate') ?></button></form>
       <?php endif; ?>
     </div>
   </div>
@@ -40,11 +40,11 @@
     <div class="card"><p class="text-xs text-muted mb-1">Notes</p><p class="text-sm"><?= e($report['notes']) ?></p></div>
   <?php endif; ?>
   <?php if ($report['verification_notes']): ?>
-    <div class="card border-brand-200 bg-brand-50"><p class="text-xs text-muted mb-1">Verification Notes</p><p class="text-sm"><?= e($report['verification_notes']) ?></p></div>
+    <div class="card border-brand-200 bg-brand-50"><p class="text-xs text-muted mb-1"><?= t('common.auto.verification_notes') ?></p><p class="text-sm"><?= e($report['verification_notes']) ?></p></div>
   <?php endif; ?>
 
   <?php if (!empty($certs)): ?>
-    <div class="card"><h3 class="font-semibold text-sm mb-3">Issued Certificates</h3>
+    <div class="card"><h3 class="font-semibold text-sm mb-3"><?= t('common.auto.issued_certificates') ?></h3>
       <?php foreach ($certs as $c): ?>
         <div class="flex justify-between items-center py-2 border-b border-surface last:border-0">
           <span class="font-mono text-sm"><?= e($c['certificate_number']) ?></span>

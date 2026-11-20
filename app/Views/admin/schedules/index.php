@@ -51,7 +51,7 @@ $statusIcons  = ['scheduled'=>'calendar','completed'=>'check','cancelled'=>'clos
         <?php if ($gate?->allows('schedules.manage')): ?>
           <form method="POST" action="/schedules/generate" class="mt-4 inline">
             <?= csrf_field() ?>
-            <button type="submit" class="btn-primary text-sm">Generate schedules now</button>
+            <button type="submit" class="btn-primary text-sm"><?= t('common.auto.generate_schedules_now') ?></button>
           </form>
         <?php endif; ?>
       </div>
@@ -81,7 +81,7 @@ $statusIcons  = ['scheduled'=>'calendar','completed'=>'check','cancelled'=>'clos
               <td class="text-sm">
                 <span class="inline-flex items-center gap-1">
                   <span style="background:<?= e($sched['zone_color'] ?? 'var(--text-muted)') ?>"
-                        class="w-3 h-3 rounded-full inline-block" aria-hidden="true"></span>
+                        class="w-3 h-3 rounded-sm inline-block" aria-hidden="true"></span>
                   <?= e($sched['zone_name'] ?? '-') ?>
                 </span>
               </td>

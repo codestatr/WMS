@@ -11,7 +11,7 @@ $statusColors = [
 ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Payout Batches</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.payout_batches') ?></h2>
     <?php if ($gate?->allows('payouts.manage')): ?>
       <a href="/payouts/create" class="btn-primary">+ New Batch</a>
     <?php endif; ?>
@@ -21,11 +21,11 @@ $statusColors = [
   <div class="grid grid-cols-3 gap-3">
     <div class="card text-center">
       <p class="text-lg font-bold text-green-700"><?= format_money((int)($totals['paid_total']??0),$currency) ?></p>
-      <p class="text-xs text-muted">Total Paid</p>
+      <p class="text-xs text-muted"><?= t('common.auto.total_paid') ?></p>
     </div>
     <div class="card text-center">
       <p class="text-lg font-bold text-yellow-600"><?= format_money((int)($totals['pending_total']??0),$currency) ?></p>
-      <p class="text-xs text-muted">Pending Approval</p>
+      <p class="text-xs text-muted"><?= t('common.auto.pending_approval') ?></p>
     </div>
     <div class="card text-center">
       <p class="text-lg font-bold text-red-600"><?= format_money((int)($totals['failed_total']??0),$currency) ?></p>
@@ -38,17 +38,17 @@ $statusColors = [
     <div class="card space-y-3">
       <div class="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h3 class="font-semibold">Pending collector earnings</h3>
+          <h3 class="font-semibold"><?= t('common.auto.pending_collector_earnings') ?></h3>
           <p class="text-sm text-muted mt-1">These earnings are not yet in an approval batch. Create a batch, then submit it for approval before disbursement.</p>
           <p class="text-sm mt-2"><strong><?= (int)$pendingEarningsSummary['earning_count'] ?></strong> unbatched earning(s) · <strong><?= format_money((int)$pendingEarningsSummary['total_minor'], $currency) ?></strong></p>
         </div>
         <?php if ($gate?->allows('payouts.manage')): ?>
-          <a href="/payouts/create" class="btn-primary">Review and create payout batch</a>
+          <a href="/payouts/create" class="btn-primary"><?= t('common.auto.review_and_create_payout_batch') ?></a>
         <?php endif; ?>
       </div>
       <div class="overflow-x-auto">
         <table class="table-brand">
-          <thead><tr><th>Date</th><th>Collector</th><th>Type / reason</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
+          <thead><tr><th>Date</th><th><?= t('common.auto.collector') ?></th><th>Type / reason</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
           <tbody>
             <?php foreach ($pendingEarnings as $earning): ?>
               <tr>
@@ -63,7 +63,7 @@ $statusColors = [
         </table>
       </div>
       <?php if ((int)$pendingEarningsSummary['earning_count'] > count($pendingEarnings)): ?>
-        <p class="text-xs text-muted">Showing the first <?= count($pendingEarnings) ?> entries. Total includes all <?= (int)$pendingEarningsSummary['earning_count'] ?> pending earnings.</p>
+        <p class="text-xs text-muted"><?= t('common.auto.showing_the_first') ?><?= count($pendingEarnings) ?> entries. Total includes all <?= (int)$pendingEarningsSummary['earning_count'] ?> pending earnings.</p>
       <?php endif; ?>
     </div>
   <?php endif; ?>
@@ -80,7 +80,7 @@ $statusColors = [
       </select>
     </div>
     <div>
-      <label class="form-label">Period from</label>
+      <label class="form-label"><?= t('common.auto.period_from') ?></label>
       <input type="date" name="from" value="<?= e($filters['from']??'') ?>" class="form-input">
     </div>
     <div>
@@ -97,19 +97,19 @@ $statusColors = [
         <?= ui_icon('money', 'ui-icon text-4xl') ?>
         <p class="mt-2">No payout batches yet.</p>
         <?php if ($gate?->allows('payouts.manage')): ?>
-          <a href="/payouts/create" class="btn-primary mt-4 inline-block">Create First Batch</a>
+          <a href="/payouts/create" class="btn-primary mt-4 inline-block"><?= t('common.auto.create_first_batch') ?></a>
         <?php endif; ?>
       </div>
     <?php else: ?>
       <table class="table-brand">
         <thead>
           <tr>
-            <th>Reference</th>
+            <th><?= t('common.auto.reference') ?></th>
             <th>Period</th>
             <th class="text-end">Total</th>
             <th class="text-center">Items</th>
             <th>Status</th>
-            <th>Created By</th>
+            <th><?= t('common.auto.created_by') ?></th>
             <th>Created</th>
             <th><span class="sr-only">Actions</span></th>
           </tr>

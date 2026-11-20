@@ -19,7 +19,7 @@ class RolesSeeder extends BaseSeeder
             ['super_admin',        'Super Admin',         'Full access within their tenant'],
             ['manager',            'Manager / Admin',     'Tenant operations manager'],
             ['dispatcher',         'Dispatcher',          'Assigns drivers and schedules routes'],
-            ['driver',             'Driver / Collector',  'Executes collection tasks via PWA'],
+            ['driver',             'Driver',              'Executes collection tasks via PWA'],
             ['community_collector','Community Collector', 'Field collector; PWA and USSD access'],
             ['finance_officer',    'Finance Officer',     'Billing, invoices, payments'],
             ['hr_officer',         'HR Officer',          'Manages driver and collector personnel records'],

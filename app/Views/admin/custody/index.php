@@ -1,13 +1,13 @@
 <?php $statusColors=['in_transit'=>'badge-warning','received'=>'badge-info','disposed'=>'badge-success']; ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Chain of Custody</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.chain_of_custody') ?></h2>
     <?php if ($gate?->allows('custody.manage')): ?>
       <a href="/custody/create" class="btn-primary">+ New Record</a>
     <?php endif; ?>
   </div>
   <form method="GET" class="card flex flex-wrap gap-3 items-end">
-    <div><label class="form-label">Manifest Ref</label><input type="text" name="manifest" value="<?= e($filters['manifest']??'') ?>" class="form-input" placeholder="MAN-…"></div>
+    <div><label class="form-label"><?= t('common.auto.manifest_ref') ?></label><input type="text" name="manifest" value="<?= e($filters['manifest']??'') ?>" class="form-input" placeholder="MAN-…"></div>
     <div><label class="form-label">Status</label>
       <select name="status" class="form-input">
         <option value="">All</option>

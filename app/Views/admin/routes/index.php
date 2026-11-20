@@ -36,7 +36,7 @@
               <td class="font-medium"><a href="/routes/<?= (int)$r['id'] ?>" class="text-link hover:underline"><?= e($r['name']) ?></a></td>
               <td>
                 <span class="inline-flex items-center gap-1 text-sm">
-                  <span style="background:<?= e($r['zone_color'] ?? 'var(--text-muted)') ?>" class="w-3 h-3 rounded-full inline-block" aria-hidden="true"></span>
+                  <span style="background:<?= e($r['zone_color'] ?? 'var(--text-muted)') ?>" class="w-3 h-3 rounded-sm inline-block" aria-hidden="true"></span>
                   <?= e($r['zone_name'] ?? '-') ?>
                 </span>
               </td>

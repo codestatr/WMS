@@ -3,7 +3,7 @@
   <div class="flex items-start justify-between flex-wrap gap-4">
     <div>
       <div class="flex items-center gap-3"><a href="/custody" class="text-muted hover:text-base">← Custody</a></div>
-      <h2 class="text-xl font-bold text-brand-800 mt-1">Manifest <?= e($manifestRef) ?></h2>
+      <h2 class="text-xl font-bold text-brand-800 mt-1"><?= t('common.auto.manifest') ?><?= e($manifestRef) ?></h2>
       <p class="text-sm text-muted"><?= count($chain) ?> step<?= count($chain)!==1?'s':'' ?> in chain</p>
     </div>
     <div class="flex gap-2">
@@ -21,7 +21,7 @@
       <div class="flex gap-4">
         <!-- Timeline marker -->
         <div class="flex flex-col items-center">
-          <div class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold
+          <div class="w-8 h-8 rounded-sm flex items-center justify-center text-white text-sm font-bold
                       <?= $step['status']==='disposed'?'bg-green-600':($step['status']==='received'?'bg-blue-600':'bg-yellow-500') ?>">
             <?= $i+1 ?>
           </div>

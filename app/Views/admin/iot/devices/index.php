@@ -3,7 +3,7 @@ $statusColors = ['active'=>'badge-success','inactive'=>'badge-neutral','maintena
 ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">IoT Devices</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.iot_devices') ?></h2>
     <div class="flex gap-2">
       <?php if ($gate?->allows('iot.manage')): ?>
         <button type="button" onclick="document.getElementById('register-form').classList.toggle('hidden')"
@@ -18,7 +18,7 @@ $statusColors = ['active'=>'badge-success','inactive'=>'badge-neutral','maintena
   <!-- Register form -->
   <?php if ($gate?->allows('iot.manage')): ?>
     <div id="register-form" class="card hidden space-y-3">
-      <h3 class="font-semibold text-sm">Register New Device</h3>
+      <h3 class="font-semibold text-sm"><?= t('common.auto.register_new_device') ?></h3>
       <form method="POST" action="/iot/devices" class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
         <?= csrf_field() ?>
         <div><label class="form-label text-xs">Name *</label><input type="text" name="name" class="form-input" required maxlength="150"></div>
@@ -32,7 +32,7 @@ $statusColors = ['active'=>'badge-success','inactive'=>'badge-neutral','maintena
   <div class="flex gap-2 text-sm flex-wrap">
     <?php foreach (['' => 'All', 'active'=>'Active','inactive'=>'Inactive','maintenance'=>'Maintenance'] as $v=>$l): ?>
       <a href="/iot/devices<?= $v ? '?status='.$v : '' ?>"
-         class="px-3 py-1 rounded-full border <?= $filter===$v?'bg-brand-800 text-white border-brand-800':'border-surface hover:bg-surface-tint' ?>">
+         class="px-3 py-1 rounded-sm border <?= $filter===$v?'bg-brand-800 text-white border-brand-800':'border-surface hover:bg-surface-tint' ?>">
         <?= e($l) ?>
       </a>
     <?php endforeach; ?>
@@ -46,7 +46,7 @@ $statusColors = ['active'=>'badge-success','inactive'=>'badge-neutral','maintena
       </div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Device</th><th>UID</th><th class="text-center">Fill</th><th class="text-center">Battery</th><th>Last Seen</th><th>Status</th><th class="text-center">Alerts</th><th><span class="sr-only">View</span></th></tr></thead>
+        <thead><tr><th>Device</th><th>UID</th><th class="text-center">Fill</th><th class="text-center">Battery</th><th><?= t('common.auto.last_seen') ?></th><th>Status</th><th class="text-center">Alerts</th><th><span class="sr-only">View</span></th></tr></thead>
         <tbody>
           <?php foreach ($devices as $d): ?>
             <?php
@@ -67,8 +67,8 @@ $statusColors = ['active'=>'badge-success','inactive'=>'badge-neutral','maintena
               <td class="text-center">
                 <?php if ($fill !== null): ?>
                   <div class="flex items-center justify-center gap-1">
-                    <div class="w-10 bg-gray-200 rounded-full h-2">
-                      <div class="<?= $fill>=80?'bg-red-500':($fill>=60?'bg-yellow-400':'bg-green-500') ?> h-2 rounded-full"
+                    <div class="w-10 bg-gray-200 rounded-sm h-2">
+                      <div class="<?= $fill>=80?'bg-red-500':($fill>=60?'bg-yellow-400':'bg-green-500') ?> h-2 rounded-sm"
                            style="width:<?= min(100,(int)$fill) ?>%"></div>
                     </div>
                     <span class="text-xs <?= $fill>=80?'text-red-600':'' ?>"><?= round((float)$fill) ?>%</span>

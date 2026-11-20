@@ -1,13 +1,13 @@
 <div class="max-w-2xl space-y-5">
   <div>
-    <h2 class="text-xl font-bold text-brand-800">My Profile</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.my_profile') ?></h2>
     <p class="text-sm text-muted">Update your staff account details.</p>
   </div>
 
   <form method="POST" action="/profile" class="card space-y-4">
     <?= csrf_field() ?>
     <div>
-      <label for="name" class="form-label">Full name</label>
+      <label for="name" class="form-label"><?= t('common.auto.full_name') ?></label>
       <input id="name" name="name" class="form-input w-full" value="<?= e($profile['name'] ?? '') ?>" required>
     </div>
     <div>
@@ -24,7 +24,7 @@
     </div>
     <div class="flex items-center justify-between gap-3">
       <a href="/logout" class="btn-secondary">Sign out</a>
-      <button type="submit" class="btn-primary">Save changes</button>
+      <button type="submit" class="btn-primary"><?= t('common.auto.save_changes') ?></button>
     </div>
   </form>
 </div>

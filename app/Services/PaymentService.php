@@ -159,6 +159,9 @@ class PaymentService
         $muted = \theme_color('text-muted');
         $successBg = \theme_color('success-bg');
         $successBorder = \theme_color('success-border');
+        $labelPaymentReceipt = e(t('common.auto.payment_receipt'));
+        $labelPaymentMethod = e(t('common.auto.payment_method'));
+        $labelReference = e(t('common.auto.reference'));
 
         $html = <<<HTML
 <!DOCTYPE html><html><head><meta charset="UTF-8">
@@ -176,15 +179,15 @@ class PaymentService
 </style>
 </head><body>
 <div class="header">
-  <div><h1>Payment Receipt</h1><p style="font-size:10px;color:{$muted}">{$appSafe}</p></div>
+  <div><h1>{$labelPaymentReceipt}</h1><p style="font-size:10px;color:{$muted}">{$appSafe}</p></div>
   <div style="text-align:right;font-size:10px"><p>Date: {$date}</p><p>Receipt #{$ref}</p></div>
 </div>
 <div class="amount">{$amount}</div>
 <table>
   <tr><td>Customer</td><td><strong>{$cust}</strong></td></tr>
-  <tr><td>Payment Method</td><td>{$method}</td></tr>
+  <tr><td>{$labelPaymentMethod}</td><td>{$method}</td></tr>
   <tr><td>Invoice</td><td>{$inv}</td></tr>
-  <tr><td>Reference</td><td style="font-family:monospace">{$ref}</td></tr>
+  <tr><td>{$labelReference}</td><td style="font-family:monospace">{$ref}</td></tr>
   <tr><td>Status</td><td>✓ Completed</td></tr>
 </table>
 <div class="qr-area">Present this receipt as proof of payment.</div>

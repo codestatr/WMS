@@ -63,10 +63,10 @@ class AuditLogController
                  WHERE {$where} ORDER BY al.created_at DESC",
                 $bindings
             );
-            $csv = ReportService::toCsv(
+            $csv = wms_branded_csv(ReportService::toCsv(
                 ['ID','Timestamp','User','Action','IP','Notes'],
                 $all
-            );
+            ), 'Audit Log', $request->get('tenant'));
             return $response
                 ->header('Content-Type', 'text/csv; charset=utf-8')
                 ->header('Content-Disposition', 'attachment; filename="'.wms_branded_filename('audit-log-'.date('Y-m-d').'.csv', $request->get('tenant')).'"')

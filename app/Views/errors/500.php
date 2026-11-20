@@ -14,12 +14,12 @@
     <p class="text-muted mt-2 text-lg">An unexpected error occurred. Please try again later.</p>
     <?php if (!empty($debug) && isset($e) && $e instanceof Throwable): ?>
       <details class="card mt-6 text-left">
-        <summary class="cursor-pointer font-semibold">Development error details</summary>
+        <summary class="cursor-pointer font-semibold"><?= t('common.auto.development_error_details') ?></summary>
         <p class="mt-3 break-words"><strong><?= e(get_class($e)) ?>:</strong> <?= e($e->getMessage()) ?></p>
         <p class="mt-2 text-sm break-words"><?= e($e->getFile()) ?> on line <?= (int)$e->getLine() ?></p>
       </details>
     <?php endif; ?>
-    <a href="/dashboard" class="btn-primary mt-6 inline-flex">Dashboard</a>
+    <a href="/dashboard" class="btn-primary mt-6 inline-flex"><?= t('common.auto.dashboard') ?></a>
   </div>
 </body>
 </html>

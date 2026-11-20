@@ -2,7 +2,7 @@
 <div class="max-w-xl space-y-6">
   <div class="flex items-center gap-3">
     <a href="/tickets" class="text-muted hover:text-base">←</a>
-    <h2 class="text-xl font-bold text-brand-800">New Ticket</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.new_ticket') ?></h2>
   </div>
   <?php if (!empty(array_filter($errors))): ?>
     <div class="panel-tint border-red-400 bg-red-50 text-red-800 text-sm space-y-1" role="alert">
@@ -40,7 +40,7 @@
       <input type="number" id="customer_id" name="customer_id" value="<?= e($old['customer_id']??'') ?>" class="form-input" min="1">
     </div>
     <div>
-      <label for="body" class="form-label">Initial Message</label>
+      <label for="body" class="form-label"><?= t('common.auto.initial_message') ?></label>
       <textarea id="body" name="body" rows="4" class="form-input"><?= e($old['body']??'') ?></textarea>
     </div>
     <div class="flex gap-3">

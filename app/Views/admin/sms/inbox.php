@@ -2,7 +2,7 @@
 <div class="space-y-4">
   <div class="flex items-center gap-3">
     <a href="/sms" class="text-muted hover:text-base">← SMS Outbox</a>
-    <h2 class="text-xl font-bold text-brand-800">SMS Inbox</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.sms_inbox') ?></h2>
   </div>
 
   <div class="card p-0 overflow-x-auto">
@@ -18,7 +18,7 @@
             <th>MSISDN</th>
             <th>Body</th>
             <th>Keyword</th>
-            <th>Processed</th>
+            <th><?= t('common.auto.processed') ?></th>
             <th>Received</th>
           </tr>
         </thead>

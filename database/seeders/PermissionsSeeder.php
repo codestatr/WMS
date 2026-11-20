@@ -51,6 +51,8 @@ class PermissionsSeeder extends BaseSeeder
         ['fleet', 'drivers.manage',    'Manage drivers'],
         ['fleet', 'bins.view',         'View bins'],
         ['fleet', 'bins.manage',       'Manage bins'],
+        ['fleet', 'inventory.view',   'View equipment inventory'],
+        ['fleet', 'inventory.manage', 'Manage equipment stock and assignments'],
 
         // ── Waste / Compliance ────────────────────────────────────────────
         ['waste', 'waste.view',        'View waste records'],
@@ -201,7 +203,7 @@ class PermissionsSeeder extends BaseSeeder
         'manager' => [
             'customers.*', 'properties.*', 'plans.*',
             'routes.*', 'schedules.*', 'pickups.*', 'tasks.*', 'collection_tasks.*',
-            'vehicles.*', 'drivers.*', 'bins.*', 'waste.*',
+            'vehicles.*', 'drivers.*', 'bins.*', 'inventory.*', 'waste.*',
             'invoices.*', 'payments.*', 'wallet.*', 'payouts.*',
             'subscriptions.*', 'collectors.*', 'tickets.*', 'reports.*',
             'settings.view', 'settings.manage', 'users.view', 'users.manage',
@@ -213,7 +215,7 @@ class PermissionsSeeder extends BaseSeeder
         'dispatcher' => [
             'customers.view', 'properties.view',
             'routes.*', 'schedules.*', 'pickups.*', 'tasks.*', 'collection_tasks.*',
-            'vehicles.view', 'drivers.view', 'bins.view',
+            'vehicles.view', 'drivers.view', 'bins.view', 'inventory.view',
         ],
         'driver' => [
             'tasks.view', 'tasks.complete',

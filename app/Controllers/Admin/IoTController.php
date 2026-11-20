@@ -114,6 +114,26 @@ class IoTController
         ]);
     }
 
+    public function chartData(Request $request, Response $response): Response
+    {
+        $request->get('gate')?->authorize('iot.view');
+        $tenantId = $request->get('tenant')->id();
+        $deviceId = (int)$request->route('id');
+        $exists = Database::getInstance()->scalar(
+            'SELECT 1 FROM iot_devices WHERE id=? AND tenant_id=? AND deleted_at IS NULL LIMIT 1',
+            [$deviceId, $tenantId]
+        );
+        if (!$exists) return $response->status(404)->json(['error' => 'Device not found.']);
+
+        $hours = min(168, max(1, (int)$request->input('hours', 24)));
+        $trend = $this->svc()->hourlyTrend($tenantId, $deviceId, $hours);
+        return $response->json([
+            'labels' => array_map(static fn(array $row): string => substr((string)$row['hour'], 11, 5), $trend),
+            'values' => array_map(static fn(array $row): float => round((float)($row['avg_fill_level_pct'] ?? 0), 1), $trend),
+            'metric' => 'fill_level_pct',
+        ]);
+    }
+
     public function registerDevice(Request $request, Response $response): Response
     {
         $request->get('gate')?->authorize('iot.manage');

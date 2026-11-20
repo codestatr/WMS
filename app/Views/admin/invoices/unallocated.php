@@ -2,7 +2,7 @@
 <div class="space-y-4">
   <div class="flex items-center gap-3">
     <a href="/invoices" class="text-muted hover:text-base">←</a>
-    <h2 class="text-xl font-bold text-brand-800">Unallocated Payments</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.unallocated_payments') ?></h2>
   </div>
   <p class="text-sm text-muted">Payments that could not be matched to a customer or invoice. Allocate manually with full audit trail.</p>
 

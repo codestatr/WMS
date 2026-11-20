@@ -73,7 +73,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
                  class="form-input" placeholder="120L, 240L…">
         </div>
         <div>
-          <label for="sort_order" class="form-label">Sort Order</label>
+          <label for="sort_order" class="form-label"><?= t('common.auto.sort_order') ?></label>
           <input type="number" id="sort_order" name="sort_order"
                  value="<?= e($old['sort_order'] ?? 0) ?>" class="form-input" min="0">
         </div>

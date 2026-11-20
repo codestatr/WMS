@@ -4,7 +4,7 @@
     <div>
       <nav class="text-sm text-muted mb-1"><a href="/zones" class="hover:text-primary">Zones</a> / <span><?= e($zone['name']) ?></span></nav>
       <h2 class="text-xl font-bold text-brand-800 flex items-center gap-2">
-        <span style="background:<?= e($zone['color'] ?? 'var(--sidebar-active-bg)') ?>" class="w-4 h-4 rounded-full inline-block" aria-hidden="true"></span>
+        <span style="background:<?= e($zone['color'] ?? 'var(--sidebar-active-bg)') ?>" class="w-4 h-4 rounded-sm inline-block" aria-hidden="true"></span>
         <?= e($zone['name']) ?>
       </h2>
     </div>

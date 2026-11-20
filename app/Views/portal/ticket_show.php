@@ -17,11 +17,11 @@ $statusColors = ['open'=>'badge-warning','in_progress'=>'badge-info','pending_cu
     <?php foreach ($replies as $reply): ?>
       <?php $isStaff = empty($reply['customer_id']); ?>
       <div class="flex <?= $isStaff ? '' : 'flex-row-reverse' ?> gap-3 items-end">
-        <div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-sm font-bold <?= $isStaff ? 'bg-brand-100 text-brand-800' : 'bg-gray-200 text-gray-700' ?>">
+        <div class="w-8 h-8 rounded-md flex-shrink-0 flex items-center justify-center text-sm font-bold <?= $isStaff ? 'bg-brand-100 text-brand-800' : 'bg-gray-200 text-gray-700' ?>">
           <?= $isStaff ? mb_substr($reply['author_name'] ?? 'S', 0, 1) : mb_substr($customer['name'], 0, 1) ?>
         </div>
         <div class="max-w-xs sm:max-w-sm lg:max-w-md <?= $isStaff ? '' : 'items-end flex flex-col' ?>">
-          <div class="rounded-2xl px-4 py-3 text-sm <?= $isStaff ? 'bg-white border border-gray-200 rounded-tl-none' : 'bg-brand-800 text-white rounded-tr-none' ?>">
+          <div class="rounded-md px-4 py-3 text-sm <?= $isStaff ? 'bg-white border border-gray-200 rounded-tl-none' : 'bg-brand-800 text-white rounded-tr-none' ?>">
             <?= nl2br(e($reply['body'])) ?>
           </div>
           <p class="text-xs text-gray-400 mt-1 px-1">
@@ -36,7 +36,7 @@ $statusColors = ['open'=>'badge-warning','in_progress'=>'badge-info','pending_cu
   <!-- Reply form -->
   <?php if ($isOpen): ?>
     <form method="POST" action="/portal/tickets/<?= (int)$ticket['id'] ?>/reply"
-          class="bg-white rounded-xl border border-gray-200 p-4 space-y-3" novalidate>
+          class="bg-white rounded-md border border-gray-200 p-4 space-y-3" novalidate>
       <?= csrf_field() ?>
       <textarea name="body" rows="3"
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-800"
@@ -47,8 +47,8 @@ $statusColors = ['open'=>'badge-warning','in_progress'=>'badge-info','pending_cu
       </button>
     </form>
   <?php else: ?>
-    <div class="bg-gray-50 rounded-xl border border-gray-200 p-4 text-center text-sm text-gray-500">
-      This ticket is <?= e($ticket['status']) ?>. <a href="/portal/tickets" class="text-brand-800 hover:underline">Open a new ticket</a> if you need further help.
+    <div class="bg-gray-50 rounded-md border border-gray-200 p-4 text-center text-sm text-gray-500">
+      This ticket is <?= e($ticket['status']) ?>. <a href="/portal/tickets" class="text-brand-800 hover:underline"><?= t('common.auto.open_a_new_ticket') ?></a> if you need further help.
     </div>
   <?php endif; ?>
 </div>

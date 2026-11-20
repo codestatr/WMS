@@ -17,7 +17,7 @@ $pending  = (int) ($earnings['pending_minor'] ?? 0);
     </div>
     <?php if ($pending > 0): ?>
       <div class="text-end">
-        <p class="text-xs opacity-70">Pending earnings</p>
+        <p class="text-xs opacity-70"><?= t('common.auto.pending_earnings') ?></p>
         <p class="font-bold text-sm"><?= format_money($pending, $currency) ?></p>
       </div>
     <?php endif; ?>
@@ -25,7 +25,7 @@ $pending  = (int) ($earnings['pending_minor'] ?? 0);
 
   <form method="GET" action="/collector/jobs" class="card flex items-end gap-3">
     <div class="flex-1">
-      <label for="jobs-date" class="form-label text-xs">View jobs for</label>
+      <label for="jobs-date" class="form-label text-xs"><?= t('common.auto.view_jobs_for') ?></label>
       <input id="jobs-date" type="date" name="date" value="<?= e($date) ?>" class="form-input" required>
     </div>
     <button type="submit" class="btn-secondary">View</button>
@@ -45,7 +45,7 @@ $pending  = (int) ($earnings['pending_minor'] ?? 0);
       <a href="/driver/tasks/<?= (int)$t['id'] ?>"
          class="block card p-4 border-l-4 <?= $done ? 'opacity-60 border-gray-300' : 'border-brand-800' ?>">
         <div class="flex items-center gap-3">
-          <span class="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center font-bold text-sm
+          <span class="w-10 h-10 rounded-sm flex-shrink-0 flex items-center justify-center font-bold text-sm
                        <?= $done ? 'bg-gray-200 text-gray-500' : 'bg-brand-800 text-white' ?>">
             <?= $i + 1 ?>
           </span>
@@ -64,6 +64,12 @@ $pending  = (int) ($earnings['pending_minor'] ?? 0);
         </div>
       </a>
     <?php endforeach; ?>
+  <?php endif; ?>
+
+  <?php if (!empty($tasks)): ?>
+    <a href="/collector/map?date=<?= urlencode($date) ?>" class="btn-secondary w-full justify-center text-sm">
+      <?= ui_icon('map') ?> View stops on map
+    </a>
   <?php endif; ?>
 
   <!-- Earnings summary link -->

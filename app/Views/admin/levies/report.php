@@ -27,21 +27,21 @@
   <div class="grid grid-cols-3 gap-3">
     <div class="card text-center">
       <p class="text-xl font-bold text-brand-800"><?= number_format((float)($totals['total_kg'] ?? 0), 1) ?> kg</p>
-      <p class="text-xs text-muted">Total Waste</p>
+      <p class="text-xs text-muted"><?= t('common.auto.total_waste') ?></p>
     </div>
     <div class="card text-center">
       <p class="text-xl font-bold text-brand-800"><?= format_money((int)($totals['levy_minor'] ?? 0), $currency) ?></p>
-      <p class="text-xs text-muted">Total Levy</p>
+      <p class="text-xs text-muted"><?= t('common.auto.total_levy') ?></p>
     </div>
     <div class="card text-center">
       <p class="text-xl font-bold text-brand-800"><?= number_format((int)($totals['records'] ?? 0)) ?></p>
-      <p class="text-xs text-muted">Waste Records</p>
+      <p class="text-xs text-muted"><?= t('common.auto.waste_records') ?></p>
     </div>
   </div>
 
   <!-- By category -->
   <div class="card p-0 overflow-x-auto">
-    <div class="px-4 py-3 border-b border-surface font-semibold text-sm">By Waste Category</div>
+    <div class="px-4 py-3 border-b border-surface font-semibold text-sm"><?= t('common.auto.by_waste_category') ?></div>
     <?php if (empty($rows)): ?>
       <div class="p-6 text-center text-muted">No waste records for this period.</div>
     <?php else: ?>
@@ -67,7 +67,7 @@
   <!-- By facility -->
   <?php if (!empty($byFacility)): ?>
     <div class="card p-0 overflow-x-auto">
-      <div class="px-4 py-3 border-b border-surface font-semibold text-sm">By Disposal Facility</div>
+      <div class="px-4 py-3 border-b border-surface font-semibold text-sm"><?= t('common.auto.by_disposal_facility') ?></div>
       <table class="table-brand">
         <thead><tr><th>Facility</th><th class="text-end">Weight (kg)</th><th class="text-end">Levy</th></tr></thead>
         <tbody>

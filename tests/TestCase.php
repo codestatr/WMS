@@ -88,7 +88,7 @@ abstract class TestCase extends BaseTestCase
         return (int)$this->db()->scalar("SELECT id FROM roles WHERE tenant_id=? AND slug=? LIMIT 1", [$tenantId, $slug]);
     }
 
-    protected function createUser(int $tenantId, int $roleId, string $email = null, string $password = 'TestPassword1!'): int
+    protected function createUser(int $tenantId, int $roleId, ?string $email = null, string $password = 'TestPassword1!'): int
     {
         $email ??= 'user' . uniqid() . '@test.com';
         $uuid = $this->uuid();
@@ -100,7 +100,7 @@ abstract class TestCase extends BaseTestCase
         return (int)$this->db()->scalar("SELECT id FROM users WHERE uuid=? LIMIT 1", [$uuid]);
     }
 
-    protected function createCustomer(int $tenantId, string $phone = null): int
+    protected function createCustomer(int $tenantId, ?string $phone = null): int
     {
         $phone ??= '+2547' . rand(10000000, 99999999);
         $uuid = $this->uuid();

@@ -268,7 +268,7 @@ class CustomerController
             fputcsv($out, is_array($row) ? array_values($row) : $row, ',', '"', '', "\r\n");
         }
         fclose($out);
-        $csv = ob_get_clean();
+        $csv = wms_branded_csv((string) ob_get_clean(), 'Customer Export', $request->get('tenant'));
 
         return $response
             ->header('Content-Type', 'text/csv; charset=utf-8')
@@ -316,6 +316,9 @@ class CustomerController
         }
 
         $firstRow = fgetcsv($handle, null, ',', '"', '');
+        while (is_array($firstRow) && str_starts_with(trim((string)($firstRow[0] ?? '')), '# ')) {
+            $firstRow = fgetcsv($handle, null, ',', '"', '');
+        }
         if (!is_array($firstRow) || $firstRow === []) {
             fclose($handle);
             Session::flash('error', 'The uploaded CSV is empty.');

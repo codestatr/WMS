@@ -42,7 +42,7 @@
         <div>
           <label class="form-label text-xs">Type *</label>
           <select name="type" class="form-input" required>
-            <option value="ppe_issue">PPE Issue</option>
+            <option value="ppe_issue"><?= t('common.auto.ppe_issue') ?></option>
             <option value="training">Training</option>
             <option value="medical">Medical</option>
           </select>
@@ -70,7 +70,7 @@
       <p class="px-4 py-4 text-muted text-sm text-center"><?= te('general.no_results') ?></p>
     <?php else: ?>
       <table class="table-brand text-sm">
-        <thead><tr><th>Type</th><th>Description</th><th>Issued</th><th>Expires</th><th>Doc</th><th>By</th></tr></thead>
+        <thead><tr><th>Type</th><th><?= t('common.auto.description') ?></th><th>Issued</th><th>Expires</th><th>Doc</th><th>By</th></tr></thead>
         <tbody>
           <?php foreach ($safety as $s): ?>
             <?php $exp = $s['expires_at'] ? new DateTime($s['expires_at']) : null; $alert = $exp && $exp->diff(new DateTime())->days <= 30 && $exp >= new DateTime(); ?>

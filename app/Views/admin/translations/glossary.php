@@ -13,7 +13,7 @@
         <?= csrf_field() ?>
         <input type="hidden" name="locale" value="<?= e($locale) ?>">
         <div><label class="form-label text-xs">English Term *</label><input type="text" name="term" class="form-input" required maxlength="150"></div>
-        <div><label class="form-label text-xs">Translation in <?= e($locale) ?> *</label><input type="text" name="definition" class="form-input" required maxlength="500"></div>
+        <div><label class="form-label text-xs"><?= t('common.auto.translation_in') ?><?= e($locale) ?> *</label><input type="text" name="definition" class="form-input" required maxlength="500"></div>
         <div class="col-span-2 flex justify-end"><button type="submit" class="btn-primary text-sm">Add</button></div>
       </form>
     </div>
@@ -21,10 +21,10 @@
 
   <div class="card p-0 overflow-x-auto">
     <?php if (empty($terms)): ?>
-      <div class="p-8 text-center text-muted">No glossary terms for <?= e($locale) ?> yet.</div>
+      <div class="p-8 text-center text-muted"><?= t('common.auto.no_glossary_terms_for') ?><?= e($locale) ?> yet.</div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>English Term</th><th>Translation (<?= e($locale) ?>)</th><th>Added</th></tr></thead>
+        <thead><tr><th><?= t('common.auto.english_term') ?></th><th>Translation (<?= e($locale) ?>)</th><th>Added</th></tr></thead>
         <tbody>
           <?php foreach ($terms as $t): ?>
             <tr>

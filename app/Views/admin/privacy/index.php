@@ -9,7 +9,7 @@
   <!-- New request form -->
   <?php if ($gate?->allows('privacy.manage')): ?>
     <div class="card space-y-3">
-      <h3 class="font-semibold text-sm">Log New Data Request</h3>
+      <h3 class="font-semibold text-sm"><?= t('common.auto.log_new_data_request') ?></h3>
       <form method="POST" action="/privacy/requests" class="flex flex-wrap gap-3 items-end">
         <?= csrf_field() ?>
         <div>
@@ -17,26 +17,26 @@
           <input type="number" name="customer_id" class="form-input w-32" required min="1">
         </div>
         <div>
-          <label class="form-label text-xs">Request Type</label>
+          <label class="form-label text-xs"><?= t('common.auto.request_type') ?></label>
           <select name="type" class="form-input">
             <option value="export">Data Export (Access)</option>
             <option value="erasure">Erasure (Right to be Forgotten)</option>
           </select>
         </div>
-        <button type="submit" class="btn-primary text-sm">Log Request</button>
+        <button type="submit" class="btn-primary text-sm"><?= t('common.auto.log_request') ?></button>
       </form>
     </div>
   <?php endif; ?>
 
   <!-- Data request queue -->
   <div class="card p-0 overflow-x-auto">
-    <div class="px-4 py-3 border-b border-surface font-semibold text-sm">Data Requests</div>
+    <div class="px-4 py-3 border-b border-surface font-semibold text-sm"><?= t('common.auto.data_requests') ?></div>
     <?php if (empty($requests)): ?>
       <div class="p-8 text-center text-muted">No data requests logged.</div>
     <?php else: ?>
       <table class="table-brand">
         <thead>
-          <tr><th>ID</th><th>Customer</th><th>Type</th><th>Status</th><th>Requested</th><th>Completed</th><th><span class="sr-only">Actions</span></th></tr>
+          <tr><th>ID</th><th>Customer</th><th>Type</th><th>Status</th><th><?= t('common.auto.requested') ?></th><th><?= t('common.auto.completed') ?></th><th><span class="sr-only">Actions</span></th></tr>
         </thead>
         <tbody>
           <?php foreach ($requests as $req): ?>

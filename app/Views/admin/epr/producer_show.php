@@ -25,7 +25,7 @@ $reportColors=['draft'=>'badge-neutral','submitted'=>'badge-warning','accepted'=
     </div>
     <!-- Certificates -->
     <div class="card space-y-2">
-      <h3 class="font-semibold text-sm">EPR Certificates</h3>
+      <h3 class="font-semibold text-sm"><?= t('common.auto.epr_certificates') ?></h3>
       <?php if (empty($certs)): ?><p class="text-sm text-muted">No certificates issued.</p><?php else: ?>
         <ul class="divide-y divide-surface">
           <?php foreach ($certs as $c): ?>
@@ -41,7 +41,7 @@ $reportColors=['draft'=>'badge-neutral','submitted'=>'badge-warning','accepted'=
 
   <!-- Reports -->
   <div class="card p-0 overflow-x-auto">
-    <div class="px-4 py-3 border-b border-surface font-semibold text-sm">EPR Reports</div>
+    <div class="px-4 py-3 border-b border-surface font-semibold text-sm"><?= t('common.auto.epr_reports') ?></div>
     <?php if (empty($reports)): ?><div class="p-6 text-center text-muted">No reports yet.</div><?php else: ?>
       <table class="table-brand">
         <thead><tr><th>Year</th><th>Period</th><th class="text-end">Obligation (t)</th><th class="text-end">Collected (t)</th><th>Status</th><th><span class="sr-only">View</span></th></tr></thead>

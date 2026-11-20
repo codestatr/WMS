@@ -20,6 +20,45 @@
   /* ── WMS namespace ──────────────────────────────────────────────────────── */
   window.WMS = window.WMS || {};
 
+  // Give every password field a keyboard-accessible show/hide control.
+  document.querySelectorAll('input[type="password"]').forEach(input => {
+    if (input.dataset.visibilityToggle === 'ready') return;
+    input.dataset.visibilityToggle = 'ready';
+
+    const wrapper = document.createElement('div');
+    wrapper.style.position = 'relative';
+    wrapper.style.width = '100%';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+    input.style.paddingInlineEnd = '4.5rem';
+
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.textContent = 'Show';
+    toggle.setAttribute('aria-label', 'Show password');
+    toggle.setAttribute('aria-controls', input.id || input.name);
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.style.position = 'absolute';
+    toggle.style.insetInlineEnd = '0.5rem';
+    toggle.style.top = '50%';
+    toggle.style.transform = 'translateY(-50%)';
+    toggle.style.padding = '0.375rem 0.5rem';
+    toggle.style.borderRadius = '0.375rem';
+    toggle.style.fontSize = '0.75rem';
+    toggle.style.fontWeight = '600';
+    toggle.style.color = 'var(--color-link, #075985)';
+    toggle.style.cursor = 'pointer';
+    toggle.addEventListener('click', () => {
+      const reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      toggle.textContent = reveal ? 'Hide' : 'Show';
+      toggle.setAttribute('aria-label', `${reveal ? 'Hide' : 'Show'} password`);
+      toggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+      input.focus({ preventScroll: true });
+    });
+    wrapper.appendChild(toggle);
+  });
+
   /* ── I18N helper (reads from locale JSON bundle) ──────────────────────── */
   const i18nBundle = {};
   (function loadI18n() {

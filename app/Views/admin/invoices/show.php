@@ -46,7 +46,7 @@ $canRecord = $gate?->allows('payments.record') && !in_array($invoice['status'],[
   <!-- Line items -->
   <div class="card p-0">
     <table class="table-brand">
-      <thead><tr><th>Description</th><th class="text-end">Qty</th><th class="text-end">Unit Price</th><th class="text-end">Tax</th><th class="text-end">Total</th></tr></thead>
+      <thead><tr><th><?= t('common.auto.description') ?></th><th class="text-end">Qty</th><th class="text-end"><?= t('common.auto.unit_price') ?></th><th class="text-end">Tax</th><th class="text-end">Total</th></tr></thead>
       <tbody>
         <?php foreach ($items as $item): ?>
           <tr>
@@ -75,7 +75,7 @@ $canRecord = $gate?->allows('payments.record') && !in_array($invoice['status'],[
           <td class="text-end font-mono text-sm text-green-700"><?= format_money((int)$invoice['paid_minor'],$currency) ?></td>
         </tr>
         <tr>
-          <td colspan="4" class="text-end font-semibold py-1">Balance Due</td>
+          <td colspan="4" class="text-end font-semibold py-1"><?= t('common.auto.balance_due') ?></td>
           <td class="text-end font-mono font-bold <?= ((int)$invoice['total_minor']-(int)$invoice['paid_minor'])>0?'text-red-600':'' ?>">
             <?= format_money(max(0,(int)$invoice['total_minor']-(int)$invoice['paid_minor']),$currency) ?>
           </td>
@@ -87,16 +87,16 @@ $canRecord = $gate?->allows('payments.record') && !in_array($invoice['status'],[
   <!-- Void form -->
   <form id="void-form" method="POST" action="/invoices/<?= (int)$invoice['id'] ?>/void" class="card space-y-3 hidden">
     <?= csrf_field() ?>
-    <h3 class="font-semibold text-red-700">Void Invoice</h3>
+    <h3 class="font-semibold text-red-700"><?= t('common.auto.void_invoice') ?></h3>
     <div><label class="form-label text-xs">Reason *</label>
       <input type="text" name="reason" class="form-input" required placeholder="Reason for voiding…"></div>
-    <button type="submit" class="btn-danger text-sm" data-confirm="Void this invoice? This cannot be undone."><?= ui_icon('close') ?> Confirm Void</button>
+    <button type="submit" class="btn-danger text-sm" data-confirm="Void this invoice? This cannot be undone."><?= ui_icon('close') ?> <?= t('common.auto.confirm_void') ?></button>
   </form>
 
   <!-- Record payment -->
   <?php if ($canRecord): ?>
     <div class="card space-y-4">
-      <h3 class="font-semibold border-b border-surface pb-2">Record Payment</h3>
+      <h3 class="font-semibold border-b border-surface pb-2"><?= t('common.auto.record_payment') ?></h3>
       <form method="POST" action="/invoices/<?= (int)$invoice['id'] ?>/pay" class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <?= csrf_field() ?>
         <div>
@@ -109,14 +109,14 @@ $canRecord = $gate?->allows('payments.record') && !in_array($invoice['status'],[
           <label class="form-label text-xs">Method *</label>
           <select name="method" class="form-input" required>
             <option value="cash">Cash</option>
-            <option value="bank_transfer">Bank Transfer</option>
+            <option value="bank_transfer"><?= t('common.auto.bank_transfer') ?></option>
             <option value="mpesa_daraja">M-Pesa</option>
-            <option value="airtel_money">Airtel Money</option>
+            <option value="airtel_money"><?= t('common.auto.airtel_money') ?></option>
             <option value="other">Other</option>
           </select>
         </div>
         <div>
-          <label class="form-label text-xs">Provider Reference</label>
+          <label class="form-label text-xs"><?= t('common.auto.provider_reference') ?></label>
           <input type="text" name="provider_ref" class="form-input" placeholder="Transaction ID">
         </div>
         <div>
@@ -124,7 +124,7 @@ $canRecord = $gate?->allows('payments.record') && !in_array($invoice['status'],[
           <input type="text" name="notes" class="form-input">
         </div>
         <div class="md:col-span-2">
-          <button type="submit" class="btn-primary text-sm"><?= ui_icon('wallet') ?> Record Payment</button>
+          <button type="submit" class="btn-primary text-sm"><?= ui_icon('wallet') ?> <?= t('common.auto.record_payment') ?></button>
         </div>
       </form>
     </div>
@@ -133,9 +133,9 @@ $canRecord = $gate?->allows('payments.record') && !in_array($invoice['status'],[
   <!-- Payments history -->
   <?php if (!empty($payments)): ?>
     <div class="card p-0">
-      <h3 class="font-semibold px-4 py-3 border-b border-surface">Payment History</h3>
+      <h3 class="font-semibold px-4 py-3 border-b border-surface"><?= t('common.auto.payment_history') ?></h3>
       <table class="table-brand text-sm">
-        <thead><tr><th>Date</th><th>Method</th><th>Amount</th><th>Reference</th><th><span class="sr-only">Receipt</span></th></tr></thead>
+        <thead><tr><th>Date</th><th>Method</th><th>Amount</th><th><?= t('common.auto.reference') ?></th><th><span class="sr-only">Receipt</span></th></tr></thead>
         <tbody>
           <?php foreach ($payments as $p): ?>
             <tr>

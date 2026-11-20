@@ -4,10 +4,10 @@ $statusIcons  = ['approved'=>'check','needs_review'=>'eye','machine_draft'=>'inf
 ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Notification Templates</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.notification_templates') ?></h2>
   </div>
   <div class="panel-tint border-amber-400 text-amber-900 text-sm">
-    <?= ui_icon('info') ?> Templates marked <strong>Machine Draft</strong> were AI-generated and require native-speaker review before use in production.
+    <?= ui_icon('info') ?> Templates marked <strong><?= t('common.auto.machine_draft') ?></strong> were AI-generated and require native-speaker review before use in production.
   </div>
   <form method="GET" class="card flex gap-3 items-end">
     <div>

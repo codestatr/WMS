@@ -20,6 +20,7 @@ class SeederRunner
         'CountriesSeeder',
         'AdminAreaLevelsSeeder',
         'KenyaCountiesSeeder',
+        'KenyaWardsSeeder',
         'WasteCategoriesSeeder',
         'RolesSeeder',
         'PermissionsSeeder',

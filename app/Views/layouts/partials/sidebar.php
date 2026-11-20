@@ -84,10 +84,10 @@ if (!function_exists('sidebarGroupStart')) {
   <div class="flex flex-col items-center gap-2 px-4 py-4 border-b border-white/10 text-center">
     <?php if (tenant_logo_url($tenant)): ?>
       <img src="<?= e(tenant_logo_url($tenant)) ?>"
-           alt="<?= e($tenant->productName()) ?>" class="h-14 w-14 object-contain rounded-full bg-white p-1">
+           alt="<?= e($tenant->productName()) ?>" class="sidebar-logo">
     <?php else: ?>
       <!-- ASSET NEEDED: official WMS product logo. Temporary labeled slot until supplied. -->
-      <span class="brand-asset-slot brand-asset-slot-sidebar" role="img" aria-label="Official WMS logo asset needed">Logo needed</span>
+      <span class="brand-asset-slot brand-asset-slot-sidebar" role="img" aria-label="Official WMS logo asset needed"><?= t('common.auto.logo_needed') ?></span>
     <?php endif; ?>
 
     <span class="font-bold text-white text-sm leading-tight">
@@ -118,13 +118,14 @@ if (!function_exists('sidebarGroupStart')) {
       <?php sidebarItem('/my/payroll', 'file', 'My Payslips', $currentPath); ?>
     </div>
 
-    <?php if (sidebarCanSeeAny(['routes.view','schedules.view','pickups.view','bins.view','vehicles.view','collection_tasks.view'], $gate)): ?>
-    <?php sidebarGroupStart(te('nav.group.collection') ?: 'Collection', ['/routes','/schedules','/pickup-requests','/tasks','/bins','/vehicles'], $currentPath); ?>
+    <?php if (sidebarCanSeeAny(['routes.view','schedules.view','pickups.view','bins.view','vehicles.view','collection_tasks.view','inventory.view'], $gate)): ?>
+    <?php sidebarGroupStart(te('nav.group.collection') ?: 'Collection', ['/routes','/schedules','/pickup-requests','/tasks','/bins','/vehicles','/inventory'], $currentPath); ?>
       <?php sidebarItem('/routes', 'map', 'nav.routes', $currentPath, 'routes.view', $gate); ?>
       <?php sidebarItem('/schedules', 'calendar', 'nav.schedules', $currentPath, 'schedules.view', $gate); ?>
       <?php sidebarItem('/pickup-requests', 'truck', 'nav.pickups', $currentPath, 'pickups.view', $gate); ?>
       <?php sidebarItem('/tasks', 'clipboard', 'Collection Tasks', $currentPath, 'collection_tasks.view', $gate); ?>
       <?php sidebarItem('/bins', 'trash', 'nav.bins', $currentPath, 'bins.view', $gate); ?>
+      <?php sidebarItem('/inventory', 'box', 'Equipment & Supplies', $currentPath, 'inventory.view', $gate); ?>
       <?php sidebarItem('/vehicles', 'bus', 'nav.vehicles', $currentPath, 'vehicles.view', $gate); ?>
     </div>
     <?php endif; ?>
@@ -216,7 +217,7 @@ if (!function_exists('sidebarGroupStart')) {
     <?php if (($tenantType ?? '') === 'operator' && in_array($roleSlug,['manager','super_admin','receptionist'],true)): ?><a href="<?= e($_baseUrl.'/portal') ?>" target="_blank"
        class="sidebar-portal-link">
       <span class="sidebar-icon" aria-hidden="true"><?= sidebarIcon('external') ?></span>
-      <span>Customer Portal</span>
+      <span><?= t('common.auto.customer_portal') ?></span>
     </a><?php endif; ?>
   </nav>
 

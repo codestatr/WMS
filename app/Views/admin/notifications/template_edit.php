@@ -6,7 +6,7 @@
   </div>
   <?php if ($tpl['status'] === 'machine_draft'): ?>
     <div class="panel-tint border-amber-400 text-amber-900 text-sm">
-      <?= ui_icon('info') ?> <strong>Machine Draft</strong> - This template was AI-generated. Review every word before approving for production use with real customers.
+      <?= ui_icon('info') ?> <strong><?= t('common.auto.machine_draft') ?></strong> - This template was AI-generated. Review every word before approving for production use with real customers.
     </div>
   <?php endif; ?>
   <form method="POST" action="/notifications/templates/<?= (int)$tpl['id'] ?>" novalidate class="card space-y-4">
@@ -37,10 +37,10 @@
       <p class="text-xs text-muted mt-1">Placeholders: :customer_name, :amount, :invoice_number, :due_date, :balance</p>
     </div>
     <div>
-      <label for="tpl_status" class="form-label">Review Status</label>
+      <label for="tpl_status" class="form-label"><?= t('common.auto.review_status') ?></label>
       <select id="tpl_status" name="status" class="form-input">
-        <option value="machine_draft" <?= $tpl['status']==='machine_draft'?'selected':'' ?>>Machine Draft</option>
-        <option value="needs_review"  <?= $tpl['status']==='needs_review'?'selected':'' ?>>Needs Review</option>
+        <option value="machine_draft" <?= $tpl['status']==='machine_draft'?'selected':'' ?>><?= t('common.auto.machine_draft') ?></option>
+        <option value="needs_review"  <?= $tpl['status']==='needs_review'?'selected':'' ?>><?= t('common.auto.needs_review') ?></option>
         <option value="approved"      <?= $tpl['status']==='approved'?'selected':'' ?>>Approved</option>
       </select>
     </div>

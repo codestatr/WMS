@@ -10,8 +10,8 @@ class CountriesSeeder extends BaseSeeder
     {
         $countries = [
             ['KE', 'Kenya',       'KES', 'en', 'Africa/Nairobi',      'config/countries/KE.php', 0],
-            ['UG', 'Uganda',      'UGX', 'en', 'Africa/Kampala',      'config/countries/UG.php', 0],
-            ['TZ', 'Tanzania',    'TZS', 'sw', 'Africa/Dar_es_Salaam','config/countries/TZ.php', 0],
+            ['UG', 'Uganda',      'UGX', 'en', 'Africa/Kampala',      'config/countries/UG.php', 1],
+            ['TZ', 'Tanzania',    'TZS', 'sw', 'Africa/Dar_es_Salaam','config/countries/TZ.php', 1],
             ['RW', 'Rwanda',      'RWF', 'rw', 'Africa/Kigali',       'config/countries/RW.php', 0],
             ['ET', 'Ethiopia',    'ETB', 'am', 'Africa/Addis_Ababa',  'config/countries/ET.php', 0],
             ['BI', 'Burundi',     'BIF', 'fr', 'Africa/Bujumbura',    'config/countries/BI.php', 1],

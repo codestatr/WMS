@@ -43,6 +43,14 @@ class PropertyController
         $request->get('gate')?->authorize('properties.view');
         $property = $this->findOrFail($request);
         $units    = PropertyModel::units((int) $property['id']);
+        if (!empty($property['admin_area_id'])) {
+            $property['area_label'] = \App\Core\Database::getInstance()->selectOne(
+                "SELECT CONCAT(k.name, ' / ', c.name, ' / ', w.name) AS label
+                 FROM admin_areas w JOIN admin_areas c ON c.id=w.parent_id
+                 JOIN admin_areas k ON k.id=c.parent_id WHERE w.id=? AND w.level=3",
+                [(int)$property['admin_area_id']]
+            )['label'] ?? null;
+        }
 
         return $this->layout($response, $request, 'admin/properties/show', [
             'title'    => e($property['building_name'] ?? $property['plot_number'] ?? 'Property'),
@@ -67,6 +75,7 @@ class PropertyController
             'customer' => $customer,
             'errors'   => [],
             'old'      => ['customer_id' => $customerId ?: ''],
+            ...$this->areaFormData(),
         ]);
     }
 
@@ -83,7 +92,7 @@ class PropertyController
             'customer_id','caretaker_id','estate_id','plot_number','lr_number',
             'building_name','floor_unit','landmark','gate_notes',
             'caretaker_name','caretaker_phone','lat','lng','plus_code',
-            'total_units','billing_mode','notes',
+            'total_units','billing_mode','notes','admin_area_id',
         ]);
 
         $v = new Validator($input, $trans, \App\Core\Database::getInstance());
@@ -93,6 +102,12 @@ class PropertyController
 
         if (!empty($input['lat'])) $v->numeric('lat');
         if (!empty($input['lng'])) $v->numeric('lng');
+
+        $areaId = $this->validWardId((int)($input['admin_area_id'] ?? 0));
+        if (!empty($input['admin_area_id']) && $areaId === null) {
+            Session::flash('error', 'Choose a valid ward within the selected county and constituency.');
+            return $response->redirect('/properties/create');
+        }
 
         // Auto-generate Plus Code from lat/lng if not provided
         if (empty($input['plus_code']) && !empty($input['lat']) && !empty($input['lng'])) {
@@ -112,6 +127,7 @@ class PropertyController
                 'customer' => null,
                 'errors'   => $v->errors(),
                 'old'      => $input,
+                ...$this->areaFormData((int)($input['admin_area_id'] ?? 0)),
             ]);
         }
 
@@ -120,6 +136,7 @@ class PropertyController
             'customer_id'     => $v->int('customer_id'),
             'caretaker_id'    => $v->int('caretaker_id'),
             'estate_id'       => $v->int('estate_id'),
+            'admin_area_id'   => $areaId,
             'plot_number'     => $v->string('plot_number'),
             'lr_number'       => $v->string('lr_number'),
             'building_name'   => $v->string('building_name'),
@@ -165,6 +182,7 @@ class PropertyController
             'customer' => null,
             'errors'   => [],
             'old'      => $property,
+            ...$this->areaFormData((int)($property['admin_area_id'] ?? 0)),
         ]);
     }
 
@@ -182,7 +200,7 @@ class PropertyController
             'customer_id','caretaker_id','estate_id','plot_number','lr_number',
             'building_name','floor_unit','landmark','gate_notes',
             'caretaker_name','caretaker_phone','lat','lng','plus_code',
-            'total_units','billing_mode','notes',
+            'total_units','billing_mode','notes','admin_area_id',
         ]);
 
         $v = new Validator($input, $trans, \App\Core\Database::getInstance());
@@ -191,6 +209,12 @@ class PropertyController
 
         if (!empty($input['lat'])) $v->numeric('lat');
         if (!empty($input['lng'])) $v->numeric('lng');
+
+        $areaId = $this->validWardId((int)($input['admin_area_id'] ?? 0));
+        if (!empty($input['admin_area_id']) && $areaId === null) {
+            Session::flash('error', 'Choose a valid ward within the selected county and constituency.');
+            return $response->redirect("/properties/{$id}/edit");
+        }
 
         if (empty($input['plus_code']) && !empty($input['lat']) && !empty($input['lng'])) {
             try {
@@ -205,12 +229,14 @@ class PropertyController
                 'customer' => null,
                 'errors'   => $v->errors(),
                 'old'      => $input,
+                ...$this->areaFormData((int)($input['admin_area_id'] ?? 0)),
             ]);
         }
 
         PropertyModel::update([
             'customer_id'     => $v->int('customer_id'),
             'estate_id'       => $v->int('estate_id'),
+            'admin_area_id'   => $areaId,
             'plot_number'     => $v->string('plot_number'),
             'lr_number'       => $v->string('lr_number'),
             'building_name'   => $v->string('building_name'),
@@ -307,6 +333,40 @@ class PropertyController
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+    /** Load Kenya's seeded county → constituency → ward hierarchy for property forms. */
+    private function areaFormData(int $wardId = 0): array
+    {
+        $db = \App\Core\Database::getInstance();
+        $areas = $db->select(
+            "SELECT id,parent_id,level,name FROM admin_areas WHERE country='KE' AND tenant_id IS NULL AND level BETWEEN 1 AND 3 ORDER BY level,name",
+            []
+        );
+        $byId = [];
+        foreach ($areas as $area) $byId[(int)$area['id']] = $area;
+        $path = ['county' => 0, 'constituency' => 0, 'ward' => 0];
+        if ($wardId && isset($byId[$wardId]) && (int)$byId[$wardId]['level'] === 3) {
+            $constituencyId = (int)$byId[$wardId]['parent_id'];
+            $countyId = (int)($byId[$constituencyId]['parent_id'] ?? 0);
+            $path = ['county' => $countyId, 'constituency' => $constituencyId, 'ward' => $wardId];
+        }
+        return ['areaTree' => $areas, 'selectedAreaPath' => $path];
+    }
+
+    /** Return the selected id only when it is a Kenya ward under constituency/county. */
+    private function validWardId(int $wardId): ?int
+    {
+        if ($wardId <= 0) return null;
+        $valid = \App\Core\Database::getInstance()->scalar(
+            "SELECT COUNT(*) FROM admin_areas w
+             JOIN admin_areas c ON c.id=w.parent_id AND c.level=2 AND c.country='KE'
+             JOIN admin_areas k ON k.id=c.parent_id AND k.level=1 AND k.country='KE'
+             WHERE w.id=? AND w.level=3 AND w.country='KE' AND w.tenant_id IS NULL",
+            [$wardId]
+        );
+        return $valid ? $wardId : null;
+    }
+
 
     private function findOrFail(Request $request): array
     {

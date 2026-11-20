@@ -1,13 +1,13 @@
 <?php /* Portal OTP verification */ ?>
 <div class="space-y-6">
   <div class="text-center">
-    <h1 class="text-2xl font-bold text-brand-800">Enter Code</h1>
+    <h1 class="text-2xl font-bold text-brand-800"><?= t('common.auto.enter_code') ?></h1>
     <p class="text-sm text-gray-500 mt-1">
       We sent a 6-digit code to <strong><?= e(substr($phone,0,4).'****'.substr($phone,-3)) ?></strong>
     </p>
   </div>
 
-  <form method="POST" action="/portal/auth/verify-otp" class="bg-white rounded-xl border border-gray-200 p-6 space-y-4" novalidate>
+  <form method="POST" action="/portal/auth/verify-otp" class="bg-white rounded-md border border-gray-200 p-6 space-y-4" novalidate>
     <?= csrf_field() ?>
     <div>
       <label for="code" class="block text-sm font-medium text-gray-700 mb-1">

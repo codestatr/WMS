@@ -1,34 +1,34 @@
 <?php /* County Levies - rules + this-month summary */ ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">County Levies</h2>
-    <a href="/levies/report" class="btn-secondary text-sm"><?= ui_icon('chart') ?> Monthly Report</a>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.county_levies') ?></h2>
+    <a href="/levies/report" class="btn-secondary text-sm"><?= ui_icon('chart') ?> <?= t('common.auto.monthly_report') ?></a>
   </div>
 
   <!-- This month summary -->
   <div class="grid grid-cols-3 gap-3">
     <div class="card text-center">
       <p class="text-xl font-bold text-brand-800"><?= number_format((float)($monthSummary['total_kg'] ?? 0), 1) ?> kg</p>
-      <p class="text-xs text-muted">Waste This Month</p>
+      <p class="text-xs text-muted"><?= t('common.auto.waste_this_month') ?></p>
     </div>
     <div class="card text-center col-span-2">
       <p class="text-xl font-bold text-brand-800"><?= format_money((int)($monthSummary['total_levy_minor'] ?? 0), $currency) ?></p>
-      <p class="text-xs text-muted">Levy This Month</p>
+      <p class="text-xs text-muted"><?= t('common.auto.levy_this_month') ?></p>
     </div>
   </div>
 
   <!-- Add rule form -->
   <?php if ($gate?->allows('levies.manage')): ?>
     <div class="card">
-      <h3 class="font-semibold text-sm mb-3">Add Levy Rule</h3>
+      <h3 class="font-semibold text-sm mb-3"><?= t('common.auto.add_levy_rule') ?></h3>
       <form method="POST" action="/levies" class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
         <?= csrf_field() ?>
         <div>
           <label class="form-label text-xs">Type</label>
           <select name="levy_type" class="form-input">
-            <option value="flat_per_tonne">Flat per tonne</option>
-            <option value="per_category">Per waste category</option>
-            <option value="per_facility">Per disposal facility</option>
+            <option value="flat_per_tonne"><?= t('common.auto.flat_per_tonne') ?></option>
+            <option value="per_category"><?= t('common.auto.per_waste_category') ?></option>
+            <option value="per_facility"><?= t('common.auto.per_disposal_facility') ?></option>
           </select>
         </div>
         <div>
@@ -36,7 +36,7 @@
           <input type="number" name="rate_per_tonne" step="0.01" min="0.01" class="form-input" required>
         </div>
         <div>
-          <label class="form-label text-xs">Effective From</label>
+          <label class="form-label text-xs"><?= t('common.auto.effective_from') ?></label>
           <input type="date" name="effective_from" value="<?= date('Y-m-01') ?>" class="form-input">
         </div>
         <div>
@@ -44,7 +44,7 @@
           <input type="date" name="effective_to" class="form-input">
         </div>
         <div class="col-span-2">
-          <label class="form-label text-xs">Description</label>
+          <label class="form-label text-xs"><?= t('common.auto.description') ?></label>
           <input type="text" name="description" class="form-input" maxlength="300" placeholder="e.g. Nairobi County waste levy 2025">
         </div>
         <div class="flex items-end gap-2 col-span-2">
@@ -63,7 +63,7 @@
       <div class="p-8 text-center text-muted">No levy rules defined.</div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Type</th><th>Category</th><th class="text-end">Rate / tonne</th><th>Effective</th><th>Active</th><th><span class="sr-only">Delete</span></th></tr></thead>
+        <thead><tr><th>Type</th><th>Category</th><th class="text-end">Rate / tonne</th><th><?= t('common.auto.effective') ?></th><th>Active</th><th><span class="sr-only">Delete</span></th></tr></thead>
         <tbody>
           <?php foreach ($rules as $r): ?>
             <tr>

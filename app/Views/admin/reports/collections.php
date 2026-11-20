@@ -1,7 +1,7 @@
 <?php /* Collection performance report */ ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <div class="flex items-center gap-3"><a href="/reports" class="text-muted hover:text-base">← Reports</a><h2 class="text-xl font-bold text-brand-800">Collection Performance</h2></div>
+    <div class="flex items-center gap-3"><a href="/reports" class="text-muted hover:text-base">← Reports</a><h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.collection_performance') ?></h2></div>
     <div class="flex gap-2"><a href="/reports/collections?from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&export=csv" class="btn-secondary text-sm">CSV</a><a href="/reports/collections?from=<?= urlencode($from) ?>&to=<?= urlencode($to) ?>&export=pdf" class="btn-secondary text-sm">PDF</a></div>
   </div>
 
@@ -13,7 +13,7 @@
 
   <!-- By route -->
   <div class="card p-0 overflow-x-auto">
-    <div class="px-4 py-3 border-b border-surface font-semibold text-sm">Performance by Route</div>
+    <div class="px-4 py-3 border-b border-surface font-semibold text-sm"><?= t('common.auto.performance_by_route') ?></div>
     <?php if (empty($byRoute)): ?>
       <div class="p-6 text-center text-muted">No data for this period.</div>
     <?php else: ?>
@@ -31,8 +31,8 @@
               <td class="text-center text-sm text-muted"><?= (int)$r['skipped'] ?></td>
               <td class="text-end">
                 <div class="flex items-center justify-end gap-2">
-                  <div class="w-16 bg-gray-100 rounded-full h-1.5">
-                    <div class="<?= $rate>=80?'bg-green-500':($rate>=60?'bg-yellow-400':'bg-red-400') ?> h-1.5 rounded-full"
+                  <div class="w-16 bg-gray-100 rounded-sm h-1.5">
+                    <div class="<?= $rate>=80?'bg-green-500':($rate>=60?'bg-yellow-400':'bg-red-400') ?> h-1.5 rounded-sm"
                          style="width:<?= min(100,$rate) ?>%"></div>
                   </div>
                   <span class="text-sm font-medium <?= $rate>=80?'text-green-700':($rate>=60?'text-yellow-600':'text-red-600') ?>"><?= $rate ?>%</span>
@@ -48,9 +48,9 @@
   <!-- Daily summary -->
   <?php if (!empty($byDay)): ?>
     <div class="card p-0 overflow-x-auto">
-      <div class="px-4 py-3 border-b border-surface font-semibold text-sm">Daily Summary</div>
+      <div class="px-4 py-3 border-b border-surface font-semibold text-sm"><?= t('common.auto.daily_summary') ?></div>
       <table class="table-brand">
-        <thead><tr><th>Date</th><th class="text-center">Total</th><th class="text-center">Completed</th><th class="text-center">Missed</th></tr></thead>
+        <thead><tr><th>Date</th><th class="text-center">Total</th><th class="text-center"><?= t('common.auto.completed') ?></th><th class="text-center">Missed</th></tr></thead>
         <tbody>
           <?php foreach ($byDay as $d): ?>
             <tr>

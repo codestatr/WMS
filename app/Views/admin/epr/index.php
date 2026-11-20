@@ -3,7 +3,7 @@
   <div class="flex items-center justify-between flex-wrap gap-4">
     <h2 class="text-xl font-bold text-brand-800">EPR - Extended Producer Responsibility</h2>
     <div class="flex gap-2">
-      <a href="/epr/producers" class="btn-secondary text-sm">Producers</a>
+      <a href="/epr/producers" class="btn-secondary text-sm"><?= t('common.auto.producers') ?></a>
       <a href="/epr/reports" class="btn-secondary text-sm">Reports</a>
       <?php if ($gate?->allows('epr.manage')): ?>
         <a href="/epr/reports/create" class="btn-primary text-sm">+ New Report</a>
@@ -47,8 +47,8 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
     <!-- Recent reports -->
     <div class="card space-y-2">
-      <div class="flex items-center justify-between"><h3 class="font-semibold text-sm">Recent Reports</h3><a href="/epr/reports?year=<?= $year ?>" class="text-xs text-link hover:underline">All →</a></div>
-      <?php if (empty($recent)): ?><p class="text-sm text-muted">No reports for <?= $year ?>.</p><?php else: ?>
+      <div class="flex items-center justify-between"><h3 class="font-semibold text-sm"><?= t('common.auto.recent_reports') ?></h3><a href="/epr/reports?year=<?= $year ?>" class="text-xs text-link hover:underline">All →</a></div>
+      <?php if (empty($recent)): ?><p class="text-sm text-muted"><?= t('common.auto.no_reports_for') ?><?= $year ?>.</p><?php else: ?>
         <?php $statusColors=['draft'=>'badge-neutral','submitted'=>'badge-warning','accepted'=>'badge-success','rejected'=>'badge-danger']; ?>
         <ul class="divide-y divide-surface">
           <?php foreach ($recent as $r): ?>
@@ -64,7 +64,7 @@
 
     <!-- Registered producers -->
     <div class="card space-y-2">
-      <div class="flex items-center justify-between"><h3 class="font-semibold text-sm">Registered Producers</h3><a href="/epr/producers" class="text-xs text-link hover:underline">All →</a></div>
+      <div class="flex items-center justify-between"><h3 class="font-semibold text-sm"><?= t('common.auto.registered_producers') ?></h3><a href="/epr/producers" class="text-xs text-link hover:underline">All →</a></div>
       <?php if (empty($producers)): ?><p class="text-sm text-muted">No producers registered.</p><?php else: ?>
         <ul class="divide-y divide-surface">
           <?php foreach ($producers as $p): ?>

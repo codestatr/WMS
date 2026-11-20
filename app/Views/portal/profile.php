@@ -1,10 +1,10 @@
 <?php /* Portal profile */ ?>
 <div class="space-y-5">
-  <h1 class="text-xl font-bold text-brand-800">My Profile</h1>
+  <h1 class="text-xl font-bold text-brand-800"><?= t('common.auto.my_profile') ?></h1>
 
-  <div class="bg-white rounded-xl border border-gray-200 p-5">
+  <div class="bg-white rounded-md border border-gray-200 p-5">
     <div class="flex items-center gap-4 mb-5">
-      <div class="w-16 h-16 rounded-full bg-brand-100 flex items-center justify-center text-2xl font-bold text-brand-800">
+      <div class="w-16 h-16 rounded-md bg-brand-100 flex items-center justify-center text-2xl font-bold text-brand-800">
         <?= mb_strtoupper(mb_substr($customer['name'], 0, 1)) ?>
       </div>
       <div>
@@ -40,7 +40,7 @@
         <p class="text-xs text-gray-400 mt-1">To change your phone number please contact support.</p>
       </div>
       <div>
-        <label for="language" class="block text-sm font-medium text-gray-700 mb-1">Preferred Language</label>
+        <label for="language" class="block text-sm font-medium text-gray-700 mb-1"><?= t('common.auto.preferred_language') ?></label>
         <select id="language" name="language"
                 class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-800">
           <option value="en" <?= ($customer['language'] ?? 'en')==='en' ? 'selected' : '' ?>>English</option>

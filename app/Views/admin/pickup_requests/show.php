@@ -8,7 +8,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
   <div class="flex items-start justify-between gap-4 flex-wrap">
     <div>
       <nav class="text-sm text-muted mb-1">
-        <a href="/pickup-requests" class="hover:text-primary">Pickup Requests</a> /
+        <a href="/pickup-requests" class="hover:text-primary"><?= t('common.auto.pickup_requests') ?></a> /
         <span>#<?= (int)$request['id'] ?></span>
       </nav>
       <h2 class="text-xl font-bold text-brand-800">
@@ -22,7 +22,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
 
   <?php if (!empty($assignment)): ?>
     <div class="card">
-      <h3 class="font-semibold mb-2">Collection Assignment</h3>
+      <h3 class="font-semibold mb-2"><?= t('common.auto.collection_assignment') ?></h3>
       <p class="text-sm">Task #<?= (int)$assignment['task_id'] ?> · Driver: <strong><?= e($assignment['driver_name'] ?? 'Unassigned') ?></strong> · Collector: <strong><?= e($assignment['collector_name'] ?? 'Unassigned') ?></strong></p>
     </div>
   <?php endif; ?>
@@ -46,7 +46,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
       <?php endforeach; ?>
       <?php if ($request['description']): ?>
         <div class="col-span-2">
-          <dt class="text-muted">Description</dt>
+          <dt class="text-muted"><?= t('common.auto.description') ?></dt>
           <dd class="whitespace-pre-wrap"><?= e($request['description']) ?></dd>
         </div>
       <?php endif; ?>
@@ -81,10 +81,10 @@ $currency = $tenant?->currencyCode() ?? 'KES';
             <p class="text-xs text-muted mt-1">e.g. 50000 = <?= format_money(50000, $currency) ?></p>
           </div>
           <div>
-            <label for="q_notes" class="form-label text-sm">Notes to customer</label>
+            <label for="q_notes" class="form-label text-sm"><?= t('common.auto.notes_to_customer') ?></label>
             <textarea id="q_notes" name="notes" rows="2" class="form-input"></textarea>
           </div>
-          <button type="submit" class="btn-primary text-sm"><?= ui_icon('message') ?> Send Quote</button>
+          <button type="submit" class="btn-primary text-sm"><?= ui_icon('message') ?> <?= t('common.auto.send_quote') ?></button>
         </form>
       <?php endif; ?>
 
@@ -99,9 +99,9 @@ $currency = $tenant?->currencyCode() ?? 'KES';
         <form method="POST" action="/pickup-requests/<?= (int)$request['id'] ?>/schedule" class="flex flex-wrap gap-3 items-end">
           <?= csrf_field() ?>
           <div class="w-full">
-            <label for="sched_location" class="form-label text-xs">Collection Location</label>
+            <label for="sched_location" class="form-label text-xs"><?= t('common.auto.collection_location') ?></label>
             <select id="sched_location" name="service_location_id" class="form-input w-full">
-              <option value="">Choose a saved location or enter a new address below</option>
+              <option value=""><?= t('common.auto.choose_a_saved_location_or_enter_a_new_address_below') ?></option>
               <?php foreach (($locations ?? []) as $location): ?>
                 <option value="<?= (int)$location['id'] ?>" <?= (int)($request['service_location_id'] ?? 0)===(int)$location['id']?'selected':'' ?>><?= e($location['label']) ?><?= $location['notes'] ? ' — ' . e($location['notes']) : '' ?></option>
               <?php endforeach; ?>
@@ -112,18 +112,18 @@ $currency = $tenant?->currencyCode() ?? 'KES';
             <input id="new_location_label" name="new_location_label" maxlength="150" placeholder="Home, shop, office" class="form-input">
           </div>
           <div class="min-w-64 flex-1">
-            <label for="new_location_address" class="form-label text-xs">New pickup address</label>
+            <label for="new_location_address" class="form-label text-xs"><?= t('common.auto.new_pickup_address') ?></label>
             <input id="new_location_address" name="new_location_address" maxlength="1000" placeholder="Estate, street, building, landmark" class="form-input w-full">
           </div>
           <div>
-            <label for="sched_date" class="form-label text-xs">Scheduled Date</label>
+            <label for="sched_date" class="form-label text-xs"><?= t('common.auto.scheduled_date') ?></label>
             <input type="date" id="sched_date" name="scheduled_date"
                    value="<?= e($request['preferred_date'] ?? date('Y-m-d')) ?>" class="form-input">
           </div>
           <div>
             <label for="sched_driver" class="form-label text-xs">Assign Driver (optional)</label>
             <select id="sched_driver" name="driver_id" class="form-input">
-              <option value="">Unassigned</option>
+              <option value=""><?= t('common.auto.unassigned') ?></option>
               <?php foreach (($drivers ?? []) as $driver): ?>
                 <option value="<?= (int)$driver['id'] ?>"><?= e($driver['name']) ?><?= !empty($driver['user_phone']) ? ' — ' . e($driver['user_phone']) : '' ?></option>
               <?php endforeach; ?>
@@ -132,7 +132,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
           <div>
             <label for="sched_collector" class="form-label text-xs">Assign Collector (optional)</label>
             <select id="sched_collector" name="collector_id" class="form-input">
-              <option value="">Unassigned</option>
+              <option value=""><?= t('common.auto.unassigned') ?></option>
               <?php foreach (($collectors ?? []) as $collector): ?>
                 <option value="<?= (int)$collector['id'] ?>"><?= e($collector['name']) ?><?= !empty($collector['phone']) ? ' — ' . e($collector['phone']) : '' ?></option>
               <?php endforeach; ?>

@@ -15,8 +15,8 @@
         <button id="btn-optimize" type="button" class="btn-secondary text-sm"><?= ui_icon('map') ?> Optimize</button>
         <a href="/routes/<?= (int)$route['id'] ?>/edit" class="btn-secondary text-sm"><?= te('action.edit') ?></a>
       <?php endif; ?>
-      <a href="/schedules?route_id=<?= (int)$route['id'] ?>" class="btn-secondary text-sm"><?= ui_icon('calendar') ?> Schedules</a>
-      <a href="/routes/<?= (int)$route['id'] ?>/sheet" class="btn-secondary text-sm print:hidden"><?= ui_icon('printer') ?> Route Sheet</a>
+      <a href="/schedules?route_id=<?= (int)$route['id'] ?>" class="btn-secondary text-sm"><?= ui_icon('calendar') ?> <?= t('common.auto.schedules') ?></a>
+      <a href="/routes/<?= (int)$route['id'] ?>/sheet" class="btn-secondary text-sm print:hidden"><?= ui_icon('printer') ?> <?= t('common.auto.route_sheet') ?></a>
     </div>
   </div>
 
@@ -36,7 +36,7 @@
       <?= csrf_field() ?>
       <div class="flex gap-3 items-end flex-wrap">
         <div class="flex-1 min-w-40">
-          <label for="stop_loc_id" class="form-label text-xs">Service Location ID</label>
+          <label for="stop_loc_id" class="form-label text-xs"><?= t('common.auto.service_location_id') ?></label>
           <input type="number" id="stop_loc_id" name="service_location_id" class="form-input" required>
         </div>
         <button type="submit" class="btn-primary text-sm"><?= te('action.save') ?></button>
@@ -53,7 +53,7 @@
             <?php if ($gate?->allows('routes.manage')): ?>
               <span class="drag-handle cursor-grab text-muted mt-0.5 text-lg select-none" aria-hidden="true" title="Drag to reorder">⋮⋮</span>
             <?php endif; ?>
-            <span class="w-7 h-7 rounded-full bg-brand-800 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+            <span class="w-7 h-7 rounded-sm bg-brand-800 text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
               <?= $i + 1 ?>
             </span>
             <div class="flex-1 min-w-0">

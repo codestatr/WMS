@@ -200,6 +200,19 @@ class Session
         $_SESSION['_last_activity'] = time();
     }
 
+    /** Clear the current identity and pending authentication challenges when switching accounts. */
+    public static function clearAuthenticatedIdentity(): void
+    {
+        foreach ([
+            'user_id', 'tenant_id', 'user_role_id', 'user_locale', '_reauthed_at',
+            '2fa_pending_user_id', '2fa_next', '2fa_otp_sent',
+            'staff_phone_pending_user_id', 'staff_phone_pending_tenant_id',
+        ] as $key) {
+            unset($_SESSION[$key]);
+        }
+        self::regenerate();
+    }
+
     public static function logout(): void
     {
         self::invalidate();

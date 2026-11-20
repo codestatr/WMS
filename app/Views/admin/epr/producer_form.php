@@ -11,10 +11,10 @@
       <div class="col-span-2"><label class="form-label">Registration Number / Tax ID</label><input type="text" name="tax_id" value="<?= e($old['tax_id']??$old['registration_number']??'') ?>" class="form-input" maxlength="80"></div>
     </div>
     <div class="grid grid-cols-2 gap-4">
-      <div><label class="form-label">Contact Email</label><input type="email" name="contact_email" value="<?= e($old['contact_email']??'') ?>" class="form-input"></div>
+      <div><label class="form-label"><?= t('common.auto.contact_email') ?></label><input type="email" name="contact_email" value="<?= e($old['contact_email']??'') ?>" class="form-input"></div>
     </div>
     <div class="grid grid-cols-2 gap-4">
-      <div><label class="form-label">Contact Phone</label><input type="tel" name="contact_phone" value="<?= e($old['contact_phone']??'') ?>" class="form-input"></div>
+      <div><label class="form-label"><?= t('common.auto.contact_phone') ?></label><input type="tel" name="contact_phone" value="<?= e($old['contact_phone']??'') ?>" class="form-input"></div>
       <?php if ($isEdit): ?>
         <div><label class="form-label">Status</label>
           <select name="status" class="form-input">

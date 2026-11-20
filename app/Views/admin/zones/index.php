@@ -30,7 +30,7 @@
               </td>
               <td>
                 <span class="inline-flex items-center gap-2">
-                  <span style="background:<?= e($z['color'] ?? 'var(--sidebar-active-bg)') ?>" class="w-4 h-4 rounded-full inline-block" aria-hidden="true"></span>
+                  <span style="background:<?= e($z['color'] ?? 'var(--sidebar-active-bg)') ?>" class="w-4 h-4 rounded-sm inline-block" aria-hidden="true"></span>
                   <span class="font-mono text-xs"><?= e($z['color'] ?? '') ?></span>
                 </span>
               </td>

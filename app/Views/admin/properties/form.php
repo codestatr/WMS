@@ -59,12 +59,27 @@ $errors  = $errors ?? [];
       <h3 class="font-semibold border-b border-surface pb-2"><?= te('common.location') ?: 'Location' ?></h3>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
+          <label for="area_county" class="form-label">County</label>
+          <select id="area_county" class="form-input"><option value=""><?= t('common.auto.select_county') ?></option></select>
+        </div>
+        <div>
+          <label for="area_constituency" class="form-label"><?= t('common.auto.constituency') ?></label>
+          <select id="area_constituency" class="form-input" disabled><option value=""><?= t('common.auto.select_constituency') ?></option></select>
+        </div>
+        <div>
+          <label for="area_ward" class="form-label">Ward</label>
+          <select id="area_ward" name="admin_area_id" class="form-input" disabled><option value=""><?= t('common.auto.select_ward') ?></option></select>
+        </div>
+      </div>
+      <p class="text-xs text-muted">Choose the ward for this property. Map coordinates and Plus Code can still be added below.</p>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
           <label for="f_lat" class="form-label">Latitude</label>
           <input type="number" id="f_lat" name="lat" value="<?= e($old['lat'] ?? '') ?>"
                  step="0.0000001" class="form-input" id="lat-input">
         </div>
         <div>
-          <label for="f_lng" class="form-label">Longitude</label>
+          <label for="f_lng" class="form-label"><?= t('common.auto.longitude') ?></label>
           <input type="number" id="f_lng" name="lng" value="<?= e($old['lng'] ?? '') ?>"
                  step="0.0000001" class="form-input">
         </div>
@@ -137,6 +152,33 @@ $errors  = $errors ?? [];
     </div>
   </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const areas = <?= json_encode($areaTree ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+  const selected = <?= json_encode($selectedAreaPath ?? ['county'=>0,'constituency'=>0,'ward'=>0]) ?>;
+  const county = document.getElementById('area_county');
+  const constituency = document.getElementById('area_constituency');
+  const ward = document.getElementById('area_ward');
+  if (!county || !constituency || !ward) return;
+
+  const fill = (select, rows, placeholder, selectedId) => {
+    select.replaceChildren(new Option(placeholder, ''));
+    rows.forEach(row => select.add(new Option(row.name, row.id)));
+    select.disabled = rows.length === 0;
+    if (selectedId) select.value = String(selectedId);
+  };
+  const children = (level, parentId) => areas.filter(a => Number(a.level) === level && Number(a.parent_id || 0) === Number(parentId));
+  fill(county, areas.filter(a => Number(a.level) === 1), 'Select county', selected.county);
+  fill(constituency, children(2, selected.county), 'Select constituency', selected.constituency);
+  fill(ward, children(3, selected.constituency), 'Select ward', selected.ward);
+  county.addEventListener('change', () => {
+    fill(constituency, children(2, county.value), 'Select constituency', 0);
+    fill(ward, [], 'Select ward', 0);
+  });
+  constituency.addEventListener('change', () => fill(ward, children(3, constituency.value), 'Select ward', 0));
+});
+</script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

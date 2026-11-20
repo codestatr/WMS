@@ -2,25 +2,25 @@
 <div class="space-y-4">
   <div class="flex items-center gap-3">
     <a href="/aggregation" class="text-muted hover:text-base">← Centres</a>
-    <h2 class="text-xl font-bold text-brand-800">Buyback Transactions</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= te('aggregation.buyback_transactions') ?></h2>
   </div>
   <form method="GET" class="card flex flex-wrap gap-3 items-end">
-    <div><label class="form-label">Centre</label>
+    <div><label class="form-label"><?= te('aggregation.centre') ?></label>
       <select name="centre_id" class="form-input">
-        <option value="">All centres</option>
+        <option value=""><?= te('aggregation.all_centres') ?></option>
         <?php foreach ($centres as $c): ?><option value="<?= (int)$c['id'] ?>" <?= ($filters['centre_id']??'')===(string)$c['id']?'selected':'' ?>><?= e($c['name']) ?></option><?php endforeach; ?>
       </select></div>
-    <div><label class="form-label">From</label><input type="date" name="from" value="<?= e($filters['from']??'') ?>" class="form-input"></div>
-    <div><label class="form-label">To</label><input type="date" name="to" value="<?= e($filters['to']??'') ?>" class="form-input"></div>
-    <button type="submit" class="btn-primary">Filter</button>
-    <?php if (array_filter($filters)): ?><a href="/aggregation/buybacks" class="btn-secondary">Clear</a><?php endif; ?>
+    <div><label class="form-label"><?= te('aggregation.from') ?></label><input type="date" name="from" value="<?= e($filters['from']??'') ?>" class="form-input"></div>
+    <div><label class="form-label"><?= te('aggregation.to') ?></label><input type="date" name="to" value="<?= e($filters['to']??'') ?>" class="form-input"></div>
+    <button type="submit" class="btn-primary"><?= te('action.filter') ?></button>
+    <?php if (array_filter($filters)): ?><a href="/aggregation/buybacks" class="btn-secondary"><?= te('action.clear') ?></a><?php endif; ?>
   </form>
   <div class="card p-0 overflow-x-auto">
     <?php if (empty($result['data'])): ?>
-      <div class="p-8 text-center text-muted">No transactions found.</div>
+      <div class="p-8 text-center text-muted"><?= te('aggregation.no_transactions') ?></div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Date</th><th>Centre</th><th>Category</th><th class="text-end">kg</th><th class="text-end">Price/kg</th><th class="text-end">Total</th><th>Seller</th><th>Payment</th></tr></thead>
+        <thead><tr><th><?= te('aggregation.date') ?></th><th><?= te('aggregation.centre') ?></th><th><?= te('aggregation.category') ?></th><th class="text-end">kg</th><th class="text-end"><?= te('aggregation.price_per_kg') ?></th><th class="text-end"><?= te('aggregation.total') ?></th><th><?= te('aggregation.seller') ?></th><th><?= te('aggregation.payment') ?></th></tr></thead>
         <tbody>
           <?php foreach ($result['data'] as $tx): ?>
             <tr>

@@ -7,10 +7,10 @@
   <p class="text-sm text-muted">Keys requested at runtime that had no translation. Add them in the string editor.</p>
   <div class="card p-0 overflow-x-auto">
     <?php if (empty($rows)): ?>
-      <div class="p-8 text-center text-muted"><?= ui_icon('check') ?> No missing keys logged for <?= e($locale) ?>.</div>
+      <div class="p-8 text-center text-muted"><?= ui_icon('check') ?> <?= t('common.auto.no_missing_keys_logged_for') ?> <?= e($locale) ?>.</div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Domain</th><th>Key</th><th>Logged At</th><th><span class="sr-only">Edit</span></th></tr></thead>
+        <thead><tr><th>Domain</th><th>Key</th><th><?= t('common.auto.logged_at') ?></th><th><span class="sr-only">Edit</span></th></tr></thead>
         <tbody>
           <?php foreach ($rows as $r): ?>
             <tr>

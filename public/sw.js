@@ -14,7 +14,7 @@
  *  Bump CACHE_VERSION on deploy to invalidate old caches.
  */
 
-const CACHE_VERSION   = 'wms-v1';
+const CACHE_VERSION   = 'wms-v2';
 const SHELL_CACHE     = `${CACHE_VERSION}-shell`;
 const PAGES_CACHE     = `${CACHE_VERSION}-pages`;
 const APP_BASE_PATH   = new URL(self.registration.scope).pathname.replace(/\/$/, '');

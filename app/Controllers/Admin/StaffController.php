@@ -197,6 +197,22 @@ class StaffController
                 'preferred_locale' => $request->get('locale', 'en'),
             ]);
 
+            $roleSlug = (string)($db->scalar('SELECT slug FROM roles WHERE id=? LIMIT 1', [$roleId]) ?? '');
+            if ($roleSlug === 'driver') {
+                $db->statement(
+                    "INSERT INTO drivers (tenant_id,user_id,phone,status,created_at,updated_at)
+                     VALUES (?,?,?,'active',NOW(),NOW())",
+                    [$tenant->id(), $staff['id'], $staff['phone']]
+                );
+            } elseif ($roleSlug === 'community_collector') {
+                $db->statement(
+                    "INSERT INTO collectors
+                        (tenant_id,user_id,type,phone,status,registered_via,created_at,updated_at)
+                     VALUES (?,?,'individual',?,'pending','web',NOW(),NOW())",
+                    [$tenant->id(), $staff['id'], $staff['phone']]
+                );
+            }
+
             $otp = $this->users->generateOtp((int)$staff['id'], 'staff_phone_verify');
             $tenantName = (string)($db->scalar(
                 "SELECT COALESCE(product_name, name) FROM tenants WHERE id=? LIMIT 1",

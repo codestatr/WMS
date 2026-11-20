@@ -46,7 +46,10 @@ echo str_repeat('─', 72) . "\n\n";
 
 $baseLocale = 'en';
 $langPath   = $baseDir . '/lang';
-$domains    = ['common', 'auth', 'billing', 'driver', 'ussd', 'sms', 'email', 'pdf', 'errors', 'sorting_guide'];
+$domains    = array_map(
+    static fn(string $path): string => basename($path, '.php'),
+    glob($langPath . '/' . $baseLocale . '/*.php') ?: []
+);
 
 /** @var array<string, string> $baseCatalogue  "domain.key" => "value" */
 $baseCatalogue = [];
@@ -77,7 +80,7 @@ $scanDirs = [
 $usedKeys = [];
 
 // Pattern: t('domain.key') or te('key', [...]) or tn('key', $n, [...])
-$tCallPattern = '/\b t[ne]?\s*\(\s*[\'"]([a-z_][a-z0-9_.]*)[\'"]([^)]*)\)/';
+$tCallPattern = '/\bt[ne]?\s*\(\s*[\'"]([a-z_][a-z0-9_.]*)[\'"]([^)]*)\)/';
 
 foreach ($scanDirs as $dir) {
     if (!is_dir($dir)) continue;
@@ -90,6 +93,8 @@ foreach ($scanDirs as $dir) {
             foreach ($matches as $match) {
                 $key    = $match[1];
                 $params = $match[2] ?? '';
+                // Dynamic keys such as t('status.' . $status) are not static references.
+                if (str_ends_with($key, '.')) continue;
                 // Normalise key: if no domain prefix, treat as common.*
                 $fullKey = str_contains($key, '.') ? $key : "common.{$key}";
                 $usedKeys[$fullKey][] = [
@@ -109,7 +114,8 @@ echo "Found " . count($usedKeys) . " unique translation key references in source
 echo "\033[1mCheck: Missing keys\033[0m\n";
 $missingKeys = [];
 foreach ($usedKeys as $key => $usages) {
-    if (!isset($baseCatalogue[$key])) {
+    // Feature namespaces fall back to the shared common catalogue at runtime.
+    if (!isset($baseCatalogue[$key]) && !isset($baseCatalogue['common.' . $key])) {
         $missingKeys[] = $key;
         $firstUsage    = $usages[0];
         $violations[]  = "Missing key [{$key}] — first used at {$firstUsage['file']}:{$firstUsage['line']}";
@@ -336,6 +342,6 @@ function extractPlaceholders(string $value): array
  */
 function extractParamNames(string $paramString): array
 {
-    preg_match_all('/[\'"]([a-z_][a-z0-9_]*)[\'"]\s*=>/', $paramString, $m);
+    preg_match_all('/[\'"]:?([a-z_][a-z0-9_]*)[\'"]\s*=>/', $paramString, $m);
     return $m[1] ?? [];
 }

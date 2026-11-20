@@ -1,9 +1,9 @@
 <?php $currency = $tenant?->currencyCode() ?? 'KES'; ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Waste Records</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.waste_records') ?></h2>
     <div class="flex gap-2">
-      <a href="/waste/manifests" class="btn-secondary text-sm"><?= ui_icon('alert') ?> Manifests</a>
+      <a href="/waste/manifests" class="btn-secondary text-sm"><?= ui_icon('alert') ?> <?= t('common.auto.manifests') ?></a>
       <?php if ($gate?->allows('waste.manage')): ?>
         <a href="/waste/create" class="btn-primary text-sm">+ Record trip</a>
       <?php endif; ?>

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Auth;
 
-use App\Core\{Request, Response, Session};
+use App\Core\{Database, Request, Response, Session};
 use App\Services\{UserService, Validator};
 
 /** Makes new staff replace the shared initial password before using the app. */
@@ -45,6 +45,15 @@ class RequiredPasswordChangeController
 
         $this->users->changePassword((int)$user['id'], $password);
         Session::flash('success', 'Your password has been updated.');
-        return $response->redirect('/dashboard');
+        $role = $user['role_slug'] ?? '';
+        $linkedCollector = $role !== 'driver' && (bool) Database::getInstance()->scalar(
+            "SELECT 1 FROM collectors
+             WHERE user_id=? AND tenant_id=? AND deleted_at IS NULL LIMIT 1",
+            [(int)$user['id'], (int)$user['tenant_id']]
+        );
+        $destination = $role === 'community_collector' || $linkedCollector
+            ? '/collector/jobs'
+            : ($role === 'driver' ? '/driver/jobs' : '/dashboard');
+        return $response->redirect($destination);
     }
 }

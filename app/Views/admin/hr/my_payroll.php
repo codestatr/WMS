@@ -1,11 +1,11 @@
 <div class="space-y-5">
   <div>
-    <h1 class="text-xl font-bold text-brand-800">My Payslips</h1>
+    <h1 class="text-xl font-bold text-brand-800"><?= t('common.auto.my_payslips') ?></h1>
     <p class="text-sm text-muted">Only payroll runs marked paid are shown here.</p>
   </div>
   <div class="card overflow-x-auto p-0">
     <table class="table-brand">
-      <thead><tr><th>Pay Period</th><th>Base Salary</th><th>Allowance</th><th>Regular Deductions</th><th>Unpaid Leave</th><th>Net Paid</th><th>Paid On</th><th>PDF</th></tr></thead>
+      <thead><tr><th><?= t('common.auto.pay_period') ?></th><th><?= t('common.auto.base_salary') ?></th><th><?= t('common.auto.allowance') ?></th><th><?= t('common.auto.regular_deductions') ?></th><th><?= t('common.auto.unpaid_leave') ?></th><th>Net Paid</th><th>Paid On</th><th>PDF</th></tr></thead>
       <tbody>
         <?php foreach ($items as $item): ?>
           <tr>

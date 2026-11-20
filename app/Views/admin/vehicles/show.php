@@ -27,7 +27,7 @@
   <!-- Maintenance log -->
   <div class="card p-0">
     <div class="flex items-center justify-between px-4 py-3 border-b border-surface">
-      <h3 class="font-semibold">Maintenance Log</h3>
+      <h3 class="font-semibold"><?= t('common.auto.maintenance_log') ?></h3>
       <?php if ($gate?->allows('vehicles.manage')): ?>
         <button type="button" class="btn-secondary text-sm" onclick="document.getElementById('maint-form').classList.toggle('hidden')">+ Add</button>
       <?php endif; ?>
@@ -41,7 +41,7 @@
         <div><label class="form-label text-xs">Odometer (km)</label><input type="number" name="odometer_km" min="0" class="form-input"></div>
         <div><label class="form-label text-xs">Cost (minor units)</label><input type="number" name="cost_minor" min="0" class="form-input"></div>
         <div><label class="form-label text-xs">Vendor</label><input type="text" name="vendor" class="form-input"></div>
-        <div class="md:col-span-3"><label class="form-label text-xs">Description</label><textarea name="description" rows="1" class="form-input"></textarea></div>
+        <div class="md:col-span-3"><label class="form-label text-xs"><?= t('common.auto.description') ?></label><textarea name="description" rows="1" class="form-input"></textarea></div>
       </div>
       <button type="submit" class="btn-primary text-sm mt-2"><?= te('action.save') ?></button>
     </form>
@@ -49,7 +49,7 @@
       <p class="px-4 py-4 text-muted text-sm text-center"><?= te('general.no_results') ?></p>
     <?php else: ?>
       <table class="table-brand text-sm">
-        <thead><tr><th>Type</th><th>Performed</th><th>Next Due</th><th>Odometer</th><th>Cost</th><th>Vendor</th></tr></thead>
+        <thead><tr><th>Type</th><th><?= t('common.auto.performed') ?></th><th>Next Due</th><th>Odometer</th><th>Cost</th><th>Vendor</th></tr></thead>
         <tbody>
           <?php foreach ($maintenance as $m): ?>
             <tr>

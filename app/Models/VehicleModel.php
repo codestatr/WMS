@@ -57,6 +57,27 @@ class VehicleModel extends BaseModel
         );
     }
 
+    /** Latest maintenance records due or overdue within the alert window. */
+    public static function maintenanceDueSoon(int $tenantId, int $days = 30): array
+    {
+        return static::db()->select(
+            "SELECT vm.id, vm.vehicle_id, vm.type, vm.next_due_at, v.registration,
+                    CASE WHEN vm.next_due_at < CURDATE() THEN 'overdue' ELSE 'due_soon' END AS alert_status
+             FROM vehicle_maintenance vm
+             JOIN vehicles v ON v.id=vm.vehicle_id AND v.tenant_id=vm.tenant_id AND v.deleted_at IS NULL
+             WHERE vm.tenant_id=? AND vm.next_due_at IS NOT NULL
+               AND vm.next_due_at <= DATE_ADD(CURDATE(), INTERVAL ? DAY)
+               AND NOT EXISTS (
+                   SELECT 1 FROM vehicle_maintenance newer
+                   WHERE newer.tenant_id=vm.tenant_id AND newer.vehicle_id=vm.vehicle_id
+                     AND (newer.performed_at > vm.performed_at
+                          OR (newer.performed_at=vm.performed_at AND newer.id > vm.id))
+               )
+             ORDER BY vm.next_due_at ASC, v.registration ASC",
+            [$tenantId, $days]
+        );
+    }
+
     // ── Maintenance log ───────────────────────────────────────────────────────
 
     public static function maintenanceLog(int $vehicleId): array

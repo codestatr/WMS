@@ -2,7 +2,7 @@
 <div class="max-w-xl space-y-6">
   <div class="flex items-center gap-3">
     <a href="/waste/manifests" class="text-muted hover:text-base">←</a>
-    <h2 class="text-xl font-bold text-brand-800">New Hazard Manifest</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.new_hazard_manifest') ?></h2>
   </div>
   <div class="panel-tint border-amber-400 text-amber-900 text-sm">
     <?= ui_icon('alert') ?> This document records hazardous waste movement. A consignment number will be auto-generated.
@@ -22,7 +22,7 @@
       <?php if (!empty($errors['generator_name'])): ?><p class="form-error"><?= e($errors['generator_name'][0]) ?></p><?php endif; ?>
     </div>
     <div>
-      <label for="mf_addr" class="form-label">Generator Address</label>
+      <label for="mf_addr" class="form-label"><?= t('common.auto.generator_address') ?></label>
       <textarea id="mf_addr" name="generator_address" rows="2" class="form-input"><?= e($old['generator_address'] ?? '') ?></textarea>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -48,7 +48,7 @@
                class="form-input" required>
       </div>
       <div>
-        <label for="mf_facility" class="form-label">Disposal Facility</label>
+        <label for="mf_facility" class="form-label"><?= t('common.auto.disposal_facility') ?></label>
         <select id="mf_facility" name="facility_id" class="form-input">
           <option value="">- None -</option>
           <?php foreach ($facilities as $f): ?>
@@ -69,7 +69,7 @@
       <textarea id="mf_desc" name="description" rows="3" class="form-input" required><?= e($old['description'] ?? '') ?></textarea>
     </div>
     <div class="flex gap-3">
-      <button type="submit" class="btn-primary">Generate Manifest PDF</button>
+      <button type="submit" class="btn-primary"><?= t('common.auto.generate_manifest_pdf') ?></button>
       <a href="/waste/manifests" class="btn-secondary"><?= te('action.cancel') ?></a>
     </div>
   </form>

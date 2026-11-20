@@ -7,7 +7,7 @@
 
   <?php if ($done): ?>
     <!-- Success state -->
-    <div class="rounded-xl border border-green-200 bg-green-50 p-8 text-center space-y-3">
+    <div class="rounded-md border border-green-200 bg-green-50 p-8 text-center space-y-3">
       <?= ui_icon('check', 'ui-icon text-5xl') ?>
       <h2 class="text-lg font-semibold text-green-800"><?= te('public.report_submitted_title') ?></h2>
       <p class="text-sm text-green-700"><?= te('public.report_submitted_body') ?></p>
@@ -26,7 +26,7 @@
       </div>
     <?php endif; ?>
 
-    <form method="POST" action="/report-dumping" class="bg-white border border-gray-200 rounded-xl p-6 space-y-4" novalidate>
+    <form method="POST" action="/report-dumping" class="bg-white border border-gray-200 rounded-md p-6 space-y-4" novalidate>
       <?= csrf_field() ?>
 
       <div>

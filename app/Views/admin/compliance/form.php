@@ -46,7 +46,7 @@
 
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label for="cf_ref_type" class="form-label">Reference Type</label>
+          <label for="cf_ref_type" class="form-label"><?= t('common.auto.reference_type') ?></label>
           <select id="cf_ref_type" name="reference_type" class="form-input">
             <option value="">General / Company</option>
             <option value="vehicle" <?= ($old['reference_type'] ?? '') === 'vehicle' ? 'selected' : '' ?>>Vehicle</option>
@@ -54,7 +54,7 @@
           </select>
         </div>
         <div>
-          <label for="cf_ref_id" class="form-label">Reference ID</label>
+          <label for="cf_ref_id" class="form-label"><?= t('common.auto.reference_id') ?></label>
           <input type="number" id="cf_ref_id" name="reference_id"
                  value="<?= e($old['reference_id'] ?? '') ?>"
                  class="form-input" min="1">
@@ -69,12 +69,12 @@
 
       <div class="grid grid-cols-2 gap-4">
         <div>
-          <label for="cf_issue" class="form-label">Issue Date</label>
+          <label for="cf_issue" class="form-label"><?= t('common.auto.issue_date') ?></label>
           <input type="date" id="cf_issue" name="issue_date"
                  value="<?= e($old['issue_date'] ?? '') ?>" class="form-input">
         </div>
         <div>
-          <label for="cf_expiry" class="form-label">Expiry Date</label>
+          <label for="cf_expiry" class="form-label"><?= t('common.auto.expiry_date') ?></label>
           <input type="date" id="cf_expiry" name="expiry_date"
                  value="<?= e($old['expiry_date'] ?? '') ?>" class="form-input">
         </div>

@@ -13,7 +13,7 @@
     <?php include base_path('app/Views/partials/auth-brand.php'); ?>
     <section class="card space-y-4">
       <div>
-        <h1 class="text-2xl font-bold text-brand-800">Set a new password</h1>
+        <h1 class="text-2xl font-bold text-brand-800"><?= t('common.auto.set_a_new_password') ?></h1>
         <p class="text-sm text-muted mt-2">You need to replace the initial staff password before continuing.</p>
       </div>
       <?php foreach ($errors as $messages): foreach ((array)$messages as $message): ?>
@@ -22,15 +22,15 @@
       <form method="POST" action="/password/change" class="space-y-4">
         <?= csrf_field() ?>
         <div>
-          <label for="password" class="form-label">New password</label>
+          <label for="password" class="form-label"><?= t('common.auto.new_password') ?></label>
           <input id="password" name="password" type="password" class="form-input" required autocomplete="new-password" autofocus>
           <p class="text-xs text-muted mt-1">At least 10 characters with uppercase, lowercase, a number, and a symbol.</p>
         </div>
         <div>
-          <label for="password_confirmation" class="form-label">Confirm new password</label>
+          <label for="password_confirmation" class="form-label"><?= t('common.auto.confirm_new_password') ?></label>
           <input id="password_confirmation" name="password_confirmation" type="password" class="form-input" required autocomplete="new-password">
         </div>
-        <button type="submit" class="btn-primary w-full">Save Password</button>
+        <button type="submit" class="btn-primary w-full"><?= t('common.auto.save_password') ?></button>
       </form>
       <a href="/logout" class="block text-center text-sm text-link hover:underline">Sign out</a>
     </section>

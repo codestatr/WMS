@@ -2,17 +2,17 @@
 <div class="max-w-2xl space-y-4">
   <div class="flex items-center gap-3">
     <a href="/payouts" class="text-muted hover:text-base">← Payout Batches</a>
-    <h2 class="text-xl font-bold text-brand-800">Create Payout Batch</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.create_payout_batch') ?></h2>
   </div>
 
   <!-- Period picker (GET preview) -->
   <form method="GET" class="card flex flex-wrap gap-3 items-end">
     <div>
-      <label for="from" class="form-label">Period Start <span class="text-red-500">*</span></label>
+      <label for="from" class="form-label"><?= t('common.auto.period_start') ?><span class="text-red-500">*</span></label>
       <input type="date" id="from" name="from" value="<?= e($from) ?>" class="form-input" required>
     </div>
     <div>
-      <label for="to" class="form-label">Period End <span class="text-red-500">*</span></label>
+      <label for="to" class="form-label"><?= t('common.auto.period_end') ?><span class="text-red-500">*</span></label>
       <input type="date" id="to" name="to" value="<?= e($to) ?>" class="form-input" required>
     </div>
     <button type="submit" class="btn-secondary">Preview</button>
@@ -23,7 +23,7 @@
     <div class="card space-y-3">
       <h3 class="font-semibold">Earnings Preview: <?= e($from) ?> → <?= e($to) ?></h3>
       <table class="table-brand">
-        <thead><tr><th>Collector</th><th>Phone</th><th class="text-center">Earnings</th><th class="text-end">Amount</th></tr></thead>
+        <thead><tr><th><?= t('common.auto.collector') ?></th><th>Phone</th><th class="text-center">Earnings</th><th class="text-end">Amount</th></tr></thead>
         <tbody>
           <?php foreach ($preview as $p): ?>
             <tr>
@@ -36,7 +36,7 @@
         </tbody>
         <tfoot>
           <tr class="font-bold">
-            <td colspan="3">Grand Total</td>
+            <td colspan="3"><?= t('common.auto.grand_total') ?></td>
             <td class="text-end"><?= format_money((int)$grandTotal,$currency) ?></td>
           </tr>
         </tfoot>

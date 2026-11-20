@@ -10,7 +10,7 @@
 
   <?php if ($gate?->allows('rewards.manage')): ?>
     <div class="card">
-      <h3 class="font-semibold text-sm mb-3">Add Catalogue Item</h3>
+      <h3 class="font-semibold text-sm mb-3"><?= t('common.auto.add_catalogue_item') ?></h3>
       <form method="POST" action="/rewards/catalogue" class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
         <?= csrf_field() ?>
         <div class="col-span-2">
@@ -26,7 +26,7 @@
           <input type="number" name="stock" min="0" class="form-input" placeholder="Unlimited">
         </div>
         <div class="col-span-2">
-          <label class="form-label text-xs">Description</label>
+          <label class="form-label text-xs"><?= t('common.auto.description') ?></label>
           <input type="text" name="description" class="form-input" maxlength="300" placeholder="Optional description">
         </div>
         <div class="flex items-end gap-2 col-span-2">
@@ -44,7 +44,7 @@
       <div class="p-8 text-center text-muted">No catalogue items yet.</div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Name</th><th>Description</th><th class="text-end">Points Cost</th><th class="text-center">Stock</th><th>Active</th><th><span class="sr-only">Edit</span></th></tr></thead>
+        <thead><tr><th>Name</th><th><?= t('common.auto.description') ?></th><th class="text-end"><?= t('common.auto.points_cost') ?></th><th class="text-center">Stock</th><th>Active</th><th><span class="sr-only">Edit</span></th></tr></thead>
         <tbody>
           <?php foreach ($items as $item): ?>
             <tr>
@@ -59,7 +59,7 @@
                           onclick="editItem(<?= htmlspecialchars(json_encode($item),ENT_QUOTES) ?>)">Edit</button>
                   <form method="POST" action="/rewards/catalogue/<?= (int)$item['id'] ?>/delete" class="inline ms-2">
                     <?= csrf_field() ?>
-                    <button class="text-xs text-red-600 hover:underline" data-confirm="Deactivate?">Deactivate</button>
+                    <button class="text-xs text-red-600 hover:underline" data-confirm="Deactivate?"><?= t('common.auto.deactivate') ?></button>
                   </form>
                 <?php endif; ?>
               </td>
@@ -71,15 +71,15 @@
   </div>
 </div>
 
-<dialog id="edit-item-modal" class="rounded-xl shadow-xl p-6 w-full max-w-sm backdrop:bg-black/40">
-  <h3 class="font-semibold mb-4">Edit Catalogue Item</h3>
+<dialog id="edit-item-modal" class="rounded-md shadow-sm p-6 w-full max-w-sm backdrop:bg-black/40">
+  <h3 class="font-semibold mb-4"><?= t('common.auto.edit_catalogue_item') ?></h3>
   <form method="POST" id="edit-item-form" class="space-y-3">
     <?= csrf_field() ?>
     <input type="hidden" name="_method" value="PUT">
     <div><label class="form-label">Name</label><input type="text" name="name" class="form-input" required id="ei_name"></div>
-    <div><label class="form-label">Description</label><input type="text" name="description" class="form-input" id="ei_desc"></div>
+    <div><label class="form-label"><?= t('common.auto.description') ?></label><input type="text" name="description" class="form-input" id="ei_desc"></div>
     <div class="grid grid-cols-2 gap-3">
-      <div><label class="form-label text-xs">Points Cost</label><input type="number" name="points_cost" min="1" class="form-input" id="ei_cost" required></div>
+      <div><label class="form-label text-xs"><?= t('common.auto.points_cost') ?></label><input type="number" name="points_cost" min="1" class="form-input" id="ei_cost" required></div>
       <div><label class="form-label text-xs">Stock</label><input type="number" name="stock" min="0" class="form-input" id="ei_stock" placeholder="Unlimited"></div>
     </div>
     <label class="flex items-center gap-2 text-sm cursor-pointer">

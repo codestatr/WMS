@@ -2,7 +2,7 @@
 <div class="max-w-xl space-y-6">
   <div class="flex items-center gap-3">
     <a href="/waste" class="text-muted hover:text-base">←</a>
-    <h2 class="text-xl font-bold text-brand-800">New Waste Record</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.new_waste_record') ?></h2>
   </div>
   <?php if (!empty(array_filter($errors))): ?>
     <div class="panel-tint border-red-400 bg-red-50 text-red-800 text-sm space-y-1" role="alert">
@@ -42,7 +42,7 @@
                value="<?= e($old['weighbridge_slip_no'] ?? '') ?>" class="form-input">
       </div>
       <div>
-        <label for="wf_facility" class="form-label">Disposal Facility</label>
+        <label for="wf_facility" class="form-label"><?= t('common.auto.disposal_facility') ?></label>
         <select id="wf_facility" name="facility_id" class="form-input">
           <option value="">- None -</option>
           <?php foreach ($facilities as $f): ?>
@@ -53,19 +53,19 @@
         </select>
       </div>
       <div>
-        <label for="wf_vehicle" class="form-label">Vehicle ID</label>
+        <label for="wf_vehicle" class="form-label"><?= t('common.auto.vehicle_id') ?></label>
         <input type="number" id="wf_vehicle" name="vehicle_id"
                value="<?= e($old['vehicle_id'] ?? '') ?>" class="form-input" min="1">
       </div>
       <div>
-        <label for="wf_driver" class="form-label">Driver ID</label>
+        <label for="wf_driver" class="form-label"><?= t('common.auto.driver_id') ?></label>
         <input type="number" id="wf_driver" name="driver_id"
                value="<?= e($old['driver_id'] ?? '') ?>" class="form-input" min="1">
       </div>
     </div>
     <!-- Weighbridge slip photo -->
     <div>
-      <label for="wf_slip_photo" class="form-label">Weighbridge Slip Photo</label>
+      <label for="wf_slip_photo" class="form-label"><?= t('common.auto.weighbridge_slip_photo') ?></label>
       <input type="file" id="wf_slip_photo" name="slip_photo" accept="image/*,.pdf" class="form-input">
     </div>
     <div>

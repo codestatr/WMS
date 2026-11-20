@@ -2,7 +2,7 @@
 <div class="space-y-4">
   <div class="flex items-center gap-3">
     <a href="/platform/dashboard" class="text-muted hover:text-base">← Platform</a>
-    <h2 class="text-xl font-bold text-brand-800">Feature Flags</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.feature_flags') ?></h2>
   </div>
   <p class="text-sm text-muted">Global flags (tenant_id = NULL) apply to all tenants unless overridden per-tenant in Settings → Integrations.</p>
 
@@ -11,7 +11,7 @@
     <h3 class="font-semibold text-sm">Set / Toggle Global Flag</h3>
     <form method="POST" action="/platform/feature-flags" class="flex flex-wrap gap-3 items-end">
       <?= csrf_field() ?>
-      <div class="flex-1 min-w-40"><label class="form-label text-xs">Flag Name</label>
+      <div class="flex-1 min-w-40"><label class="form-label text-xs"><?= t('common.auto.flag_name') ?></label>
         <input type="text" name="flag" class="form-input" required maxlength="100"
                placeholder="e.g. iot_enabled, epr_module" list="existing-flags">
         <datalist id="existing-flags">
@@ -22,7 +22,7 @@
           <option value="1">Enabled</option>
           <option value="0">Disabled</option>
         </select></div>
-      <button type="submit" class="btn-primary text-sm">Apply Globally</button>
+      <button type="submit" class="btn-primary text-sm"><?= t('common.auto.apply_globally') ?></button>
     </form>
   </div>
 

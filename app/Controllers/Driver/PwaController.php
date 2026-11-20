@@ -41,6 +41,42 @@ class PwaController
         ]);
     }
 
+    public function map(Request $request, Response $response): Response
+    {
+        $tenantId = $request->get('tenant')->id();
+        $date = $this->validJobDate((string)$request->input('date', date('Y-m-d')));
+        $isCollector = ($request->get('user')['role_slug'] ?? '') === 'community_collector';
+
+        if ($isCollector) {
+            $worker = $this->resolveCollector($request);
+            if (!$worker) return $response->redirect('/collector/jobs');
+            $tasks = CollectionTaskModel::forCollector((int)$worker['id'], $tenantId, $date);
+            $mapPath = '/collector/map';
+        } else {
+            $worker = $this->resolveDriver($request);
+            if (!$worker) return $response->redirect('/driver/jobs');
+            $tasks = CollectionTaskModel::forDriver((int)$worker['id'], $tenantId, $date);
+            $mapPath = '/driver/map';
+        }
+
+        $mapTasks = array_values(array_filter($tasks, static fn(array $task): bool =>
+            is_numeric($task['lat'] ?? null) && is_numeric($task['lng'] ?? null)
+            && (float)$task['lat'] >= -90 && (float)$task['lat'] <= 90
+            && (float)$task['lng'] >= -180 && (float)$task['lng'] <= 180
+        ));
+
+        return $this->pwaView($response, $request, 'driver/map', [
+            'title' => 'Stops on Map',
+            'date' => $date,
+            'tasks' => $tasks,
+            'mapTasks' => $mapTasks,
+            'mapPath' => $mapPath,
+            'isCollector' => $isCollector,
+            'driver' => $isCollector ? null : $worker,
+            'collector' => $isCollector ? $worker : null,
+        ]);
+    }
+
     public function jobDetail(Request $request, Response $response): Response
     {
         $tenantId = $request->get('tenant')->id();
@@ -76,6 +112,32 @@ class PwaController
             'driver'    => $driver,
             'collector' => $collector,
         ]);
+    }
+
+    public function profile(Request $request, Response $response): Response
+    {
+        $driver = $this->resolveDriver($request);
+        if (!$driver) return $response->redirect('/driver/jobs');
+        return $this->pwaView($response, $request, 'driver/profile', [
+            'title' => 'My Profile', 'driver' => $driver,
+        ]);
+    }
+
+    public function updateProfile(Request $request, Response $response): Response
+    {
+        $driver = $this->resolveDriver($request);
+        if (!$driver) return $response->redirect('/driver/jobs');
+        $name = mb_substr(trim((string)$request->input('name', '')), 0, 150);
+        $email = trim((string)$request->input('email', ''));
+        if (mb_strlen($name) < 2 || ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+            Session::flash('error', 'Enter a valid name and email address.');
+            return $response->redirect('/driver/profile');
+        }
+        $db = Database::getInstance();
+        $db->statement('UPDATE users SET name=?, email=?, updated_at=NOW() WHERE id=? AND tenant_id=?',
+            [$name, $email ?: null, Session::userId(), $request->get('tenant')->id()]);
+        Session::flash('success', 'Profile updated.');
+        return $response->redirect('/driver/profile');
     }
 
     public function summary(Request $request, Response $response): Response
@@ -116,6 +178,8 @@ class PwaController
                 'bag_count'       => isset($input['bag_count'])   && $input['bag_count']   !== '' ? (int)   $input['bag_count']   : null,
                 'sorting_quality' => $input['sorting_quality'] ?? 'not_checked',
                 'sorting_notes'   => $input['sorting_notes']  ?? null,
+                'proof_confirmed_by' => mb_substr(trim((string)($input['proof_confirmed_by'] ?? '')), 0, 150) ?: null,
+                'proof_confirmed_role' => in_array(($input['proof_confirmed_role'] ?? 'not_present'), ['customer','caretaker','site_manager','other','not_present'], true) ? $input['proof_confirmed_role'] : 'not_present',
                 'lat'             => isset($input['lat'])   && $input['lat']   !== '' ? (float) $input['lat']   : null,
                 'lng'             => isset($input['lng'])   && $input['lng']   !== '' ? (float) $input['lng']   : null,
                 'notes'           => $input['notes']        ?? null,
@@ -123,18 +187,9 @@ class PwaController
                 'source'          => 'pwa',
             ]);
 
-            // Handle problem photo upload
             if ($req->hasFile('photo')) {
-                $file = $req->file('photo');
-                $tid  = (int) $req->get('tenant')->id();
-                $dir  = storage_path("uploads/photos/{$tid}");
-                if (!is_dir($dir)) mkdir($dir, 0750, true);
-                $name = 'task_' . $taskId . '_' . time() . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
-                move_uploaded_file($file['tmp_name'], "{$dir}/{$name}");
-                Database::getInstance()->statement(
-                    "UPDATE collection_tasks SET problem_photo_path = ? WHERE id = ?",
-                    ["uploads/photos/{$tid}/{$name}", $taskId]
-                );
+                $path = $this->storeUploadedPhoto($req->file('photo'), $tenantId, $taskId, 'proof');
+                CollectionTaskModel::update(['proof_photo_path' => $path], ['id' => $taskId, 'tenant_id' => $tenantId]);
             }
         });
 
@@ -175,16 +230,9 @@ class PwaController
             $note = trim((string) ($req->input('note') ?? $req->json()['note'] ?? ''));
             if (!$note) throw new \InvalidArgumentException('Problem description is required.');
 
-            $photoPath = null;
-            if ($req->hasFile('photo')) {
-                $file = $req->file('photo');
-                $tid  = (int) $req->get('tenant')->id();
-                $dir  = storage_path("uploads/photos/{$tid}");
-                if (!is_dir($dir)) mkdir($dir, 0750, true);
-                $name = 'prob_' . $taskId . '_' . time() . '.' . pathinfo($file['name'], PATHINFO_EXTENSION);
-                move_uploaded_file($file['tmp_name'], "{$dir}/{$name}");
-                $photoPath = "uploads/photos/{$tid}/{$name}";
-            }
+            $photoPath = $req->hasFile('photo')
+                ? $this->storeUploadedPhoto($req->file('photo'), $tenantId, $taskId, 'problem')
+                : null;
 
             CollectionTaskModel::markProblem($taskId, $tenantId, $note, $photoPath);
         });
@@ -292,12 +340,21 @@ class PwaController
             }
 
             try {
-                match ($type) {
-                    'complete' => CollectionTaskModel::complete($taskId, $tenantId, array_merge($data, ['source' => 'pwa'])),
-                    'skip'     => CollectionTaskModel::skip($taskId, $tenantId, $data['reason'] ?? 'offline', $data['notes'] ?? null),
-                    'problem'  => CollectionTaskModel::markProblem($taskId, $tenantId, $data['note'] ?? 'Problem reported', null),
-                    default    => throw new \InvalidArgumentException("Unknown action type: {$type}"),
-                };
+                $photoPath = $this->storeQueuedPhoto((string)($data['offline_photo'] ?? ''), $tenantId, $taskId, $type === 'problem' ? 'problem' : 'proof');
+                unset($data['offline_photo']);
+                if ($type === 'complete') {
+                    $data['proof_photo_path'] = $photoPath;
+                    $data['proof_confirmed_by'] = mb_substr(trim((string)($data['proof_confirmed_by'] ?? '')), 0, 150) ?: null;
+                    $role = (string)($data['proof_confirmed_role'] ?? 'not_present');
+                    $data['proof_confirmed_role'] = in_array($role, ['customer','caretaker','site_manager','other','not_present'], true) ? $role : 'not_present';
+                    CollectionTaskModel::complete($taskId, $tenantId, array_merge($data, ['source' => 'pwa']));
+                } elseif ($type === 'skip') {
+                    CollectionTaskModel::skip($taskId, $tenantId, $data['reason'] ?? 'offline', $data['notes'] ?? null);
+                } elseif ($type === 'problem') {
+                    CollectionTaskModel::markProblem($taskId, $tenantId, $data['note'] ?? 'Problem reported', $photoPath);
+                } else {
+                    throw new \InvalidArgumentException("Unknown action type: {$type}");
+                }
                 $results[] = ['id' => $localId, 'success' => true];
             } catch (\Throwable $e) {
                 $results[] = ['id' => $localId, 'success' => false, 'error' => $e->getMessage()];
@@ -309,17 +366,87 @@ class PwaController
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    /** Store a validated online image upload outside the public web root. */
+    private function storeUploadedPhoto(array $file, int $tenantId, int $taskId, string $prefix): string
+    {
+        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'] ?? '')) {
+            throw new \InvalidArgumentException('Photo upload failed.');
+        }
+        if ((int)($file['size'] ?? 0) > 5 * 1024 * 1024) {
+            throw new \InvalidArgumentException('Photo must be 5 MB or smaller.');
+        }
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        if (!isset($extensions[$mime]) || @getimagesize($file['tmp_name']) === false) {
+            throw new \InvalidArgumentException('Use a JPEG, PNG, or WebP image.');
+        }
+        $dir = storage_path("uploads/photos/{$tenantId}");
+        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+            throw new \RuntimeException('Could not create photo storage.');
+        }
+        $name = $prefix . '_' . $taskId . '_' . bin2hex(random_bytes(8)) . '.' . $extensions[$mime];
+        if (!move_uploaded_file($file['tmp_name'], $dir . DIRECTORY_SEPARATOR . $name)) {
+            throw new \RuntimeException('Could not save photo.');
+        }
+        return "uploads/photos/{$tenantId}/{$name}";
+    }
+
+    /** Decode and store a small image queued by the offline PWA. */
+    private function storeQueuedPhoto(string $dataUrl, int $tenantId, int $taskId, string $prefix): ?string
+    {
+        if ($dataUrl === '') return null;
+        if (strlen($dataUrl) > 3_000_000 || !preg_match('#^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$#', $dataUrl, $match)) {
+            throw new \InvalidArgumentException('Offline photo must be a JPEG, PNG, or WebP image under 2 MB.');
+        }
+        $bytes = base64_decode($match[2], true);
+        if ($bytes === false || strlen($bytes) > 2 * 1024 * 1024) {
+            throw new \InvalidArgumentException('Offline photo must be 2 MB or smaller.');
+        }
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+        if (!isset($extensions[$mime]) || @getimagesizefromstring($bytes) === false) {
+            throw new \InvalidArgumentException('Offline photo is not a supported image.');
+        }
+        $dir = storage_path("uploads/photos/{$tenantId}");
+        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+            throw new \RuntimeException('Could not create photo storage.');
+        }
+        $name = $prefix . '_' . $taskId . '_' . bin2hex(random_bytes(8)) . '.' . $extensions[$mime];
+        if (file_put_contents($dir . DIRECTORY_SEPARATOR . $name, $bytes, LOCK_EX) === false) {
+            throw new \RuntimeException('Could not save offline photo.');
+        }
+        return "uploads/photos/{$tenantId}/{$name}";
+    }
+
     private function resolveDriver(Request $request): ?array
     {
         $userId   = Session::userId();
         $tenantId = $request->get('tenant')->id();
         if (!$userId) return null;
-        return Database::getInstance()->selectOne(
-            "SELECT d.*, u.name, u.phone AS user_phone FROM drivers d
+        $db = Database::getInstance();
+        $driver = $db->selectOne(
+            "SELECT d.*, u.name, u.email, u.phone AS user_phone FROM drivers d
              JOIN users u ON u.id = d.user_id
              WHERE d.user_id = ? AND d.tenant_id = ? AND d.status = 'active' LIMIT 1",
             [$userId, $tenantId]
         );
+        // Link legacy staff-created driver accounts that predate the drivers row.
+        if (!$driver && (($request->get('user')['role_slug'] ?? '') === 'driver')) {
+            $db->statement(
+                "INSERT INTO drivers (tenant_id,user_id,phone,status,created_at,updated_at)
+                 SELECT tenant_id,id,phone,'active',NOW(),NOW() FROM users
+                 WHERE id=? AND tenant_id=? AND deleted_at IS NULL
+                   AND NOT EXISTS (SELECT 1 FROM drivers WHERE user_id=? AND tenant_id=?)",
+                [$userId, $tenantId, $userId, $tenantId]
+            );
+            $driver = $db->selectOne(
+                "SELECT d.*, u.name, u.email, u.phone AS user_phone FROM drivers d
+                 JOIN users u ON u.id = d.user_id
+                 WHERE d.user_id = ? AND d.tenant_id = ? AND d.status = 'active' LIMIT 1",
+                [$userId, $tenantId]
+            );
+        }
+        return $driver;
     }
 
     private function resolveCollector(Request $request): ?array

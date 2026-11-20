@@ -6,7 +6,7 @@
 
   <!-- New secret alert -->
   <?php if ($newSecret): ?>
-    <div role="alert" class="rounded-xl border border-green-200 bg-green-50 p-4 space-y-2">
+    <div role="alert" class="rounded-md border border-green-200 bg-green-50 p-4 space-y-2">
       <p class="font-semibold text-green-800"><?= ui_icon('refresh') ?> Secret rotated - copy it now. It will not be shown again.</p>
       <code class="font-mono text-sm bg-white border border-green-300 rounded px-3 py-2 block break-all select-all">
         <?= e($newSecret) ?>
@@ -17,7 +17,7 @@
   <!-- Create form -->
   <?php if ($gate?->allows('api_tokens.manage')): ?>
     <div class="card space-y-4">
-      <h3 class="font-semibold text-sm">Add Webhook</h3>
+      <h3 class="font-semibold text-sm"><?= t('common.auto.add_webhook') ?></h3>
       <form method="POST" action="/webhooks" class="space-y-3" novalidate>
         <?= csrf_field() ?>
         <div class="grid grid-cols-2 gap-3">
@@ -31,7 +31,7 @@
           </div>
         </div>
         <div>
-          <label class="form-label text-xs mb-2">Subscribe to Events</label>
+          <label class="form-label text-xs mb-2"><?= t('common.auto.subscribe_to_events') ?></label>
           <div class="flex flex-wrap gap-2">
             <?php foreach ($events as $slug => $desc): ?>
               <label class="flex items-center gap-1 text-xs cursor-pointer border border-surface rounded px-2 py-1 hover:bg-surface-tint">
@@ -46,7 +46,7 @@
             <label class="form-label text-xs">Timeout (s)</label>
             <input type="number" name="timeout_seconds" class="form-input w-20" value="10" min="5" max="30">
           </div>
-          <button type="submit" class="btn-primary">Add Webhook</button>
+          <button type="submit" class="btn-primary"><?= t('common.auto.add_webhook') ?></button>
         </div>
       </form>
     </div>
@@ -106,6 +106,6 @@
 
   <p class="text-xs text-muted">
     Webhook payloads are signed with HMAC-SHA256. Verify the <code>X-WMS-Signature</code> header on your endpoint.
-    See <a href="/api-tokens" class="text-link underline">API Tokens</a> to generate keys for polling the API.
+    See <a href="/api-tokens" class="text-link underline"><?= t('common.auto.api_tokens') ?></a> to generate keys for polling the API.
   </p>
 </div>

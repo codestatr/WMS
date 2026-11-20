@@ -2,11 +2,11 @@
 $statusColors = ['requested'=>'badge-warning','scheduled'=>'badge-info','completed'=>'badge-success','cancelled'=>'badge-neutral'];
 ?>
 <div class="space-y-5">
-  <h1 class="text-xl font-bold text-brand-800">Pickup Requests</h1>
+  <h1 class="text-xl font-bold text-brand-800"><?= t('common.auto.pickup_requests') ?></h1>
 
   <!-- Request form -->
-  <div class="bg-white rounded-xl border border-gray-200 p-5 space-y-4">
-    <h2 class="font-semibold text-sm">Request New Pickup</h2>
+  <div class="bg-white rounded-md border border-gray-200 p-5 space-y-4">
+    <h2 class="font-semibold text-sm"><?= t('common.auto.request_new_pickup') ?></h2>
     <form method="POST" action="/portal/pickups" class="space-y-4" novalidate>
       <?= csrf_field() ?>
       <div>
@@ -18,15 +18,15 @@ $statusColors = ['requested'=>'badge-warning','scheduled'=>'badge-info','complet
         </select>
       </div>
       <div class="space-y-3">
-        <label for="pickup_service_location_id" class="block text-sm font-medium text-gray-700 mb-1">Saved collection location</label>
+        <label for="pickup_service_location_id" class="block text-sm font-medium text-gray-700 mb-1"><?= t('common.auto.saved_collection_location') ?></label>
         <select id="pickup_service_location_id" name="service_location_id" class="w-full rounded-lg border <?= !empty($errors['service_location_id']) ? 'border-red-500' : 'border-gray-300' ?> px-3 py-2.5 text-sm">
-          <option value="">Enter a new pickup address below</option>
+          <option value=""><?= t('common.auto.enter_a_new_pickup_address_below') ?></option>
           <?php foreach (($locations ?? []) as $location): ?>
             <option value="<?= (int)$location['id'] ?>" <?= (int)($old['locationId'] ?? 0)===(int)$location['id']?'selected':'' ?>><?= e($location['label'] ?: 'Location ' . $location['id']) ?></option>
           <?php endforeach; ?>
         </select>
         <?php if (!empty($errors['service_location_id'])): ?><p class="text-red-600 text-xs mt-1" role="alert"><?= e($errors['service_location_id'][0]) ?></p><?php endif; ?>
-        <label for="pickup_location_label" class="block text-sm font-medium text-gray-700">New location name <span class="font-normal text-gray-500">(e.g. Home)</span></label>
+        <label for="pickup_location_label" class="block text-sm font-medium text-gray-700"><?= t('common.auto.new_location_name') ?><span class="font-normal text-gray-500">(e.g. Home)</span></label>
         <input id="pickup_location_label" name="location_label" maxlength="150" value="<?= e($old['locationLabel'] ?? '') ?>" class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" placeholder="Home, shop, or office">
         <label for="pickup_location_address" class="block text-sm font-medium text-gray-700">Pickup address *</label>
         <textarea id="pickup_location_address" name="location_address" rows="2" maxlength="1000" class="w-full rounded-lg border <?= !empty($errors['location_address']) ? 'border-red-500' : 'border-gray-300' ?> px-3 py-2.5 text-sm" placeholder="Estate, street, building, nearby landmark"><?= e($old['locationAddress'] ?? '') ?></textarea>
@@ -43,7 +43,7 @@ $statusColors = ['requested'=>'badge-warning','scheduled'=>'badge-info','complet
         <?php endif; ?>
       </div>
       <div>
-        <label for="preferred_date" class="block text-sm font-medium text-gray-700 mb-1">Preferred Date</label>
+        <label for="preferred_date" class="block text-sm font-medium text-gray-700 mb-1"><?= t('common.auto.preferred_date') ?></label>
         <input type="date" id="preferred_date" name="preferred_date"
                value="<?= e($old['prefDate'] ?? '') ?>"
                min="<?= date('Y-m-d', strtotime('+1 day')) ?>"
@@ -57,15 +57,15 @@ $statusColors = ['requested'=>'badge-warning','scheduled'=>'badge-info','complet
     </form>
   </div>
 
-  <div class="bg-white rounded-xl border border-amber-200 p-5 space-y-4">
-    <h2 class="font-semibold text-sm">Report a missed collection</h2>
+  <div class="bg-white rounded-md border border-amber-200 p-5 space-y-4">
+    <h2 class="font-semibold text-sm"><?= t('common.auto.report_a_missed_collection') ?></h2>
     <p class="text-sm text-gray-500">Tell us where and when your scheduled collection was missed. The team will review your report.</p>
     <form method="POST" action="/portal/pickups/missed" class="space-y-4" novalidate>
       <?= csrf_field() ?>
       <div>
         <label for="service_location_id" class="block text-sm font-medium text-gray-700 mb-1">Collection location *</label>
         <select id="service_location_id" name="service_location_id" required class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
-          <option value="">Choose a location</option>
+          <option value=""><?= t('common.auto.choose_a_location') ?></option>
           <?php foreach (($locations ?? []) as $location): ?>
             <option value="<?= (int)$location['id'] ?>" <?= (int)($old['locationId'] ?? 0)===(int)$location['id']?'selected':'' ?>><?= e($location['label'] ?: 'Location ' . $location['id']) ?></option>
           <?php endforeach; ?>
@@ -82,14 +82,14 @@ $statusColors = ['requested'=>'badge-warning','scheduled'=>'badge-info','complet
         <textarea id="missed_description" name="missed_description" rows="3" required class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm" placeholder="Add any details that can help the crew."><?= e($old['missedDescription'] ?? '') ?></textarea>
         <?php if (!empty($errors['missed_description'])): ?><p class="text-red-600 text-xs mt-1"><?= e($errors['missed_description'][0]) ?></p><?php endif; ?>
       </div>
-      <button type="submit" class="w-full rounded-lg border border-brand-800 text-brand-800 font-semibold py-2.5 text-sm">Submit missed collection report</button>
+      <button type="submit" class="w-full rounded-lg border border-brand-800 text-brand-800 font-semibold py-2.5 text-sm"><?= t('common.auto.submit_missed_collection_report') ?></button>
     </form>
   </div>
 
   <!-- Existing requests -->
   <?php if (!empty($requests)): ?>
-    <h2 class="font-semibold text-sm text-gray-700">My Requests</h2>
-    <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+    <h2 class="font-semibold text-sm text-gray-700"><?= t('common.auto.my_requests') ?></h2>
+    <div class="bg-white rounded-md border border-gray-200 divide-y divide-gray-100">
       <?php foreach ($requests as $r): ?>
         <div class="flex items-center justify-between px-4 py-3">
           <div>

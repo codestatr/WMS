@@ -1,7 +1,7 @@
 <?php $sc=['draft'=>'badge-neutral','submitted'=>'badge-warning','accepted'=>'badge-success','rejected'=>'badge-danger']; ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <div class="flex items-center gap-3"><a href="/epr" class="text-muted hover:text-base">← EPR</a><h2 class="text-xl font-bold text-brand-800">EPR Reports</h2></div>
+    <div class="flex items-center gap-3"><a href="/epr" class="text-muted hover:text-base">← EPR</a><h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.epr_reports') ?></h2></div>
     <?php if ($gate?->allows('epr.manage')): ?><a href="/epr/reports/create" class="btn-primary">+ New Report</a><?php endif; ?>
   </div>
   <form method="GET" class="card flex flex-wrap gap-3 items-end">
@@ -12,7 +12,7 @@
       </select></div>
     <div><label class="form-label">Year</label>
       <select name="year" class="form-input">
-        <option value="">All years</option>
+        <option value=""><?= t('common.auto.all_years') ?></option>
         <?php foreach ($years as $y): ?><option value="<?= $y ?>" <?= ($filters['year']??'')===(string)$y?'selected':'' ?>><?= $y ?></option><?php endforeach; ?>
       </select></div>
     <div><label class="form-label">Status</label>

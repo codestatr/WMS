@@ -3,7 +3,7 @@ $statusColors = ['draft'=>'badge-neutral','issued'=>'badge-info','in_transit'=>'
 ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Hazard Manifests</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.hazard_manifests') ?></h2>
     <div class="flex gap-2">
       <a href="/waste" class="btn-secondary text-sm">← Waste Records</a>
       <?php if ($gate?->allows('waste.manage')): ?>
@@ -17,7 +17,7 @@ $statusColors = ['draft'=>'badge-neutral','issued'=>'badge-info','in_transit'=>'
       <div class="p-8 text-center text-muted"><?= ui_icon('alert', 'ui-icon text-4xl') ?><p class="mt-2"><?= te('general.no_results') ?></p></div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Consignment No.</th><th>Generator</th><th>Category</th><th>Quantity</th><th>Date</th><th>Transporter</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <thead><tr><th>Consignment No.</th><th><?= t('common.auto.generator') ?></th><th>Category</th><th>Quantity</th><th>Date</th><th><?= t('common.auto.transporter') ?></th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>
           <?php foreach ($manifests as $m): ?>
             <tr>

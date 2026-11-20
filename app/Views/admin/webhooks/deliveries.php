@@ -17,7 +17,7 @@ $statusColors = ['delivered'=>'badge-success','failed'=>'badge-danger','pending'
     <?php else: ?>
       <table class="table-brand">
         <thead>
-          <tr><th>Event</th><th>Status</th><th class="text-center">Attempts</th><th>HTTP</th><th>Created</th><th>Delivered</th><th>Error</th><th><span class="sr-only">Retry</span></th></tr>
+          <tr><th>Event</th><th>Status</th><th class="text-center">Attempts</th><th>HTTP</th><th>Created</th><th><?= t('common.auto.delivered') ?></th><th>Error</th><th><span class="sr-only">Retry</span></th></tr>
         </thead>
         <tbody>
           <?php foreach ($log as $d): ?>

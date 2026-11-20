@@ -48,7 +48,7 @@ class TenantMiddleware implements MiddlewareInterface
                 ]);
             }
             return $response->status(503)->html(
-                '<h1>Service Unavailable</h1><p>Tenant configuration not found.</p>'
+                '<h1>' . e(t('common.auto.service_unavailable')) . '</h1><p>' . e(t('common.auto.tenant_configuration_not_found')) . '</p>'
             );
         }
 

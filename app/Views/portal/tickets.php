@@ -3,7 +3,7 @@ $statusColors = ['open'=>'badge-warning','in_progress'=>'badge-info','pending_cu
 ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-3">
-    <h1 class="text-xl font-bold text-brand-800">Support Tickets</h1>
+    <h1 class="text-xl font-bold text-brand-800"><?= t('common.auto.support_tickets') ?></h1>
     <button type="button" onclick="document.getElementById('new-ticket').classList.toggle('hidden')"
             class="text-sm bg-brand-800 text-white rounded-lg px-4 py-2 hover:bg-brand-700">
       + New Ticket
@@ -11,8 +11,8 @@ $statusColors = ['open'=>'badge-warning','in_progress'=>'badge-info','pending_cu
   </div>
 
   <!-- New ticket form -->
-  <div id="new-ticket" class="hidden bg-white rounded-xl border border-gray-200 p-5 space-y-3">
-    <h2 class="font-semibold text-sm">Open New Ticket</h2>
+  <div id="new-ticket" class="hidden bg-white rounded-md border border-gray-200 p-5 space-y-3">
+    <h2 class="font-semibold text-sm"><?= t('common.auto.open_new_ticket') ?></h2>
     <form method="POST" action="/portal/tickets" class="space-y-3" novalidate>
       <?= csrf_field() ?>
       <div>
@@ -41,7 +41,7 @@ $statusColors = ['open'=>'badge-warning','in_progress'=>'badge-info','pending_cu
   <div class="flex gap-2 text-sm">
     <?php foreach (['open'=>'Open','closed'=>'Closed',''=>'All'] as $val=>$lbl): ?>
       <a href="/portal/tickets<?= $val ? '?filter='.$val : '' ?>"
-         class="px-3 py-1 rounded-full border <?= $filter===$val ? 'bg-brand-800 text-white border-brand-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50' ?>">
+         class="px-3 py-1 rounded-sm border <?= $filter===$val ? 'bg-brand-800 text-white border-brand-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50' ?>">
         <?= $lbl ?>
       </a>
     <?php endforeach; ?>
@@ -49,11 +49,11 @@ $statusColors = ['open'=>'badge-warning','in_progress'=>'badge-info','pending_cu
 
   <!-- Ticket list -->
   <?php if (empty($tickets)): ?>
-    <div class="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-400">
+    <div class="bg-white rounded-md border border-gray-200 p-10 text-center text-gray-400">
       <p class="mt-2 text-sm">No tickets found.</p>
     </div>
   <?php else: ?>
-    <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+    <div class="bg-white rounded-md border border-gray-200 divide-y divide-gray-100">
       <?php foreach ($tickets as $t): ?>
         <a href="/portal/tickets/<?= (int)$t['id'] ?>"
            class="flex items-center justify-between px-4 py-4 hover:bg-gray-50">

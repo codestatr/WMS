@@ -1,6 +1,6 @@
 <?php /* Driver end-of-day summary */ ?>
 <div class="space-y-4">
-  <h2 class="font-bold text-lg">End of Day Summary</h2>
+  <h2 class="font-bold text-lg"><?= t('common.auto.end_of_day_summary') ?></h2>
   <p class="text-sm text-muted"><?= e(date('D d M Y', strtotime($date))) ?></p>
 
   <div class="grid grid-cols-2 gap-3">
@@ -23,7 +23,7 @@
   <?php if (!empty($summary['total_weight_kg'])): ?>
   <div class="card text-center">
     <p class="text-2xl font-bold text-brand-800"><?= number_format((float)$summary['total_weight_kg'], 1) ?> kg</p>
-    <p class="text-sm text-muted mt-1">Total weight collected</p>
+    <p class="text-sm text-muted mt-1"><?= t('common.auto.total_weight_collected') ?></p>
   </div>
   <?php endif; ?>
 

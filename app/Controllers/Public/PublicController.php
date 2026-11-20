@@ -61,7 +61,7 @@ class PublicController
         }
 
         $zones = $db->select(
-            "SELECT id, name FROM zones WHERE tenant_id = ? AND deleted_at IS NULL ORDER BY name",
+            "SELECT id, name FROM zones WHERE tenant_id = ? AND is_active = 1 ORDER BY name",
             [$tenantId]
         );
 
@@ -84,7 +84,7 @@ class PublicController
 
         $items = $db->select(
             "SELECT sg.id, sg.tenant_id, sg.locale_code, sg.waste_category_id, sg.item_name, sg.translations, sg.synonyms, sg.pictogram_key, sg.how_to_dispose, sg.is_recyclable, sg.is_hazardous, sg.sort_order, sg.is_active, sg.created_at, sg.updated_at,
-                    wc.name AS category_name, wc.color_hex, wc.icon
+                    wc.name AS category_name, wc.color AS color_hex, wc.icon
              FROM sorting_guide_items sg
              LEFT JOIN waste_categories wc ON wc.id = sg.waste_category_id
              WHERE sg.tenant_id = ? AND sg.is_active = 1

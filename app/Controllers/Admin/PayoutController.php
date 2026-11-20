@@ -310,6 +310,7 @@ class PayoutController
             $csv .= implode(',', array_map(fn($v) => '"' . str_replace('"', '""', (string)$v) . '"', $row)) . "\n";
         }
 
+        $csv = wms_branded_csv($csv, 'Payout ' . $batch['reference'], $request->get('tenant'));
         $filename = wms_branded_filename('payout-' . $batch['reference'] . '.csv', $request->get('tenant'));
         return $response
             ->header('Content-Type', 'text/csv; charset=utf-8')

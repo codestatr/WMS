@@ -1,13 +1,13 @@
 <?php /* Portal payment history */ ?>
 <div class="space-y-4">
-  <h1 class="text-xl font-bold text-brand-800">Payment History</h1>
+  <h1 class="text-xl font-bold text-brand-800"><?= t('common.auto.payment_history') ?></h1>
 
   <?php if (empty($payments)): ?>
-    <div class="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-400">
+    <div class="bg-white rounded-md border border-gray-200 p-10 text-center text-gray-400">
       <p class="mt-2 text-sm">No payments yet.</p>
     </div>
   <?php else: ?>
-    <div class="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+    <div class="bg-white rounded-md border border-gray-200 divide-y divide-gray-100">
       <?php foreach ($payments as $p): ?>
         <div class="px-4 py-3 flex items-center justify-between">
           <div>

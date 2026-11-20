@@ -15,22 +15,22 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
     </div>
     <div class="flex gap-2 flex-wrap">
       <?php if ($gate?->allows('collectors.manage')): ?>
-        <a href="/collectors/<?= (int)$collector['id'] ?>/edit" class="btn-secondary text-sm">Edit</a>
+        <a href="/collectors/<?= (int)$collector['id'] ?>/edit" class="btn-secondary text-sm"><?= t('action.edit') ?></a>
         <?php if ($collector['status'] === 'pending'): ?>
           <form method="POST" action="/collectors/<?= (int)$collector['id'] ?>/approve"><?= csrf_field() ?>
-            <button class="btn-primary text-sm">Approve</button>
+            <button class="btn-primary text-sm"><?= t('action.approve') ?></button>
           </form>
         <?php elseif ($collector['status'] === 'active'): ?>
           <form method="POST" action="/collectors/<?= (int)$collector['id'] ?>/suspend"><?= csrf_field() ?>
-            <button class="btn-danger text-sm" data-confirm="Suspend this collector?">Suspend</button>
+            <button class="btn-danger text-sm" data-confirm="<?= e(t('collectors.confirm_suspend')) ?>"><?= t('action.suspend') ?></button>
           </form>
         <?php elseif ($collector['status'] === 'suspended'): ?>
           <form method="POST" action="/collectors/<?= (int)$collector['id'] ?>/reactivate"><?= csrf_field() ?>
-            <button class="btn-primary text-sm">Reactivate</button>
+            <button class="btn-primary text-sm"><?= t('action.reactivate') ?></button>
           </form>
         <?php endif; ?>
         <form method="POST" action="/collectors/<?= (int)$collector['id'] ?>/score"><?= csrf_field() ?>
-          <button class="btn-secondary text-sm"><?= ui_icon('refresh') ?> Recompute Score</button>
+          <button class="btn-secondary text-sm"><?= ui_icon('refresh') ?> <?= t('collectors.recompute_score') ?></button>
         </form>
       <?php endif; ?>
     </div>
@@ -40,10 +40,10 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
     <?php
     $statItems = [
-      ['Tasks Assigned',  number_format((int)($stats['total_assigned'] ?? 0))],
+      [t('collectors.tasks_assigned'),  number_format((int)($stats['total_assigned'] ?? 0))],
       ['Completed',       number_format((int)($stats['completed']       ?? 0))],
-      ['Pending Earnings',format_money((int)($stats['earnings_pending_minor'] ?? 0), $currency)],
-      ['Lifetime Earned', format_money((int)($stats['earnings_lifetime_minor'] ?? 0), $currency)],
+      [t('collectors.pending_earnings'),format_money((int)($stats['earnings_pending_minor'] ?? 0), $currency)],
+      [t('collectors.lifetime_earned'), format_money((int)($stats['earnings_lifetime_minor'] ?? 0), $currency)],
     ];
     foreach ($statItems as [$lbl,$val]):
     ?>
@@ -61,9 +61,9 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
 
       <!-- Today's tasks -->
       <div class="card">
-        <h3 class="font-semibold mb-3">Today's Assignments</h3>
+        <h3 class="font-semibold mb-3"><?= t('collectors.todays_assignments') ?></h3>
         <?php if (empty($today)): ?>
-          <p class="text-sm text-muted">No assignments today.</p>
+          <p class="text-sm text-muted"><?= t('collectors.no_assignments_today') ?></p>
         <?php else: ?>
           <ul class="divide-y divide-surface">
             <?php foreach ($today as $t): ?>
@@ -83,16 +83,16 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
 
       <?php if (($collector['status'] ?? '') === 'active' && $gate?->allows('collectors.manage')): ?>
       <div class="card">
-        <h3 class="font-semibold mb-3">Assign a collection task</h3>
+        <h3 class="font-semibold mb-3"><?= t('collectors.assign_task_heading') ?></h3>
         <?php if (empty($availableTasks)): ?>
-          <p class="text-sm text-muted">There are no unassigned collection tasks available for this collector.</p>
+          <p class="text-sm text-muted"><?= t('collectors.no_available_tasks') ?></p>
         <?php else: ?>
           <form method="POST" action="/collectors/<?= (int)$collector['id'] ?>/assign" class="flex flex-wrap items-end gap-3">
             <?= csrf_field() ?>
             <div class="min-w-64 flex-1">
-              <label for="task_id" class="form-label">Collection task</label>
+              <label for="task_id" class="form-label"><?= t('collectors.collection_task') ?></label>
               <select id="task_id" name="task_id" class="form-input" required>
-                <option value="">Choose a task</option>
+                <option value=""><?= t('collectors.choose_task') ?></option>
                 <?php foreach ($availableTasks as $task): ?>
                   <option value="<?= (int)$task['id'] ?>">
                     #<?= (int)$task['id'] ?> · <?= e($task['task_label']) ?><?= !empty($task['plus_code']) ? ' · '.e($task['plus_code']) : '' ?><?= !empty($task['scheduled_date']) ? ' · '.e($task['scheduled_date']) : '' ?>
@@ -100,7 +100,7 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
                 <?php endforeach; ?>
               </select>
             </div>
-            <button type="submit" class="btn-primary">Assign task</button>
+            <button type="submit" class="btn-primary"><?= t('collectors.assign_task') ?></button>
           </form>
         <?php endif; ?>
       </div>
@@ -110,18 +110,18 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
       <form method="POST" action="/collectors/<?= (int)$collector['id'] ?>/earnings/manual" class="card space-y-3">
         <?= csrf_field() ?>
         <div>
-          <h3 class="font-semibold">Record an earning</h3>
-          <p class="text-xs text-muted mt-1">This adds a pending earning to the collector’s balance. It will be paid through a payout batch.</p>
+          <h3 class="font-semibold"><?= t('collectors.record_earning') ?></h3>
+          <p class="text-xs text-muted mt-1"><?= t('collectors.earning_pending_note') ?></p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="earning_type" class="form-label">Earning type</label>
+            <label for="earning_type" class="form-label"><?= t('collectors.earning_type') ?></label>
             <select id="earning_type" name="type" class="form-input" required>
-              <option value="bonus">Manual bonus</option>
-              <option value="quality_bonus">Quality bonus</option>
-              <option value="per_pickup">Per pickup</option>
-              <option value="per_kg">Per kilogram</option>
-              <option value="per_material">Material recovery</option>
+              <option value="bonus"><?= t('collectors.manual_bonus') ?></option>
+              <option value="quality_bonus"><?= t('collectors.quality_bonus') ?></option>
+              <option value="per_pickup"><?= t('collectors.per_pickup') ?></option>
+              <option value="per_kg"><?= t('collectors.per_kilogram') ?></option>
+              <option value="per_material"><?= t('collectors.material_recovery') ?></option>
             </select>
           </div>
           <div>
@@ -133,21 +133,21 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
           </div>
         </div>
         <div>
-          <label for="earning_description" class="form-label">Reason / description</label>
+            <label for="earning_description" class="form-label"><?= t('collectors.reason_description') ?></label>
           <input id="earning_description" name="description" type="text" class="form-input"
                  maxlength="255" minlength="3" placeholder="e.g. April community cleanup bonus" required>
         </div>
         <div class="flex justify-end">
-          <button type="submit" class="btn-primary">Record pending earning</button>
+          <button type="submit" class="btn-primary"><?= t('collectors.record_pending_earning') ?></button>
         </div>
       </form>
       <?php endif; ?>
 
       <!-- Recent earnings -->
       <div class="card p-0 overflow-x-auto">
-        <div class="px-4 py-3 border-b border-surface font-semibold text-sm">Recent Earnings</div>
+        <div class="px-4 py-3 border-b border-surface font-semibold text-sm"><?= t('collectors.recent_earnings') ?></div>
         <?php if (empty($earnings)): ?>
-          <div class="p-6 text-center text-muted text-sm">No earnings recorded.</div>
+          <div class="p-6 text-center text-muted text-sm"><?= t('collectors.no_earnings') ?></div>
         <?php else: ?>
           <table class="table-brand">
             <thead><tr><th>Date</th><th>Type</th><th class="text-end">Amount</th><th>Status</th></tr></thead>
@@ -172,7 +172,7 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
       <!-- Latest score -->
       <?php $latest = $scores[0] ?? null; ?>
       <div class="card text-center">
-        <p class="text-xs text-muted mb-1">Performance Score</p>
+        <p class="text-xs text-muted mb-1"><?= t('collectors.performance_score') ?></p>
         <p class="text-5xl font-bold <?= $latest ? $scoreColor((int)$latest['overall_score']) : 'text-muted' ?>">
           <?= $latest ? (int)$latest['overall_score'] : '-' ?>
         </p>
@@ -190,7 +190,7 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
       <!-- Score history mini chart -->
       <?php if (count($scores) > 1): ?>
         <div class="card">
-          <p class="text-xs font-semibold text-muted mb-2">Score History</p>
+          <p class="text-xs font-semibold text-muted mb-2"><?= t('collectors.score_history') ?></p>
           <div class="flex items-end gap-1 h-16">
             <?php foreach (array_reverse($scores) as $s): ?>
               <?php $h = max(4, (int)$s['overall_score']); ?>
@@ -227,7 +227,7 @@ $scoreColor   = fn(int $s): string => $s >= 80 ? 'text-green-700' : ($s >= 60 ? 
       <?php if ($gate?->allows('collectors.manage') && $collector['status']==='inactive'): ?>
         <form method="POST" action="/collectors/<?= (int)$collector['id'] ?>/delete" class="card text-center">
           <?= csrf_field() ?>
-          <p class="text-xs text-muted mb-2">This collector is inactive and can be permanently removed.</p>
+          <p class="text-xs text-muted mb-2"><?= t('collectors.inactive_delete_note') ?></p>
           <button type="submit" class="btn-danger text-sm w-full"
                   data-confirm="Permanently delete this collector?">Delete</button>
         </form>

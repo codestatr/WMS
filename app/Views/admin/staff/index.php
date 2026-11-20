@@ -1,7 +1,7 @@
 <div class="space-y-4">
   <div class="flex items-center justify-between gap-3 flex-wrap">
     <div>
-      <h2 class="text-xl font-bold text-brand-800">Staff Accounts</h2>
+      <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.staff_accounts') ?></h2>
       <p class="text-sm text-muted mt-1">Manage access for finance, HR, reception, and operations staff.</p>
     </div>
     <?php if ($gate?->allows('users.manage')): ?>
@@ -14,7 +14,7 @@
       <p class="p-8 text-center text-muted">No staff accounts found.</p>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Status</th><?php if ($gate?->allows('users.manage')): ?><th>Account actions</th><?php endif; ?></tr></thead>
+        <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>Phone</th><th>Status</th><?php if ($gate?->allows('users.manage')): ?><th><?= t('common.auto.account_actions') ?></th><?php endif; ?></tr></thead>
         <tbody>
         <?php foreach ($staff as $person): ?>
           <tr>
@@ -26,7 +26,7 @@
             <?php if ($gate?->allows('users.manage')): ?>
               <td><div class="flex flex-wrap gap-2">
                 <?php if ((int)$person['id'] !== (int)($user['id'] ?? 0)): ?>
-                  <form method="POST" action="/staff/<?= (int)$person['id'] ?>/password-reset" onsubmit="return confirm('Generate a temporary password for this staff member? Their active sessions will end and they will need to choose a new password at next sign-in.');"><?= csrf_field() ?><button class="btn-secondary" type="submit">Reset password</button></form>
+                  <form method="POST" action="/staff/<?= (int)$person['id'] ?>/password-reset" onsubmit="return confirm('Generate a temporary password for this staff member? Their active sessions will end and they will need to choose a new password at next sign-in.');"><?= csrf_field() ?><button class="btn-secondary" type="submit"><?= t('common.auto.reset_password') ?></button></form>
                 <?php endif; ?>
                 <?php if (($person['status'] ?? '') === 'active'): ?>
                   <form method="POST" action="/staff/<?= (int)$person['id'] ?>/status"><?= csrf_field() ?><input type="hidden" name="action" value="disable"><button class="btn-secondary" type="submit">Disable</button></form>

@@ -12,7 +12,7 @@
 
     <!-- Top balances -->
     <div class="card">
-      <h3 class="text-sm font-semibold mb-3">Top Balances</h3>
+      <h3 class="text-sm font-semibold mb-3"><?= t('common.auto.top_balances') ?></h3>
       <?php if (empty($topCustomers)): ?>
         <p class="text-xs text-muted">No data yet.</p>
       <?php else: ?>
@@ -33,11 +33,11 @@
     <!-- Manual adjustment -->
     <?php if ($gate?->allows('rewards.manage')): ?>
       <div class="card md:col-span-2">
-        <h3 class="text-sm font-semibold mb-3">Manual Adjustment</h3>
+        <h3 class="text-sm font-semibold mb-3"><?= t('common.auto.manual_adjustment') ?></h3>
         <form method="POST" action="/rewards/adjust" class="grid grid-cols-2 md:grid-cols-4 gap-3 items-end">
           <?= csrf_field() ?>
           <div class="col-span-2">
-            <label class="form-label text-xs">Customer ID</label>
+            <label class="form-label text-xs"><?= t('common.auto.customer_id') ?></label>
             <input type="number" name="customer_id" class="form-input" required
                    value="<?= $customerId ?: '' ?>" placeholder="Customer ID">
           </div>
@@ -61,7 +61,7 @@
   <!-- Filter by customer -->
   <form method="GET" class="flex gap-3 items-end">
     <div>
-      <label class="form-label">Filter by Customer ID</label>
+      <label class="form-label"><?= t('common.auto.filter_by_customer_id') ?></label>
       <input type="number" name="customer_id" value="<?= $customerId ?: '' ?>" class="form-input w-40" placeholder="All">
     </div>
     <button type="submit" class="btn-secondary">Filter</button>

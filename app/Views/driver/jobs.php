@@ -27,9 +27,9 @@ $pctDone   = $total > 0 ? (int) round($done / $total * 100) : 0;
       <span><?= $done ?> / <?= $total ?> stops</span>
       <span><?= $pctDone ?>%</span>
     </div>
-    <div class="w-full bg-gray-200 rounded-full h-2" role="progressbar"
+    <div class="w-full bg-gray-200 rounded-sm h-2" role="progressbar"
          aria-valuenow="<?= $pctDone ?>" aria-valuemin="0" aria-valuemax="100">
-      <div class="h-2 rounded-full bg-brand-600" style="width:<?= $pctDone ?>%"></div>
+      <div class="h-2 rounded-sm bg-brand-600" style="width:<?= $pctDone ?>%"></div>
     </div>
   </div>
   <?php endif; ?>
@@ -64,7 +64,7 @@ $pctDone   = $total > 0 ? (int) round($done / $total * 100) : 0;
          aria-label="Stop <?= $i + 1 ?>: <?= e($task['customer_name'] ?? '') ?>">
         <div class="flex items-start gap-3 p-4">
           <!-- Stop number -->
-          <span class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold
+          <span class="w-8 h-8 rounded-sm flex-shrink-0 flex items-center justify-center text-xs font-bold
                        <?= in_array($st,['completed','skipped']) ? 'bg-gray-200 text-gray-500' : 'bg-brand-800 text-white' ?>">
             <?= $i + 1 ?>
           </span>

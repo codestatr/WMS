@@ -165,6 +165,10 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
   $r->get ('/staff',        'Admin\StaffController@index');
   $r->get ('/staff/create', 'Admin\StaffController@create');
   $r->post('/staff',        'Admin\StaffController@store');
+  $r->get ('/staff/{id}/password-reset', function ($request, $response) {
+      \App\Core\Session::flash('info', 'Use the Reset Password action on the staff list to generate a temporary password.');
+      return $response->redirect('/staff');
+  });
   $r->post('/staff/{id}/password-reset', 'Admin\StaffController@resetPassword');
   $r->post('/staff/{id}/status', 'Admin\StaffController@updateStatus');
   $r->post('/staff/{id}/delete', 'Admin\StaffController@delete');
@@ -377,6 +381,11 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
     $r->post('/bins/{id}/fill',                 'Admin\BinController@updateFill');
     $r->get ('/bins/{id}/label',                'Admin\BinController@printLabel');
 
+    // ── Equipment inventory ───────────────────────────────────────────────────
+    $r->get ('/inventory', 'Admin\\InventoryController@index');
+    $r->post('/inventory', 'Admin\\InventoryController@store');
+    $r->post('/inventory/{id}/movement', 'Admin\\InventoryController@movement');
+
     // Bin lookup by QR code value (used by driver PWA scanner)
     $r->get('/bins/lookup', function ($req, $res) {
         $code     = strtoupper(trim((string) $req->input('code', '')));
@@ -481,6 +490,7 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
 
     // ── Admin: Collection Tasks ───────────────────────────────────────────────
     $r->get ('/tasks',                    'Admin\TaskController@index');
+    $r->get ('/tasks/{id}/proof',          'Admin\TaskController@proofPhoto');
     $r->post('/tasks/{id}/assign',        'Admin\TaskController@assign');
     $r->post('/tasks/process-missed',     'Admin\TaskController@processMissed');
 
@@ -500,8 +510,11 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf']], function 
 
     // Job list and detail
     $r->get('/driver/jobs',              'Driver\PwaController@jobs');
+    $r->get('/driver/map',               'Driver\PwaController@map');
     $r->get('/driver/tasks/{id}',        'Driver\PwaController@jobDetail');
     $r->get('/driver/summary',           'Driver\PwaController@summary');
+    $r->get('/driver/profile',           'Driver\PwaController@profile');
+    $r->post('/driver/profile',          'Driver\PwaController@updateProfile');
 
     // Task actions — also consumed by offline sync replay
     $r->post('/driver/tasks/{id}/complete', 'Driver\PwaController@complete');
@@ -539,6 +552,7 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf']], function 
 
     // Collector jobs (uses same auth group, different layout section)
     $r->get('/collector/jobs',           'Driver\PwaController@collectorJobs');
+    $r->get('/collector/map',            'Driver\PwaController@map');
     $r->get('/collector/profile',         'Driver\PwaController@collectorProfile');
     $r->get('/collector/earnings',       function ($req, $res) {
         $tenantId  = $req->get('tenant')->id();
@@ -1762,6 +1776,7 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
     $r->get ('/iot/devices',                        'Admin\IoTController@devices');
     $r->post('/iot/devices',                        'Admin\IoTController@registerDevice');
     $r->get ('/iot/devices/{id}',                   'Admin\IoTController@showDevice');
+    $r->get ('/iot/devices/{id}/chart',             'Admin\IoTController@chartData');
     $r->post('/iot/devices/{id}/status',            'Admin\IoTController@updateDeviceStatus');
     $r->post('/iot/devices/{id}/command',           'Admin\IoTController@sendCommand');
 

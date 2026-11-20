@@ -1,7 +1,7 @@
 <div class="max-w-3xl space-y-4">
   <div>
     <a href="/staff" class="text-muted hover:text-base">← Staff Accounts</a>
-    <h2 class="text-xl font-bold text-brand-800 mt-2">Create Staff Account</h2>
+    <h2 class="text-xl font-bold text-brand-800 mt-2"><?= t('common.auto.create_staff_account') ?></h2>
     <p class="text-sm text-muted mt-1">The account stays pending until the staff member verifies their phone.</p>
   </div>
 
@@ -22,11 +22,12 @@
       <div>
         <label for="staff_role" class="form-label">Role *</label>
         <select id="staff_role" name="role_id" class="form-input" required>
-          <option value="">Choose a role</option>
+          <option value=""><?= t('common.auto.choose_a_role') ?></option>
           <?php foreach ($roles as $role): ?>
             <option value="<?= (int)$role['id'] ?>" <?= (string)($old['role_id'] ?? '') === (string)$role['id'] ? 'selected' : '' ?>><?= e($role['name']) ?></option>
           <?php endforeach; ?>
         </select>
+        <p class="mt-1 text-xs text-muted">Drivers and community collectors use separate field accounts and job lists.</p>
       </div>
       <div>
         <label for="staff_phone" class="form-label">Phone *</label>
@@ -42,7 +43,7 @@
       </div>
     </div>
     <div class="flex gap-3">
-      <button type="submit" class="btn-primary">Create Account</button>
+      <button type="submit" class="btn-primary"><?= t('common.auto.create_account') ?></button>
       <a href="/staff" class="btn-secondary">Cancel</a>
     </div>
   </form>

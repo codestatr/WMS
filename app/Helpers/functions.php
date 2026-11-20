@@ -79,10 +79,29 @@ function theme_color(string $token): string
     return 'currentColor';
 }
 
-/** Build safe tenant brand overrides for layouts that use the shared theme tokens. */
-function tenant_brand_css(?\App\Core\TenantScope $tenant): string
+/** Pick a readable theme foreground for a PDF or metadata color value. */
+function theme_contrast_text(string $hex): string
 {
-    $color = $tenant?->primaryColor();
+    if (!preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $hex)) {
+        return theme_color('text');
+    }
+    $hex = ltrim($hex, '#');
+    if (strlen($hex) === 3) $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+    $luminance = (0.2126 * hexdec(substr($hex, 0, 2)) + 0.7152 * hexdec(substr($hex, 2, 2)) + 0.0722 * hexdec(substr($hex, 4, 2))) / 255;
+    return theme_color($luminance > 0.58 ? 'text' : 'sidebar-text');
+}
+
+/** Build safe tenant brand overrides for layouts that use the shared theme tokens. */
+function tenant_brand_css(mixed $tenant = null): string
+{
+    $color = null;
+    if ($tenant instanceof \App\Core\TenantScope) {
+        $color = $tenant->primaryColor();
+    } elseif (is_object($tenant) && method_exists($tenant, 'get')) {
+        $color = $tenant->get('primary_color');
+    } elseif (is_array($tenant)) {
+        $color = $tenant['primary_color'] ?? null;
+    }
     if (!$color || !preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $color)) {
         return '';
     }
@@ -108,11 +127,17 @@ function tenant_brand_css(?\App\Core\TenantScope $tenant): string
 }
 
 /** Return the configured tenant brand with the WMS product suffix. */
-function wms_brand_name(?\App\Core\TenantScope $tenant = null): string
+function wms_brand_name(mixed $tenant = null): string
 {
+    $tenantValue = static function (string $key) use ($tenant): mixed {
+        if ($tenant instanceof \App\Core\TenantScope) return $tenant->get($key);
+        if (is_array($tenant)) return $tenant[$key] ?? null;
+        if (is_object($tenant) && method_exists($tenant, 'get')) return $tenant->get($key);
+        return null;
+    };
     $candidates = [
-        $tenant?->get('product_name'),
-        $tenant?->get('name'),
+        $tenantValue('product_name'),
+        $tenantValue('name'),
         config('app.brand_name', ''),
         config('app.name', ''),
     ];
@@ -133,12 +158,64 @@ function wms_branded_filename(string $filename, ?\App\Core\TenantScope $tenant =
     return $brand . '-' . basename($filename);
 }
 
-function tenant_logo_url(?\App\Core\TenantScope $tenant): ?string
+/** Add a visible brand and report line to an exported CSV. Importers skip this comment row. */
+function wms_brand_contact_details(\App\Core\TenantScope|array|null $tenant = null): array
 {
-    if (!$tenant?->logoPath()) {
+    $tenantId = $tenant instanceof \App\Core\TenantScope ? $tenant->id() : (int)($tenant['id'] ?? 0);
+    if ($tenantId <= 0) return [];
+    $rows = \App\Core\Database::getInstance()->select(
+        "SELECT `key`, `value` FROM tenant_settings WHERE tenant_id=? AND `key` IN ('contact_phone','contact_email','contact_website','contact_address','brand_tagline','registration_number','tax_id','postal_address','company_city','support_url','facebook_url','linkedin_url','instagram_url','document_accent_color','document_accent_mode','footer_note','logo_position','logo_size')",
+        [$tenantId]
+    );
+    $details = [];
+    foreach ($rows as $row) {
+        $key = (string)($row['key'] ?? '');
+        $value = trim((string)($row['value'] ?? ''));
+        if ($value !== '' && in_array($key, ['contact_phone','contact_email','contact_website','contact_address','brand_tagline','registration_number','tax_id','postal_address','company_city','support_url','facebook_url','linkedin_url','instagram_url','document_accent_color','document_accent_mode','footer_note','logo_position','logo_size'], true)) {
+            $details[$key] = preg_replace('/[\r\n]+/', ' ', $value) ?? $value;
+        }
+    }
+    return $details;
+}
+
+function wms_branded_csv(string $csv, string $title, ?\App\Core\TenantScope $tenant = null): string
+{
+    $label = trim(preg_replace('/[\r\n]+/', ' ', $title) ?? $title);
+    $contact = wms_brand_contact_details($tenant);
+    $contactLabels = ['contact_phone' => 'Phone', 'contact_email' => 'Email', 'contact_website' => 'Website', 'contact_address' => 'Address', 'brand_tagline' => 'Tagline', 'registration_number' => 'Registration no.', 'tax_id' => 'Tax ID', 'postal_address' => 'Postal address', 'company_city' => 'City', 'support_url' => 'Support', 'facebook_url' => 'Facebook', 'linkedin_url' => 'LinkedIn', 'instagram_url' => 'Instagram', 'footer_note' => 'Footer note'];
+    $contactLine = [];
+    foreach ($contactLabels as $key => $contactLabel) {
+        if (!empty($contact[$key])) $contactLine[] = $contactLabel . ': ' . $contact[$key];
+    }
+    $line = '# ' . wms_brand_name($tenant) . ' — ' . $label . ' — Generated ' . date('Y-m-d H:i:s')
+        . ($contactLine ? ' — ' . implode(' | ', $contactLine) : '');
+    $stream = fopen('php://temp', 'r+');
+    fputcsv($stream, [$line], ',', '"', '', "\r\n");
+    rewind($stream);
+    $branding = stream_get_contents($stream);
+    fclose($stream);
+    return $branding . $csv;
+}
+
+function tenant_logo_url(mixed $tenant = null): ?string
+{
+    if ($tenant instanceof \App\Core\TenantScope) {
+        $logoPath = $tenant->logoPath();
+        $updatedAt = $tenant->get('updated_at');
+    } elseif (is_object($tenant) && method_exists($tenant, 'get')) {
+        $logoPath = $tenant->get('logo_path');
+        $updatedAt = $tenant->get('updated_at');
+    } elseif (is_array($tenant)) {
+        $logoPath = $tenant['logo_path'] ?? null;
+        $updatedAt = $tenant['updated_at'] ?? null;
+    } else {
+        $logoPath = null;
+        $updatedAt = null;
+    }
+    if (!$logoPath) {
         return null;
     }
-    $version = rawurlencode((string) ($tenant->get('updated_at') ?? ''));
+    $version = rawurlencode((string) ($updatedAt ?? ''));
     return asset('tenant-brand-logo') . ($version !== '' ? '?v=' . $version : '');
 }
 

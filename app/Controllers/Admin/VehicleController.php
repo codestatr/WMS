@@ -20,6 +20,7 @@ class VehicleController
             'title' => t('nav.vehicles'), 'vehicles' => $vehicles,
             'query' => $request->input('q', ''),
             'expiring' => VehicleModel::expiringSoon($tenantId, 30),
+            'maintenanceDue' => VehicleModel::maintenanceDueSoon($tenantId, 30),
         ]);
     }
 

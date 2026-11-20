@@ -15,7 +15,7 @@ $currentPath      = $_SERVER['REQUEST_URI'] ?? '/';
           aria-controls="sidebar"
           aria-expanded="false"
           aria-label="<?= te('nav.toggle_menu') ?: 'Toggle menu' ?>">
-    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
     </svg>
   </button>
@@ -53,7 +53,7 @@ $currentPath      = $_SERVER['REQUEST_URI'] ?? '/';
     <ul role="listbox"
         id="locale-switcher-list"
         aria-label="<?= te('common.language') ?: 'Language' ?>"
-        class="absolute end-0 mt-1 w-36 bg-surface border border-surface rounded-md shadow-lg py-1 hidden z-50">
+        class="absolute end-0 mt-1 w-36 bg-surface border border-surface rounded-md shadow-sm py-1 hidden z-50">
       <?php foreach ($supportedLocales as $loc): ?>
         <li role="option"
             aria-selected="<?= $loc === $locale ? 'true' : 'false' ?>"
@@ -80,13 +80,13 @@ $currentPath      = $_SERVER['REQUEST_URI'] ?? '/';
   <button type="button"
           class="relative p-2 rounded hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           aria-label="<?= te('nav.notifications') ?: 'Notifications' ?>">
-    <span aria-hidden="true" class="w-5 h-5"><svg viewBox="0 0 24 24"><path d="M18 10a6 6 0 0 0-12 0c0 4-2 5-2 6h16c0-1-2-2-2-6m-8 9h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+    <span aria-hidden="true" class="w-4 h-4"><svg viewBox="0 0 24 24"><path d="M18 10a6 6 0 0 0-12 0c0 4-2 5-2 6h16c0-1-2-2-2-6m-8 9h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
     <?php
     // Unread notification count - set in controller
     $unread = $unreadNotifications ?? 0;
     if ($unread > 0):
     ?>
-    <span class="absolute top-1 end-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-white text-xs font-bold"
+    <span class="absolute top-1 end-1 flex h-4 w-4 items-center justify-center rounded-sm bg-red-600 text-white text-xs font-bold"
           aria-label="<?= $unread ?> unread">
       <?= min($unread, 99) ?>
     </span>
@@ -96,7 +96,7 @@ $currentPath      = $_SERVER['REQUEST_URI'] ?? '/';
   <!-- Profile dropdown (simplified) -->
   <a href="/profile"
      class="flex items-center gap-2 px-2 py-1 rounded hover:bg-brand-50 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
-    <span class="w-8 h-8 rounded-full bg-brand-800 text-white flex items-center justify-center font-semibold text-xs" aria-hidden="true">
+    <span class="w-8 h-8 rounded-md bg-brand-800 text-white flex items-center justify-center font-semibold text-xs" aria-hidden="true">
       <?= e(mb_strtoupper(mb_substr($user['name'] ?? 'U', 0, 1))) ?>
     </span>
     <span class="hidden md:block"><?= e(explode(' ', $user['name'] ?? '')[0]) ?></span>

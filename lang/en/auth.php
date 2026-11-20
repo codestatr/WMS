@@ -49,6 +49,7 @@ return [
     'two_factor.code'       => 'One-Time Code',
     'two_factor.submit'     => 'Verify',
     'two_factor.invalid'    => 'Invalid code. Please try again.',
+    'verify.code_hint'      => 'Enter the 6-digit code',
 
     'session.expired'       => 'Your session has expired. Please sign in again.',
     'logout.success'        => 'You have been signed out.',

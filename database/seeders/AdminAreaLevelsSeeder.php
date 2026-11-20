@@ -11,7 +11,7 @@ class AdminAreaLevelsSeeder extends BaseSeeder
         $levels = [
             // Kenya — [VERIFY] against Constitution / County Governments Act
             ['KE', 1, 'area.county',      'County'],
-            ['KE', 2, 'area.sub_county',  'Sub-County'],
+            ['KE', 2, 'area.constituency', 'Constituency'],
             ['KE', 3, 'area.ward',        'Ward'],
             ['KE', 4, 'area.village',     'Village / Estate'],
 
@@ -62,6 +62,12 @@ class AdminAreaLevelsSeeder extends BaseSeeder
                 'label_key' => $labelKey,
                 'label_en'  => $labelEn,
             ], ['country', 'level']);
+            if ($country === 'KE' && $level === 2) {
+                $this->db->statement(
+                    "UPDATE admin_area_levels SET label_key=?, label_en=? WHERE country='KE' AND level=2",
+                    [$labelKey, $labelEn]
+                );
+            }
         }
 
         $this->info('Seeded ' . count($levels) . ' admin area levels.');

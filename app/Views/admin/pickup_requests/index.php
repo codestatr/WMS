@@ -65,7 +65,7 @@ $statusIcons = [
         <thead>
           <tr>
             <th>#</th><th>Customer</th><th>Type</th>
-            <th>Preferred Date</th><th>Quote</th>
+            <th><?= t('common.auto.preferred_date') ?></th><th>Quote</th>
             <th>Origin</th><th>Status</th>
             <th><span class="sr-only">Actions</span></th>
           </tr>

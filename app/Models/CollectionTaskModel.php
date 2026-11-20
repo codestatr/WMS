@@ -61,7 +61,8 @@ class CollectionTaskModel extends BaseModel
                AND ca.tenant_id = ct.tenant_id
                AND ca.status IN ('assigned','accepted','completed')
                AND (s.scheduled_date = ? OR (ct.schedule_id IS NULL
-                    AND (DATE(ct.created_at) = ? OR DATE(ct.collected_at) = ?)))
+                    AND (DATE(ct.created_at) = ? OR DATE(ct.collected_at) = ?))
+                    OR ct.status IN ('pending','in_progress'))
              ORDER BY ct.id ASC",
             [$tenantId, $collectorId, $date, $date, $date]
         );
@@ -118,6 +119,9 @@ class CollectionTaskModel extends BaseModel
             'bag_count'       => $data['bag_count']    ?? null,
             'sorting_quality' => $data['sorting_quality'] ?? 'not_checked',
             'sorting_notes'   => $data['sorting_notes'] ?? null,
+            'proof_photo_path' => $data['proof_photo_path'] ?? null,
+            'proof_confirmed_by' => $data['proof_confirmed_by'] ?? null,
+            'proof_confirmed_role' => $data['proof_confirmed_role'] ?? 'not_present',
             'collected_at'    => $data['collected_at']  ?? date('Y-m-d H:i:s'),
             'lat'             => $data['lat']           ?? null,
             'lng'             => $data['lng']           ?? null,

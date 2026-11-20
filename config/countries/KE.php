@@ -7,7 +7,7 @@
  */
 return [
     'currency_code'       => 'KES',
-    'default_locale'      => 'sw',    // Swahili is co-official
+    'default_locale'      => 'en',    // English is the default; users can choose Swahili
     'timezone'            => 'Africa/Nairobi',
     'phone_prefix'        => '+254',
     'phone_format_regex'  => '/^\+2547[0-9]{8}$/',   // [VERIFY] Safaricom/Airtel ranges

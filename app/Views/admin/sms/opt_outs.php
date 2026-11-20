@@ -20,7 +20,7 @@
         <thead>
           <tr>
             <th>MSISDN</th>
-            <th>Opted Out</th>
+            <th><?= t('common.auto.opted_out') ?></th>
           </tr>
         </thead>
         <tbody>

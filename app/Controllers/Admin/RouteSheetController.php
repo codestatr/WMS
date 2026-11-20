@@ -108,6 +108,8 @@ class RouteSheetController
         $driverName   = htmlspecialchars($route['driver_name'] ?? '—', ENT_QUOTES, 'UTF-8');
         $scheduleDate = $schedule ? htmlspecialchars(substr($schedule['scheduled_date'] ?? '', 0, 10)) : htmlspecialchars(date('Y-m-d'));
         $printDate    = date('d/m/Y H:i');
+        $labelRouteSheet = e(t('common.auto.route_sheet'));
+        $labelPlusCode = e(t('common.auto.plus_code'));
         $stopCount    = count($stops);
         $tenantSafe   = htmlspecialchars($tenantName, ENT_QUOTES, 'UTF-8');
         $appSafe      = htmlspecialchars($appName, ENT_QUOTES, 'UTF-8');
@@ -234,7 +236,7 @@ class RouteSheetController
     <p style="font-size:10px;color:{$muted}">{$tenantSafe}</p>
   </div>
   <div class="meta">
-    <p>Route Sheet</p>
+    <p>{$labelRouteSheet}</p>
     <p>Printed: {$printDate}</p>
     <p>Date: <strong>{$scheduleDate}</strong></p>
   </div>
@@ -253,7 +255,7 @@ class RouteSheetController
     <tr>
       <th style="width:28px">#</th>
       <th>Customer / Location</th>
-      <th style="width:110px">Plus Code</th>
+      <th style="width:110px">{$labelPlusCode}</th>
       <th style="width:60px">✓ Done</th>
     </tr>
   </thead>

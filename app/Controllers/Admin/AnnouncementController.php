@@ -67,7 +67,7 @@ class AnnouncementController
         $request->get('gate')?->authorize('announcements.manage');
         $tenantId = $request->get('tenant')->id();
         $db       = Database::getInstance();
-        $zones    = $db->select("SELECT id, name FROM zones WHERE tenant_id=? AND deleted_at IS NULL ORDER BY name", [$tenantId]);
+        $zones    = $db->select("SELECT id, name FROM zones WHERE tenant_id=? AND is_active=1 ORDER BY name", [$tenantId]);
 
         return $this->view($response, $request, 'admin/announcements/form', [
             'title'        => 'New Announcement',
@@ -89,7 +89,7 @@ class AnnouncementController
         $errors = $this->validate($data);
 
         if ($errors) {
-            $zones = $db->select("SELECT id, name FROM zones WHERE tenant_id=? AND deleted_at IS NULL ORDER BY name", [$tenantId]);
+            $zones = $db->select("SELECT id, name FROM zones WHERE tenant_id=? AND is_active=1 ORDER BY name", [$tenantId]);
             return $this->view($response, $request, 'admin/announcements/form', [
                 'title' => 'New Announcement', 'announcement' => null,
                 'zones' => $zones, 'errors' => $errors, 'old' => $data,
@@ -130,7 +130,7 @@ class AnnouncementController
         $ann = $db->selectOne("SELECT * FROM announcements WHERE id=? AND tenant_id=? LIMIT 1", [$id, $tenantId]);
         if (!$ann) return $response->status(404)->view('errors/404');
 
-        $zones = $db->select("SELECT id, name FROM zones WHERE tenant_id=? AND deleted_at IS NULL ORDER BY name", [$tenantId]);
+        $zones = $db->select("SELECT id, name FROM zones WHERE tenant_id=? AND is_active=1 ORDER BY name", [$tenantId]);
 
         return $this->view($response, $request, 'admin/announcements/form', [
             'title'        => 'Edit Announcement',
@@ -155,7 +155,7 @@ class AnnouncementController
         $errors = $this->validate($data);
 
         if ($errors) {
-            $zones = $db->select("SELECT id, name FROM zones WHERE tenant_id=? AND deleted_at IS NULL ORDER BY name", [$tenantId]);
+            $zones = $db->select("SELECT id, name FROM zones WHERE tenant_id=? AND is_active=1 ORDER BY name", [$tenantId]);
             $full  = $db->selectOne("SELECT * FROM announcements WHERE id=? LIMIT 1", [$id]);
             return $this->view($response, $request, 'admin/announcements/form', [
                 'title' => 'Edit Announcement', 'announcement' => $full,

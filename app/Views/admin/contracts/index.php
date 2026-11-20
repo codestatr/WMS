@@ -9,7 +9,7 @@ $statusColors = ['active'=>'badge-success','expired'=>'badge-neutral','cancelled
 
   <!-- Contracts list -->
   <div class="card p-0">
-    <div class="px-4 py-3 border-b border-surface"><h3 class="font-semibold">Contracts</h3></div>
+    <div class="px-4 py-3 border-b border-surface"><h3 class="font-semibold"><?= t('common.auto.contracts') ?></h3></div>
     <?php if (empty($contracts)): ?>
       <p class="px-4 py-6 text-muted text-center"><?= te('general.no_results') ?></p>
     <?php else: ?>
@@ -70,7 +70,7 @@ $statusColors = ['active'=>'badge-success','expired'=>'badge-neutral','cancelled
           <input type="number" id="c_volume" name="agreed_volume" step="0.01" class="form-input" min="0">
         </div>
         <div>
-          <label for="c_reminder" class="form-label">Renewal Reminder Days</label>
+          <label for="c_reminder" class="form-label"><?= t('common.auto.renewal_reminder_days') ?></label>
           <input type="number" id="c_reminder" name="renewal_reminder_days" value="30" class="form-input" min="0">
         </div>
         <div class="col-span-2">

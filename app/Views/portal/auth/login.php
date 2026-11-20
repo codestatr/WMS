@@ -1,17 +1,17 @@
 <?php /* Portal login - phone + OTP */ ?>
 <div class="space-y-6">
   <div class="text-center">
-    <h1 class="text-2xl font-bold text-brand-800">Customer Portal</h1>
+    <h1 class="text-2xl font-bold text-brand-800"><?= t('common.auto.customer_portal') ?></h1>
     <p class="text-sm text-gray-500 mt-1">Enter your registered phone number to receive a verification code.</p>
   </div>
 
   <?php if (!empty($errors['_global'])): ?>
-    <div role="alert" class="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-red-800 text-sm">
+    <div role="alert" class="rounded-md bg-red-50 border border-red-200 px-4 py-3 text-red-800 text-sm">
       <?= e($errors['_global'][0]) ?>
     </div>
   <?php endif; ?>
 
-  <form method="POST" action="/portal/auth/request-otp" class="bg-white rounded-xl border border-gray-200 p-6 space-y-4" novalidate>
+  <form method="POST" action="/portal/auth/request-otp" class="bg-white rounded-md border border-gray-200 p-6 space-y-4" novalidate>
     <?= csrf_field() ?>
     <div>
       <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">
@@ -38,10 +38,10 @@
     <span class="h-px bg-gray-200 flex-1"></span><span>or sign in with email</span><span class="h-px bg-gray-200 flex-1"></span>
   </div>
 
-  <form method="POST" action="/portal/auth/login" class="bg-white rounded-xl border border-gray-200 p-6 space-y-4" novalidate>
+  <form method="POST" action="/portal/auth/login" class="bg-white rounded-md border border-gray-200 p-6 space-y-4" novalidate>
     <?= csrf_field() ?>
     <div>
-      <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+      <label for="email" class="block text-sm font-medium text-gray-700 mb-1"><?= t('common.auto.email_address') ?></label>
       <input type="email" id="email" name="email" value="<?= e($old['email'] ?? '') ?>"
              class="w-full rounded-lg border <?= !empty($errors['email']) ? 'border-red-500' : 'border-gray-300' ?> px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-800"
              autocomplete="email" required>
@@ -53,11 +53,11 @@
              class="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-800"
              autocomplete="current-password" required>
     </div>
-    <button type="submit" class="w-full rounded-lg border border-brand-800 text-brand-800 font-semibold py-2.5 text-sm hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-800 focus:ring-offset-2">Sign in with email</button>
+    <button type="submit" class="w-full rounded-lg border border-brand-800 text-brand-800 font-semibold py-2.5 text-sm hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-800 focus:ring-offset-2"><?= t('common.auto.sign_in_with_email') ?></button>
   </form>
 
   <p class="text-center text-sm text-gray-500">
     Not registered?
-    <a href="/portal/register" class="text-brand-800 font-medium hover:underline">Create account</a>
+    <a href="/portal/register" class="text-brand-800 font-medium hover:underline"><?= t('common.auto.create_account') ?></a>
   </p>
 </div>

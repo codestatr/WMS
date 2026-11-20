@@ -5,7 +5,7 @@ $statusIcons  = ['pending'=>'clock','in_progress'=>'play','completed'=>'check','
 ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Collection Tasks</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.collection_tasks') ?></h2>
     <?php if ($gate?->allows('collection_tasks.manage')): ?>
       <form method="POST" action="/tasks/process-missed" class="inline">
         <?= csrf_field() ?>
@@ -52,8 +52,8 @@ $statusIcons  = ['pending'=>'clock','in_progress'=>'play','completed'=>'check','
       <table class="table-brand">
         <thead>
           <tr>
-            <th>Customer</th><th>Plus Code</th><th>Driver</th><th>Date</th>
-            <th>Weight</th><th>Sorting</th><th>Status</th>
+            <th>Customer</th><th><?= t('common.auto.plus_code') ?></th><th>Driver / Collector</th><th>Date</th>
+            <th>Weight</th><th>Sorting</th><th>Proof</th><th>Status</th>
             <?php if ($gate?->allows('collection_tasks.manage')): ?><th><span class="sr-only">Assign</span></th><?php endif; ?>
           </tr>
         </thead>
@@ -74,6 +74,12 @@ $statusIcons  = ['pending'=>'clock','in_progress'=>'play','completed'=>'check','
                   </span>
                 <?php else: ?>-<?php endif; ?>
               </td>
+              <td class="text-xs">
+                <?php if (!empty($t['proof_photo_path'])): ?>
+                  <a href="/tasks/<?= (int)$t['id'] ?>/proof" target="_blank" rel="noopener" class="text-link hover:underline"><?= t('common.auto.view_photo') ?></a>
+                <?php else: ?>-<?php endif; ?>
+                <?php if (!empty($t['proof_confirmed_by'])): ?><span class="block text-muted"><?= e($t['proof_confirmed_by']) ?> · <?= e(str_replace('_',' ',$t['proof_confirmed_role'])) ?></span><?php endif; ?>
+              </td>
               <td>
                 <span class="badge <?= $statusColors[$t['status']] ?? 'badge-neutral' ?>">
                   <?= ui_icon($statusIcons[$t['status']] ?? 'circle') ?>
@@ -91,7 +97,7 @@ $statusIcons  = ['pending'=>'clock','in_progress'=>'play','completed'=>'check','
             </tr>
             <?php if ($gate?->allows('collection_tasks.manage')): ?>
               <tr id="assign-<?= (int)$t['id'] ?>" class="hidden bg-surface-tint">
-                <td colspan="8" class="px-4 py-2">
+                <td colspan="9" class="px-4 py-2">
                   <form method="POST" action="/tasks/<?= (int)$t['id'] ?>/assign" class="flex gap-3 items-end flex-wrap">
                     <?= csrf_field() ?>
                     <div>
@@ -101,6 +107,17 @@ $statusIcons  = ['pending'=>'clock','in_progress'=>'play','completed'=>'check','
                         <?php foreach ($drivers as $d): ?>
                           <option value="<?= (int)$d['id'] ?>" <?= ($t['driver_id']??null) == $d['id'] ? 'selected' : '' ?>>
                             <?= e($d['name']) ?>
+                          </option>
+                        <?php endforeach; ?>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="form-label text-xs">Collector</label>
+                      <select name="collector_id" class="form-input">
+                        <option value="">- Unassign -</option>
+                        <?php foreach ($collectors as $collector): ?>
+                          <option value="<?= (int)$collector['id'] ?>" <?= ($t['collector_id']??null) == $collector['id'] ? 'selected' : '' ?>>
+                            <?= e($collector['name']) ?><?= !empty($collector['phone']) ? ' — ' . e($collector['phone']) : '' ?>
                           </option>
                         <?php endforeach; ?>
                       </select>

@@ -26,7 +26,7 @@
         </p>
         <dl class="text-sm space-y-1">
           <div class="flex justify-between">
-            <dt class="text-muted">Payment model</dt>
+            <dt class="text-muted"><?= t('common.auto.payment_model') ?></dt>
             <dd><?= e(ucwords(str_replace('_', ' ', $plan['payment_model']))) ?></dd>
           </div>
           <?php if ($plan['bin_size']): ?>
@@ -37,7 +37,7 @@
           <?php endif; ?>
           <?php if ($plan['category_name']): ?>
           <div class="flex justify-between">
-            <dt class="text-muted">Waste type</dt>
+            <dt class="text-muted"><?= t('common.auto.waste_type') ?></dt>
             <dd class="flex items-center gap-1">
               <span style="color:<?= e($plan['category_color'] ?? 'var(--text-muted)') ?>" aria-hidden="true">●</span>
               <?= e($plan['category_name']) ?>

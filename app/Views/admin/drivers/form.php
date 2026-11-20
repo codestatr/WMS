@@ -42,15 +42,15 @@
       <?php endif; ?>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label for="df_lic" class="form-label">Licence Number</label>
+          <label for="df_lic" class="form-label"><?= t('common.auto.licence_number') ?></label>
           <input type="text" id="df_lic" name="licence_number" value="<?= e($old['licence_number'] ?? '') ?>" class="form-input">
         </div>
         <div>
-          <label for="df_lice" class="form-label">Licence Expiry</label>
+          <label for="df_lice" class="form-label"><?= t('common.auto.licence_expiry') ?></label>
           <input type="date" id="df_lice" name="licence_expiry" value="<?= e($old['licence_expiry'] ?? '') ?>" class="form-input">
         </div>
         <div>
-          <label for="df_lclass" class="form-label">Licence Class</label>
+          <label for="df_lclass" class="form-label"><?= t('common.auto.licence_class') ?></label>
           <input type="text" id="df_lclass" name="licence_class" value="<?= e($old['licence_class'] ?? '') ?>" class="form-input" placeholder="C, CE, D…">
         </div>
         <?php if ($isEdit): ?>
@@ -64,11 +64,11 @@
           </div>
         <?php endif; ?>
         <div>
-          <label for="df_ecname" class="form-label">Emergency Contact</label>
+          <label for="df_ecname" class="form-label"><?= t('common.auto.emergency_contact') ?></label>
           <input type="text" id="df_ecname" name="emergency_contact_name" value="<?= e($old['emergency_contact_name'] ?? '') ?>" class="form-input">
         </div>
         <div>
-          <label for="df_ecphone" class="form-label">Emergency Contact Phone</label>
+          <label for="df_ecphone" class="form-label"><?= t('common.auto.emergency_contact_phone') ?></label>
           <input type="tel" id="df_ecphone" name="emergency_contact_phone" value="<?= e($old['emergency_contact_phone'] ?? '') ?>" class="form-input">
         </div>
       </div>

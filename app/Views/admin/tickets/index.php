@@ -16,7 +16,7 @@ $pi = ['urgent'=>'alert','high'=>'alert','medium'=>'alert','low'=>'info'];
   <?php if ($breaches > 0): ?>
     <div class="panel-tint border-red-400 text-red-800 text-sm">
       <?= ui_icon('alert') ?> <strong><?= $breaches ?></strong> ticket(s) have breached SLA.
-      <a href="?status=open" class="underline ms-2">View open tickets</a>
+      <a href="?status=open" class="underline ms-2"><?= t('common.auto.view_open_tickets') ?></a>
     </div>
   <?php endif; ?>
 
@@ -53,7 +53,7 @@ $pi = ['urgent'=>'alert','high'=>'alert','medium'=>'alert','low'=>'info'];
     <?php else: ?>
       <table class="table-brand">
         <thead><tr>
-          <th>Reference</th><th>Subject</th><th>Customer</th>
+          <th><?= t('common.auto.reference') ?></th><th>Subject</th><th>Customer</th>
           <th>Priority</th><th>Assignee</th><th>SLA</th><th>Status</th>
           <th><span class="sr-only">Actions</span></th>
         </tr></thead>

@@ -10,18 +10,18 @@
   <style>
     .skip-link{position:absolute;left:-9999px;top:0;z-index:999}
     .skip-link:focus{left:0;background:var(--sidebar-bg);color:var(--sidebar-text);padding:.5rem 1rem;z-index:9999}
-    body.portal-body{background:linear-gradient(180deg,#f1f5f9 0,#f8fafc 15rem)}
-    .portal-topbar{background:var(--primary);color:var(--on-primary);box-shadow:0 8px 26px rgba(15,23,42,.14)}
+    body.portal-body{background:var(--bg);color:var(--text)}
+    .portal-topbar{background:var(--surface);color:var(--text);border-bottom:1px solid var(--surface-border)}
     .portal-shell{max-width:76rem}
-    .portal-desktop-nav{border:1px solid #e2e8f0;background:rgba(255,255,255,.9);border-radius:1.1rem;padding:.65rem;box-shadow:0 12px 28px rgba(15,23,42,.05)}
-    .portal-nav-link{display:flex;align-items:center;gap:.65rem;padding:.7rem .8rem;border-radius:.8rem;font-size:.875rem;font-weight:500;transition:background .15s,color .15s}
-    .portal-nav-link:hover{background:#f1f5f9}
-    .portal-nav-link.active{background:var(--primary);color:var(--on-primary);font-weight:650}
-    .portal-nav-link svg{width:1.25rem;height:1.25rem;flex:none}
+    .portal-desktop-nav{padding:.25rem 0}
+    .portal-nav-link{display:flex;align-items:center;gap:.5rem;padding:.55rem .65rem;border-radius:.375rem;font-size:.875rem;font-weight:500;transition:background-color 100ms ease,color 100ms ease}
+    .portal-nav-link:hover{background:var(--surface-tint)}
+    .portal-nav-link.active{background:var(--surface-tint);color:var(--text);font-weight:600}
+    .portal-nav-link svg{width:1rem;height:1rem;flex:none}
     .portal-mobile-nav{overflow-x:auto;scrollbar-width:none}.portal-mobile-nav::-webkit-scrollbar{display:none}
     .portal-mobile-nav a{min-width:3.5rem;flex:1}.portal-mobile-nav a span:last-child{white-space:nowrap;font-size:.68rem}
     .portal-content{min-height:65vh}.portal-footer{padding-bottom:max(1rem,env(safe-area-inset-bottom))}
-    @media(max-width:639px){body.portal-body{background:#f8fafc}.portal-topbar>div{min-height:4.5rem}.portal-content{padding-top:1rem}.portal-mobile-nav{padding-bottom:env(safe-area-inset-bottom)}}
+    @media(max-width:639px){.portal-topbar>div{min-height:4.5rem}.portal-content{padding-top:1rem}.portal-mobile-nav{padding-bottom:env(safe-area-inset-bottom)}}
   </style>
 </head>
 <body class="portal-body text-gray-900 antialiased min-h-screen">
@@ -32,7 +32,7 @@
     <div class="portal-shell mx-auto px-4 py-3 flex items-center justify-between">
       <a href="/portal" class="flex flex-col items-center justify-center gap-1 leading-tight">
         <?php if (tenant_logo_url($tenant)): ?>
-          <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="" class="h-9 w-9 object-contain rounded-full bg-white p-1">
+          <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="" class="h-9 w-9 object-contain rounded-sm bg-white p-1">
         <?php endif; ?>
         <span class="font-semibold text-xs"><?= e(wms_brand_name($tenant ?? null)) ?></span>
       </a>
@@ -78,11 +78,10 @@
           $active = rtrim($uri,'/')===$href || str_starts_with($uri, $href.'/');
         ?>
           <a href="<?= e($href) ?>"
-             class="flex flex-col items-center justify-center gap-0.5 text-xs
+             class="flex items-center justify-center gap-0.5 text-xs
                     <?= $active ? 'text-brand-800 font-semibold' : 'text-gray-500' ?>
                     min-h-touch"
              <?= $active ? 'aria-current="page"' : '' ?>>
-            <span class="w-5 h-5" aria-hidden="true"><?= $portalIcons[$icon] ?></span>
             <span><?= $label ?></span>
           </a>
         <?php endforeach; ?>
@@ -111,13 +110,13 @@
 
   <!-- Flash messages -->
   <?php if ($flash = \App\Core\Session::flash('success')): ?>
-    <div role="alert" class="mb-4 rounded-xl bg-green-50 border border-green-200 px-4 py-3 text-green-800 text-sm"><?= e($flash) ?></div>
+    <div role="alert" class="mb-4 rounded-md bg-green-50 border border-green-200 px-4 py-3 text-green-800 text-sm"><?= e($flash) ?></div>
   <?php endif; ?>
   <?php if ($flash = \App\Core\Session::flash('error')): ?>
-    <div role="alert" class="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-red-800 text-sm"><?= e($flash) ?></div>
+    <div role="alert" class="mb-4 rounded-md bg-red-50 border border-red-200 px-4 py-3 text-red-800 text-sm"><?= e($flash) ?></div>
   <?php endif; ?>
   <?php if ($flash = \App\Core\Session::flash('warning')): ?>
-    <div role="alert" class="mb-4 rounded-xl bg-yellow-50 border border-yellow-200 px-4 py-3 text-yellow-800 text-sm"><?= e($flash) ?></div>
+    <div role="alert" class="mb-4 rounded-md bg-yellow-50 border border-yellow-200 px-4 py-3 text-yellow-800 text-sm"><?= e($flash) ?></div>
   <?php endif; ?>
 
         <?= $content ?? '' ?>

@@ -12,7 +12,7 @@
     <?= ui_icon('lock', 'ui-icon text-7xl') ?>
     <h1 class="text-4xl font-bold text-brand-800 mt-4">403</h1>
     <p class="text-muted mt-2 text-lg"><?= e($message ?? 'You do not have permission to access this page.') ?></p>
-    <a href="/dashboard" class="btn-primary mt-6 inline-flex">Dashboard</a>
+    <a href="/dashboard" class="btn-primary mt-6 inline-flex"><?= t('common.auto.dashboard') ?></a>
   </div>
 </body>
 </html>

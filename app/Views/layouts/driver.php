@@ -11,7 +11,7 @@ $appName = wms_brand_name($tenant ?? null);
 $isCollector = (($user['role_slug'] ?? '') === 'community_collector') || !empty($collector);
 $fieldNav = $isCollector
     ? [['/collector/jobs', 'clipboard', 'Jobs'], ['/collector/earnings', 'wallet', 'Earnings'], ['/collector/profile', 'user', 'Profile']]
-    : [['/driver/jobs', 'clipboard', 'Jobs'], ['/driver/summary', 'clipboard', 'Summary'], ['/driver/end-of-day', 'check', 'End day']];
+    : [['/driver/jobs', 'clipboard', 'Jobs'], ['/driver/summary', 'clipboard', 'Summary'], ['/driver/end-of-day', 'check', 'End day'], ['/driver/profile', 'user', 'Profile']];
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($locale) ?>" dir="<?= $dir ?>"
@@ -36,24 +36,24 @@ $fieldNav = $isCollector
 </head>
 <body class="bg-page text-base min-h-screen flex flex-col max-w-lg mx-auto">
 
-  <!-- PWA green header -->
+  <!-- PWA header -->
   <header class="pwa-header flex items-center justify-between">
     <button type="button" onclick="history.back()"
-            class="p-2 -ms-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+            class="p-2 -ms-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             aria-label="<?= te('action.back') ?>">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
               d="<?= $isRtl ? 'M9 5l7 7-7 7' : 'M15 19l-7-7 7-7' ?>"/>
       </svg>
     </button>
     <div class="flex flex-col items-center leading-tight text-center">
       <?php if (tenant_logo_url($tenant)): ?>
-        <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="" class="h-8 w-8 object-contain rounded-full bg-white p-0.5 mb-1">
+        <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="" class="h-8 w-8 object-contain rounded-sm bg-white p-0.5 mb-1">
       <?php endif; ?>
       <span class="text-xs font-medium"><?= e($appName) ?></span>
       <h1 class="text-xs font-semibold"><?= e($title) ?></h1>
     </div>
-    <div class="w-10"><!-- spacer --></div>
+    <span id="offline-queue-badge" class="hidden text-[0.65rem] rounded bg-amber-200 text-amber-950 px-2 py-1" aria-live="polite"></span>
   </header>
 
   <!-- Offline banner (hidden by default; shown by SW) -->
@@ -77,6 +77,13 @@ $fieldNav = $isCollector
         <span><?= e($label) ?></span>
       </a>
     <?php endforeach; ?>
+    <form method="POST" action="/logout" class="flex">
+      <?= csrf_field() ?>
+      <button type="submit" class="flex min-w-touch min-h-touch flex-col items-center justify-center gap-0.5 p-2 text-xs text-muted hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
+        <?= ui_icon('logout', 'ui-icon text-xl') ?>
+        <span>Sign out</span>
+      </button>
+    </form>
   </nav>
 
   <script>
@@ -88,6 +95,7 @@ $fieldNav = $isCollector
     };
   </script>
   <script src="<?= asset('js/app.js') ?>" defer></script>
+  <script src="<?= asset('js/pwa-offline.js') ?>" defer></script>
   <script>
     // Service worker registration
     if ('serviceWorker' in navigator) {

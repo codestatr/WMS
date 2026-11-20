@@ -16,7 +16,7 @@ $statColors = ['open'=>'badge-danger','acknowledged'=>'badge-warning','resolved'
   <div class="flex gap-2 text-sm flex-wrap">
     <?php foreach (['open'=>'Open','acknowledged'=>'Acknowledged','resolved'=>'Resolved',''=>'All'] as $v=>$l): ?>
       <a href="/iot/alerts<?= $v ? '?status='.$v : '' ?>"
-         class="px-3 py-1 rounded-full border <?= $filter===$v?'bg-brand-800 text-white border-brand-800':'border-surface hover:bg-surface-tint' ?>">
+         class="px-3 py-1 rounded-sm border <?= $filter===$v?'bg-brand-800 text-white border-brand-800':'border-surface hover:bg-surface-tint' ?>">
         <?= e($l) ?>
       </a>
     <?php endforeach; ?>
@@ -26,7 +26,7 @@ $statColors = ['open'=>'badge-danger','acknowledged'=>'badge-warning','resolved'
     <?php if (empty($rows)): ?>
       <div class="p-10 text-center text-muted">
         <?= ui_icon('check', 'ui-icon text-4xl') ?>
-        <p class="mt-2">No alerts<?= $filter ? ' with status "'.e($filter).'"' : '' ?>.</p>
+        <p class="mt-2"><?= t('common.auto.no_alerts') ?><?= $filter ? ' with status "'.e($filter).'"' : '' ?>.</p>
       </div>
     <?php else: ?>
       <table class="table-brand">

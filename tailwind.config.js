@@ -12,7 +12,7 @@ module.exports = {
 
   theme: {
     extend: {
-      // ── Brand scale follows the slate neutral shell; green is reserved for the sidebar accent ──────────────────────
+      // ── Brand scale follows the slate neutral shell; semantic colors signal status ────────────────────────────────
       // Each shade is mapped to a CSS variable channel so Tailwind's
       // opacity modifier (e.g. bg-brand-800/50) works correctly.
       colors: {
@@ -87,7 +87,7 @@ module.exports = {
           border:          '1px solid transparent',
           cursor:          'pointer',
           textDecoration:  'none',
-          transition:      'background-color 150ms ease, box-shadow 150ms ease',
+          transition:      'background-color 100ms ease, color 100ms ease, border-color 100ms ease',
           '&:hover': {
             backgroundColor: 'var(--primary-hover)',
           },
@@ -110,18 +110,22 @@ module.exports = {
           borderRadius:    '0.375rem',
           fontSize:        '0.875rem',
           fontWeight:      '600',
-          backgroundColor: 'transparent',
-          color:           'var(--primary)',
-          border:          '1.5px solid var(--primary)',
+          backgroundColor: 'var(--surface-tint)',
+          color:           'var(--text)',
+          border:          '1px solid var(--surface-border)',
           cursor:          'pointer',
           textDecoration:  'none',
-          transition:      'background-color 150ms ease, box-shadow 150ms ease',
+          transition:      'background-color 100ms ease, color 100ms ease, border-color 100ms ease',
           '&:hover': {
-            backgroundColor: 'var(--surface-tint)',
+            backgroundColor: 'var(--surface-border)',
           },
           '&:focus-visible': {
             outline:   'none',
             boxShadow: '0 0 0 2px var(--bg), 0 0 0 4px var(--focus-ring)',
+          },
+          '&:disabled': {
+            opacity: '0.5',
+            cursor:  'not-allowed',
           },
         },
         '.btn-danger': {
@@ -138,23 +142,26 @@ module.exports = {
           color:           'var(--on-danger-action)',
           border:          '1px solid transparent',
           cursor:          'pointer',
+          transition:        'background-color 100ms ease, color 100ms ease, border-color 100ms ease',
           '&:hover':         { backgroundColor: 'var(--danger-action-hover)' },
           '&:focus-visible': { outline: 'none', boxShadow: '0 0 0 2px var(--bg), 0 0 0 4px var(--danger-focus)' },
+          '&:disabled':      { opacity: '0.5', cursor: 'not-allowed' },
         },
 
         // ── Cards ──────────────────────────────────────────────────────────
         '.card': {
-          backgroundColor: 'var(--surface)',
-          border:          '1px solid var(--surface-border)',
-          borderRadius:    '0.5rem',
-          padding:         '1.25rem',
-          boxShadow:       '0 1px 3px 0 rgb(0 0 0 / 0.07)',
+          backgroundColor: 'transparent',
+          border:          '0',
+          borderTop:       '1px solid var(--surface-border)',
+          borderRadius:    '0',
+          padding:         '1.25rem 0',
         },
         '.panel-tint': {
-          backgroundColor: 'var(--surface-tint)',
-          border:          '1px solid var(--surface-tint-border)',
-          borderRadius:    '0.5rem',
-          padding:         '1rem',
+          backgroundColor: 'transparent',
+          border:          '0',
+          borderTop:       '1px solid var(--surface-border)',
+          borderRadius:    '0',
+          padding:         '1rem 0',
         },
 
         // ── Badges ────────────────────────────────────────────────────────
@@ -163,7 +170,7 @@ module.exports = {
           alignItems:    'center',
           gap:           '0.25rem',
           padding:       '0.125rem 0.5rem',
-          borderRadius:  '9999px',
+          borderRadius:  '0.375rem',
           fontSize:      '0.75rem',
           fontWeight:    '600',
           lineHeight:    '1.5',
@@ -201,17 +208,18 @@ module.exports = {
           borderCollapse: 'collapse',
           fontSize:       '0.875rem',
           '& thead th': {
-            backgroundColor: 'var(--primary)',
-            color:           'var(--on-primary)',
+            backgroundColor: 'var(--surface-tint)',
+            color:           'var(--text-muted)',
             padding:         '0.625rem 0.75rem',
             textAlign:       'start',
             fontWeight:      '600',
-            letterSpacing:   '0.025em',
+            fontSize:        '0.75rem',
+            letterSpacing:   '0.08em',
+            textTransform:   'uppercase',
             whiteSpace:      'nowrap',
           },
           '& tbody tr': {
             borderBottom: '1px solid var(--surface-border)',
-            '&:nth-child(even)': { backgroundColor: '#F9FAFB' },
             '&:hover':           { backgroundColor: 'var(--surface-tint)' },
           },
           '& tbody td': {
@@ -224,27 +232,32 @@ module.exports = {
         '.form-input': {
           display:         'block',
           width:           '100%',
-          padding:         '0.5rem 0.75rem',
-          minHeight:       '44px',
-          border:          '1px solid var(--input-border)',
+          padding:         '0.375rem 0.75rem',
+          minHeight:       '40px',
+          border:          '1px solid var(--surface-border)',
           borderRadius:    '0.375rem',
           backgroundColor: 'var(--surface)',
           color:           'var(--text)',
           fontSize:        '0.875rem',
           lineHeight:      '1.5',
+          boxShadow:       '0 1px 2px rgb(0 0 0 / 0.05)',
+          transition:      'background-color 100ms ease, color 100ms ease, border-color 100ms ease',
           '&:focus': {
             outline:   'none',
-            boxShadow: '0 0 0 2px var(--bg), 0 0 0 4px var(--focus-ring)',
+            boxShadow: '0 0 0 1px var(--focus-ring)',
             borderColor: 'var(--focus-ring)',
           },
           '&::placeholder': { color: 'var(--text-muted)' },
+          '&:disabled': { opacity: '0.55', cursor: 'not-allowed', backgroundColor: 'var(--surface-tint)' },
         },
         '.form-label': {
           display:     'block',
-          fontSize:    '0.875rem',
+          fontSize:    '0.75rem',
           fontWeight:  '500',
           color:       'var(--text)',
           marginBottom: '0.25rem',
+          textTransform: 'uppercase',
+          letterSpacing: '0.06em',
         },
         '.form-error': {
           fontSize:  '0.75rem',

@@ -63,14 +63,14 @@ $old    = $old    ?? [];
 
     <!-- Description -->
     <div>
-      <label for="pr_desc" class="form-label">Description</label>
+      <label for="pr_desc" class="form-label"><?= t('common.auto.description') ?></label>
       <textarea id="pr_desc" name="description" rows="3" class="form-input"
                 placeholder="Briefly describe what needs to be collected…"><?= e($old['description'] ?? '') ?></textarea>
     </div>
 
     <!-- Preferred date -->
     <div>
-      <label for="pr_date" class="form-label">Preferred Collection Date</label>
+      <label for="pr_date" class="form-label"><?= t('common.auto.preferred_collection_date') ?></label>
       <input type="date" id="pr_date" name="preferred_date"
              value="<?= e($old['preferred_date'] ?? '') ?>"
              min="<?= date('Y-m-d', strtotime('+1 day')) ?>"
@@ -107,7 +107,7 @@ $old    = $old    ?? [];
   ?>
   <?php if (!empty($existingRequests)): ?>
     <div class="space-y-3 mt-8">
-      <h2 class="text-lg font-semibold text-brand-800">My Requests</h2>
+      <h2 class="text-lg font-semibold text-brand-800"><?= t('common.auto.my_requests') ?></h2>
       <?php
       $sc = ['requested'=>'badge-warning','quoted'=>'badge-info','approved'=>'badge-info',
              'scheduled'=>'badge-info','in_progress'=>'badge-warning','completed'=>'badge-success','cancelled'=>'badge-neutral'];
@@ -131,11 +131,11 @@ $old    = $old    ?? [];
           <?php if ($r['status'] !== 'cancelled'): ?>
             <!-- Progress bar -->
             <div>
-              <div class="w-full bg-gray-200 rounded-full h-1.5">
-                <div class="h-1.5 rounded-full bg-brand-600" style="width:<?= $pct ?>%"></div>
+              <div class="w-full bg-gray-200 rounded-sm h-1.5">
+                <div class="h-1.5 rounded-sm bg-brand-600" style="width:<?= $pct ?>%"></div>
               </div>
               <div class="flex justify-between text-xs text-muted mt-1">
-                <span>Requested</span><span>Quoted</span><span>Approved</span><span>Scheduled</span><span>Done</span>
+                <span><?= t('common.auto.requested') ?></span><span>Quoted</span><span>Approved</span><span><?= t('common.auto.scheduled') ?></span><span>Done</span>
               </div>
             </div>
           <?php endif; ?>

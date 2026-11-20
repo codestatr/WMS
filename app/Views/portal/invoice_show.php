@@ -19,7 +19,7 @@ $balance = (int)$invoice['total_minor'] - (int)$invoice['paid_minor'];
   </div>
 
   <!-- Invoice detail card -->
-  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+  <div class="bg-white rounded-md border border-gray-200 overflow-hidden">
     <div class="p-5 space-y-4">
       <div class="grid grid-cols-2 gap-4 text-sm">
         <div><p class="text-gray-400 text-xs">Issued</p><p><?= e(date('d M Y', strtotime($invoice['issued_at'] ?? 'now'))) ?></p></div>
@@ -29,7 +29,7 @@ $balance = (int)$invoice['total_minor'] - (int)$invoice['paid_minor'];
       <!-- Line items -->
       <?php if (!empty($items)): ?>
         <table class="w-full text-sm">
-          <thead><tr class="border-b border-gray-100"><th class="text-left py-2 font-medium text-gray-500 text-xs">Description</th><th class="text-right py-2 font-medium text-gray-500 text-xs">Amount</th></tr></thead>
+          <thead><tr class="border-b border-gray-100"><th class="text-left py-2 font-medium text-gray-500 text-xs"><?= t('common.auto.description') ?></th><th class="text-right py-2 font-medium text-gray-500 text-xs">Amount</th></tr></thead>
           <tbody>
             <?php foreach ($items as $item): ?>
               <tr class="border-b border-gray-50">
@@ -52,7 +52,7 @@ $balance = (int)$invoice['total_minor'] - (int)$invoice['paid_minor'];
 
   <!-- Pay now -->
   <?php if ($canPay && $balance > 0): ?>
-    <div class="bg-white rounded-xl border border-brand-200 p-5 space-y-3">
+    <div class="bg-white rounded-md border border-brand-200 p-5 space-y-3">
       <h2 class="font-semibold text-sm">Pay Now via M-Pesa</h2>
       <form method="POST" action="/portal/invoices/<?= (int)$invoice['id'] ?>/pay" class="space-y-3" novalidate>
         <?= csrf_field() ?>

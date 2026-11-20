@@ -12,7 +12,7 @@ $today = date('Y-m-d');
 
   <!-- Alert strip -->
   <?php if ((int)($alertCounts['expired_count'] ?? 0) > 0 || (int)($alertCounts['expiring_30'] ?? 0) > 0): ?>
-    <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 flex flex-wrap gap-4 text-sm">
+    <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 flex flex-wrap gap-4 text-sm">
       <?php if ((int)$alertCounts['expired_count'] > 0): ?>
         <span class="text-red-700 font-medium"><?= (int)$alertCounts['expired_count'] ?> permit(s) EXPIRED</span>
       <?php endif; ?>
@@ -27,7 +27,7 @@ $today = date('Y-m-d');
     <div>
       <label class="form-label">Type</label>
       <select name="type" class="form-input">
-        <option value="">All types</option>
+        <option value=""><?= t('common.auto.all_types') ?></option>
         <?php foreach ($permitTypes as $t): ?>
           <option value="<?= e($t) ?>" <?= ($filters['type']??'')===$t?'selected':'' ?>><?= e($t) ?></option>
         <?php endforeach; ?>
@@ -36,14 +36,14 @@ $today = date('Y-m-d');
     <div>
       <label class="form-label">Status</label>
       <select name="status" class="form-input">
-        <option value="">All statuses</option>
+        <option value=""><?= t('common.auto.all_statuses') ?></option>
         <?php foreach ($statuses as $s): ?>
           <option value="<?= e($s) ?>" <?= ($filters['status']??'')===$s?'selected':'' ?>><?= e(ucfirst($s)) ?></option>
         <?php endforeach; ?>
       </select>
     </div>
     <div>
-      <label class="form-label">Expiry window</label>
+      <label class="form-label"><?= t('common.auto.expiry_window') ?></label>
       <select name="expiry_window" class="form-input">
         <option value="">Any</option>
         <option value="expired"  <?= ($filters['expiry_window']??'')==='expired' ?'selected':'' ?>>Expired</option>
@@ -59,14 +59,13 @@ $today = date('Y-m-d');
   <div class="card p-0 overflow-x-auto">
     <?php if (empty($rows)): ?>
       <div class="p-8 text-center text-muted">
-        <span class="text-4xl" aria-hidden="true"><svg class="w-10 h-10 mx-auto text-muted" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm7 1v4h4M9 13h6m-6 4h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
         <p class="mt-2">No permits found.</p>
-        <?php if ($gate?->allows('permits.manage')): ?><a href="/permits/create" class="btn-primary mt-4 inline-block">Add First Permit</a><?php endif; ?>
+        <?php if ($gate?->allows('permits.manage')): ?><a href="/permits/create" class="btn-primary mt-4 inline-block"><?= t('common.auto.add_first_permit') ?></a><?php endif; ?>
       </div>
     <?php else: ?>
       <table class="table-brand">
         <thead>
-          <tr><th>Type</th><th>Number</th><th>Holder</th><th>Issuing Authority</th><th>Expires</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
+          <tr><th>Type</th><th>Number</th><th>Holder</th><th><?= t('common.auto.issuing_authority') ?></th><th>Expires</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr>
         </thead>
         <tbody>
           <?php foreach ($rows as $p): ?>

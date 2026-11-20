@@ -48,20 +48,19 @@ final class HrController
         if (!is_string($brand) || !preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $brand)) {
             $brand = \theme_color('sidebar-active-bg');
         }
-        $hex = ltrim($brand, '#');
-        if (strlen($hex) === 3) $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
-        $luminance = (0.2126 * hexdec(substr($hex, 0, 2)) + 0.7152 * hexdec(substr($hex, 2, 2)) + 0.0722 * hexdec(substr($hex, 4, 2))) / 255;
-        $brandText = $luminance > 0.58 ? '#0F172A' : '#FFFFFF';
+        $brandText = \theme_contrast_text($brand);
         $border = \theme_color('surface-border');
         $tint = \theme_color('surface-tint');
+        $bodyText = \theme_color('text');
+        $mutedText = \theme_color('text-muted');
         $html = '<!doctype html><html><head><meta charset="UTF-8"><style>
-            body{font-family:DejaVu Sans,Arial,sans-serif;font-size:8px;color:#1f2937}
-            h1{font-size:18px;color:' . $brand . ';margin:0 0 5px}p{margin:0 0 12px;color:#64748b}
+            body{font-family:DejaVu Sans,Arial,sans-serif;font-size:8px;color:' . $bodyText . '}
+            h1{font-size:18px;color:' . $brand . ';margin:0 0 5px}p{margin:0 0 12px;color:' . $mutedText . '}
             table{width:100%;border-collapse:collapse}th{background:' . $brand . ';color:' . $brandText . ';text-align:left}
             th,td{border:1px solid ' . $border . ';padding:5px;vertical-align:top}tr:nth-child(even){background:' . $tint . '}
         </style></head><body>';
         $html .= '<h1>' . e($tenant->productName()) . ' — Employee Records</h1><p>Generated ' . e(date('Y-m-d H:i')) . ' · ' . count($employees) . ' records</p>';
-        $html .= '<table><thead><tr><th>Name</th><th>Email / Phone</th><th>Status</th><th>Role</th><th>Employee No.</th><th>Department</th><th>Job Title</th><th>Hire Date</th><th>Monthly Salary</th><th>Allowance</th><th>Deduction</th><th>Emergency Contact</th></tr></thead><tbody>';
+        $html .= '<table><thead><tr><th>Name</th><th>Email / Phone</th><th>Status</th><th>Role</th><th>Employee No.</th><th>' . e(t('common.auto.department')) . '</th><th>' . e(t('common.auto.job_title')) . '</th><th>' . e(t('common.auto.hire_date')) . '</th><th>' . e(t('common.auto.monthly_salary')) . '</th><th>' . e(t('common.auto.allowance')) . '</th><th>' . e(t('common.auto.deduction')) . '</th><th>' . e(t('common.auto.emergency_contact')) . '</th></tr></thead><tbody>';
         foreach ($employees as $employee) {
             $salary = Money::ofMinor((int)$employee['monthly_salary_minor'], $tenant->currencyCode())->format();
             $allowance = Money::ofMinor((int)$employee['monthly_allowance_minor'], $tenant->currencyCode())->format();
@@ -119,6 +118,7 @@ final class HrController
     {
         $request->get('gate')?->authorize('hr.employees.manage');
         $csv = "email,employee_number,department,job_title,hire_date,monthly_salary,monthly_allowance,monthly_deduction,emergency_contact_name,emergency_contact_phone\r\n";
+        $csv = wms_branded_csv($csv, 'Employee Import Template', $request->get('tenant'));
         return $response->header('Content-Type', 'text/csv; charset=utf-8')
             ->header('Content-Disposition', 'attachment; filename="' . wms_branded_filename('employee-import-template.csv', $request->get('tenant')) . '"')
             ->binary($csv, 'text/csv; charset=utf-8');
@@ -138,6 +138,9 @@ final class HrController
 
         $handle = fopen($upload['tmp_name'], 'rb');
         $header = $handle ? fgetcsv($handle, null, ',', '"', '') : false;
+        while ($handle && is_array($header) && str_starts_with(trim((string)($header[0] ?? '')), '# ')) {
+            $header = fgetcsv($handle, null, ',', '"', '');
+        }
         if (!$handle || !$header) {
             if ($handle) fclose($handle);
             return $response->status(422)->json(['error' => 'The CSV is empty or could not be read.']);
@@ -429,14 +432,20 @@ final class HrController
                 . (!empty($run['payment_reference']) ? ' · Reference ' . e($run['payment_reference']) : '')
                 . (!empty($run['paid_by_name']) ? ' · Recorded by ' . e($run['paid_by_name']) : '') . '</p>';
         }
+        $bodyText = \theme_color('text');
+        $mutedText = \theme_color('text-muted');
+        $border = \theme_color('surface-border');
+        $tint = \theme_color('surface-tint');
+        $sidebar = \theme_color('sidebar-bg');
+        $sidebarText = \theme_color('sidebar-text');
         $html = '<!doctype html><html><head><meta charset="utf-8"><style>
-            @page{margin:28px 30px}body{font-family:DejaVu Sans,Arial,sans-serif;font-size:9px;color:#172033}
-            h1{font-size:20px;margin:0 0 4px}.meta{color:#475569;margin:4px 0}
-            .summary{margin:14px 0;padding:10px;background:#f1f5f9;border:1px solid #cbd5e1}
+            @page{margin:28px 30px}body{font-family:DejaVu Sans,Arial,sans-serif;font-size:9px;color:' . $bodyText . '}
+            h1{font-size:20px;margin:0 0 4px}.meta{color:' . $mutedText . ';margin:4px 0}
+            .summary{margin:14px 0;padding:10px;background:' . $tint . ';border:1px solid ' . $border . '}
             table{width:100%;border-collapse:collapse;margin-top:12px}thead{display:table-header-group}
-            th{background:#1e3a5f;color:#fff;text-align:left}th,td{border:1px solid #cbd5e1;padding:6px;vertical-align:top}
-            tr{page-break-inside:avoid}tbody tr:nth-child(even){background:#f8fafc}.num{text-align:right;white-space:nowrap}
-            small{color:#64748b}.footer{margin-top:16px;font-size:8px;color:#64748b}
+            th{background:' . $sidebar . ';color:' . $sidebarText . ';text-align:left}th,td{border:1px solid ' . $border . ';padding:6px;vertical-align:top}
+            tr{page-break-inside:avoid}tbody tr:nth-child(even){background:' . $tint . '}.num{text-align:right;white-space:nowrap}
+            small{color:' . $mutedText . '}.footer{margin-top:16px;font-size:8px;color:' . $mutedText . '}
         </style></head><body><h1>' . e($tenant->productName()) . ' - Payroll Register</h1>'
             . '<p class="meta">Pay period: <strong>' . e($run['period']) . '</strong> · Status: <strong>' . e(ucwords(str_replace('_', ' ', $run['status']))) . '</strong></p>'
             . '<p class="meta">Prepared by ' . e($run['created_by_name'])
@@ -444,7 +453,7 @@ final class HrController
             . '<div class="summary">Employees: <strong>' . count($items) . '</strong> &nbsp; Gross: <strong>' . $money((int)$run['gross_total_minor'])
             . '</strong> &nbsp; Deductions: <strong>' . $money((int)$run['deduction_total_minor'])
             . '</strong> &nbsp; Net payable: <strong>' . $money((int)$run['net_total_minor']) . '</strong></div>'
-            . '<table><thead><tr><th>Employee</th><th>Department</th><th>Base salary</th><th>Allowance</th><th>Regular deduction</th><th>Unpaid leave</th><th>Net pay</th></tr></thead><tbody>'
+            . '<table><thead><tr><th>Employee</th><th>' . e(t('common.auto.department')) . '</th><th>' . e(t('common.auto.base_salary')) . '</th><th>' . e(t('common.auto.allowance')) . '</th><th>' . e(t('common.auto.regular_deduction')) . '</th><th>' . e(t('common.auto.unpaid_leave')) . '</th><th>Net pay</th></tr></thead><tbody>'
             . $rows . '</tbody></table><p class="footer">Generated ' . e(date('d M Y H:i')) . '</p></body></html>';
         $html = \App\Services\PdfBranding::decorate($html, $tenant, 'Payroll Register ' . $run['period']);
         $pdf = new \Dompdf\Dompdf(['enable_remote' => false]);
@@ -476,23 +485,28 @@ final class HrController
         $currency = (string)$item['currency_code'];
         $money = static fn(int $minor): string => e(Money::ofMinor($minor, $currency)->format());
         $paidOn = $item['paid_at'] ? date('d M Y H:i', strtotime((string)$item['paid_at'])) : '-';
+        $bodyText = \theme_color('text');
+        $mutedText = \theme_color('text-muted');
+        $border = \theme_color('surface-border');
+        $tint = \theme_color('surface-tint');
+        $sidebar = \theme_color('sidebar-bg');
         $html = '<!doctype html><html><head><meta charset="utf-8"><style>
-            @page{margin:42px}body{font-family:DejaVu Sans,Arial,sans-serif;color:#172033;font-size:11px}
-            h1{font-size:22px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 8px;color:#334155}
-            .muted{color:#64748b}.panel{border:1px solid #cbd5e1;background:#f8fafc;padding:14px;margin:16px 0}
-            table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #cbd5e1;padding:9px 4px}
-            td:last-child{text-align:right;font-weight:bold;white-space:nowrap}.total{font-size:14px;border-top:2px solid #1e3a5f}
-            .footer{margin-top:26px;color:#64748b;font-size:9px}
-        </style></head><body><h1>' . e($tenant->productName()) . '</h1><p class="muted">Employee payslip</p>'
+            @page{margin:42px}body{font-family:DejaVu Sans,Arial,sans-serif;color:' . $bodyText . ';font-size:11px}
+            h1{font-size:22px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 8px;color:' . $bodyText . '}
+            .muted{color:' . $mutedText . '}.panel{border:1px solid ' . $border . ';background:' . $tint . ';padding:14px;margin:16px 0}
+            table{width:100%;border-collapse:collapse}td{border-bottom:1px solid ' . $border . ';padding:9px 4px}
+            td:last-child{text-align:right;font-weight:bold;white-space:nowrap}.total{font-size:14px;border-top:2px solid ' . $sidebar . '}
+            .footer{margin-top:26px;color:' . $mutedText . ';font-size:9px}
+        </style></head><body><h1>' . e($tenant->productName()) . '</h1><p class="muted">' . e(t('common.auto.employee_payslip')) . '</p>'
             . '<div class="panel"><strong>' . e($item['name']) . '</strong><br>' . e($item['employee_number'] ?? '')
             . (!empty($item['department']) ? ' · ' . e($item['department']) : '')
             . '<br>Pay period: ' . e($item['period']) . '<br>Paid on: ' . e($paidOn)
             . '<br>Payment method: ' . e(strtoupper((string)($item['payment_method'] ?? 'other')))
             . (!empty($item['payment_reference']) ? '<br>Reference: ' . e($item['payment_reference']) : '') . '</div>'
-            . '<h2>Pay details</h2><table>'
-            . '<tr><td>Base salary</td><td>' . $money((int)$item['base_salary_minor']) . '</td></tr>'
-            . '<tr><td>Allowance</td><td>' . $money((int)$item['allowance_minor']) . '</td></tr>'
-            . '<tr><td>Regular deductions</td><td>- ' . $money((int)$item['deduction_minor']) . '</td></tr>'
+            . '<h2>' . e(t('common.auto.pay_details')) . '</h2><table>'
+            . '<tr><td>' . e(t('common.auto.base_salary')) . '</td><td>' . $money((int)$item['base_salary_minor']) . '</td></tr>'
+            . '<tr><td>' . e(t('common.auto.allowance')) . '</td><td>' . $money((int)$item['allowance_minor']) . '</td></tr>'
+            . '<tr><td>' . e(t('common.auto.regular_deductions')) . '</td><td>- ' . $money((int)$item['deduction_minor']) . '</td></tr>'
             . '<tr><td>Unpaid leave (' . (int)$item['unpaid_leave_days'] . ' days)</td><td>- ' . $money((int)$item['leave_deduction_minor']) . '</td></tr>'
             . '<tr class="total"><td>Net paid</td><td>' . $money((int)$item['net_pay_minor']) . '</td></tr>'
             . '</table><p class="footer">Generated electronically on ' . e(date('d M Y H:i')) . '.</p></body></html>';

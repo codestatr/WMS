@@ -1,7 +1,7 @@
 <?php $statusColors=['pending'=>'badge-warning','active'=>'badge-success','suspended'=>'badge-danger','deregistered'=>'badge-neutral']; ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <div class="flex items-center gap-3"><a href="/epr" class="text-muted hover:text-base">← EPR</a><h2 class="text-xl font-bold text-brand-800">Producers</h2></div>
+    <div class="flex items-center gap-3"><a href="/epr" class="text-muted hover:text-base">← EPR</a><h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.producers') ?></h2></div>
     <?php if ($gate?->allows('epr.manage')): ?><a href="/epr/producers/create" class="btn-primary">+ Register Producer</a><?php endif; ?>
   </div>
   <form method="GET" class="card flex flex-wrap gap-3 items-end">

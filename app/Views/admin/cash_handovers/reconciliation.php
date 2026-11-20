@@ -2,19 +2,19 @@
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
     <div class="flex items-center gap-3">
-      <a href="/cash-handovers" class="text-muted hover:text-base">← Handovers</a>
-      <h2 class="text-xl font-bold text-brand-800">Cash Reconciliation</h2>
+      <a href="/cash-handovers" class="text-muted hover:text-base">← <?= te('cash.handovers') ?></a>
+      <h2 class="text-xl font-bold text-brand-800"> <?= te('cash.reconciliation') ?></h2>
     </div>
     <form method="GET" class="flex gap-2 items-center">
-      <label class="form-label mb-0">Month</label>
+      <label class="form-label mb-0"> <?= te('common.month') ?></label>
       <input type="month" name="month" value="<?= e($month) ?>" class="form-input">
-      <button type="submit" class="btn-primary text-sm">Go</button>
+      <button type="submit" class="btn-primary text-sm"> <?= te('action.go') ?></button>
     </form>
   </div>
 
   <div class="card p-0 overflow-x-auto">
     <?php if (empty($rows)): ?>
-      <div class="p-8 text-center text-muted">No confirmed handovers for <?= e($month) ?>.</div>
+      <div class="p-8 text-center text-muted"><?= te('cash.no_confirmed_for') ?> <?= e($month) ?>.</div>
     <?php else: ?>
       <?php
       $totalSubmitted = array_sum(array_column($rows,'submitted_total'));
@@ -24,12 +24,12 @@
       <table class="table-brand">
         <thead>
           <tr>
-            <th>Driver</th>
-            <th class="text-center">Handovers</th>
-            <th class="text-end">Submitted</th>
-            <th class="text-end">Confirmed</th>
+            <th><?= te('common.driver') ?></th>
+            <th class="text-center"><?= te('cash.handovers') ?></th>
+            <th class="text-end"><?= t('common.auto.submitted') ?></th>
+            <th class="text-end"><?= t('common.auto.confirmed') ?></th>
             <th class="text-end">Variance</th>
-            <th class="text-center">Rejected</th>
+            <th class="text-center"><?= te('cash.rejected') ?></th>
           </tr>
         </thead>
         <tbody>
@@ -51,7 +51,7 @@
         </tbody>
         <tfoot class="font-bold bg-surface-tint">
           <tr>
-            <td>Total</td>
+            <td><?= te('common.total') ?></td>
             <td></td>
             <td class="text-end"><?= format_money((int)$totalSubmitted,$currency) ?></td>
             <td class="text-end"><?= format_money((int)$totalConfirmed,$currency) ?></td>

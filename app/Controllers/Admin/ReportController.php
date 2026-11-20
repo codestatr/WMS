@@ -272,7 +272,8 @@ class ReportController
         Response $response,
         Request $request
     ): Response {
-        $csv = ReportService::toCsv($headers, $rows, $formatters);
+        $reportTitle = ucwords(str_replace(['-', '_'], ' ', pathinfo($filename, PATHINFO_FILENAME)));
+        $csv = wms_branded_csv(ReportService::toCsv($headers, $rows, $formatters), $reportTitle, $request->get('tenant'));
         $filename = wms_branded_filename($filename, $request->get('tenant'));
         return $response
             ->header('Content-Type', 'text/csv; charset=utf-8')

@@ -2,14 +2,14 @@
 $statusColors = ['sent'=>'badge-info','overdue'=>'badge-danger','paid'=>'badge-success','partially_paid'=>'badge-warning','draft'=>'badge-neutral','void'=>'badge-neutral'];
 ?>
 <div class="space-y-4">
-  <h1 class="text-xl font-bold text-brand-800">My Invoices</h1>
+  <h1 class="text-xl font-bold text-brand-800"><?= t('common.auto.my_invoices') ?></h1>
 
   <?php if (empty($invoices)): ?>
-    <div class="bg-white rounded-xl border border-gray-200 p-10 text-center text-gray-400">
+    <div class="bg-white rounded-md border border-gray-200 p-10 text-center text-gray-400">
       <p class="mt-2 text-sm">No invoices yet.</p>
     </div>
   <?php else: ?>
-    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div class="bg-white rounded-md border border-gray-200 overflow-hidden">
       <ul class="divide-y divide-gray-100">
         <?php foreach ($invoices as $inv): ?>
           <li>

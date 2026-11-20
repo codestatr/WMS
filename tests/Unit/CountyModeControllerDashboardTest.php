@@ -182,11 +182,13 @@ class CountyModeControllerDashboardTest extends TestCase
             public function authorize(string $permission): void {}
             public function allows(string $permission): bool { return true; }
         });
+        $_POST['month'] = '2026-09';
 
         $this->setDatabaseInstance($db);
         $response = new Response(new Application(dirname(__DIR__, 2)));
         $controller = new \App\Controllers\Admin\CountyLevyController();
         $controller->recalculate($request, $response);
+        unset($_POST['month']);
     }
 
     public function test_api_list_waste_records_uses_live_trip_date_fields(): void

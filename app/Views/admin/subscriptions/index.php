@@ -25,7 +25,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
           <thead>
             <tr>
               <th>Plan</th><th>Location</th><th>Billing</th>
-              <th>Price</th><th>Next Billing</th>
+              <th>Price</th><th><?= t('common.auto.next_billing') ?></th>
               <th><?= te('common.status') ?: 'Status' ?></th>
               <th><span class="sr-only">Actions</span></th>
             </tr>
@@ -54,7 +54,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
                     <!-- Change plan -->
                     <button type="button"
                             onclick="document.getElementById('change-plan-<?= $sub['id'] ?>').classList.toggle('hidden')"
-                            class="text-link hover:underline me-2">Change Plan</button>
+                            class="text-link hover:underline me-2"><?= t('common.auto.change_plan') ?></button>
                     <!-- Pause -->
                     <button type="button"
                             onclick="document.getElementById('pause-<?= $sub['id'] ?>').classList.toggle('hidden')"
@@ -90,7 +90,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
                         <?php endforeach; ?>
                       </select>
                     </div>
-                    <button type="submit" class="btn-primary text-sm">Confirm Change</button>
+                    <button type="submit" class="btn-primary text-sm"><?= t('common.auto.confirm_change') ?></button>
                   </form>
                 </td>
               </tr>
@@ -102,7 +102,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
                         class="flex flex-wrap gap-3 items-end">
                     <?= csrf_field() ?>
                     <div>
-                      <label class="form-label text-xs">Pause Until</label>
+                      <label class="form-label text-xs"><?= t('common.auto.pause_until') ?></label>
                       <input type="date" name="pause_until" class="form-input" required
                              min="<?= date('Y-m-d', strtotime('+1 day')) ?>">
                     </div>
@@ -137,7 +137,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
           </select>
         </div>
         <div>
-          <label for="service_location_id" class="form-label">Service Location</label>
+          <label for="service_location_id" class="form-label"><?= t('common.auto.service_location') ?></label>
           <select id="service_location_id" name="service_location_id" class="form-input">
             <option value="">- Select Location -</option>
             <?php foreach ($locations as $loc): ?>
@@ -161,7 +161,7 @@ $currency = $tenant?->currencyCode() ?? 'KES';
                  class="form-input" min="0" placeholder="Leave blank to use plan price">
         </div>
         <div>
-          <label for="grace_days" class="form-label">Grace Days</label>
+          <label for="grace_days" class="form-label"><?= t('common.auto.grace_days') ?></label>
           <input type="number" id="grace_days" name="grace_days"
                  value="7" class="form-input" min="0" max="60">
         </div>

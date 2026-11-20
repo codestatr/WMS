@@ -40,7 +40,7 @@ $statusIcons  = ['in_stock'=>'circle','deployed'=>'check','damaged'=>'close','un
       <div class="p-8 text-center text-muted"><?= ui_icon('trash', 'ui-icon text-4xl') ?><p class="mt-2"><?= te('general.no_results') ?></p></div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Code</th><th>Type</th><th>Size</th><th>Location</th><th>Fill %</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <thead><tr><th><?= te('bins.code') ?></th><th><?= te('bins.type') ?></th><th><?= te('bins.size') ?></th><th><?= te('bins.location') ?></th><th><?= te('bins.fill_percent') ?></th><th><?= te('common.status') ?></th><th><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>
           <?php foreach ($bins as $b): ?>
             <tr>
@@ -53,8 +53,8 @@ $statusIcons  = ['in_stock'=>'circle','deployed'=>'check','damaged'=>'close','un
               <td>
                 <?php if ($b['fill_level_pct'] !== null): ?>
                   <div class="flex items-center gap-2">
-                    <div class="w-16 bg-gray-200 rounded-full h-2" aria-hidden="true">
-                      <div class="h-2 rounded-full <?= (int)$b['fill_level_pct'] >= 80 ? 'bg-red-500' : 'bg-brand-600' ?>"
+                    <div class="w-16 bg-gray-200 rounded-sm h-2" aria-hidden="true">
+                      <div class="h-2 rounded-sm <?= (int)$b['fill_level_pct'] >= 80 ? 'bg-red-500' : 'bg-brand-600' ?>"
                            style="width:<?= max(0,min(100,(int)$b['fill_level_pct'])) ?>%"></div>
                     </div>
                     <span class="text-xs"><?= (int)$b['fill_level_pct'] ?>%</span>
@@ -66,7 +66,7 @@ $statusIcons  = ['in_stock'=>'circle','deployed'=>'check','damaged'=>'close','un
                 <?= e(ucwords(str_replace('_',' ',$b['status']))) ?></span>
               </td>
               <td class="text-end whitespace-nowrap">
-                <a href="/bins/<?= (int)$b['id'] ?>/label" target="_blank" class="text-sm text-link hover:underline me-2"><?= ui_icon('printer') ?> Print QR Label</a>
+                <a href="/bins/<?= (int)$b['id'] ?>/label" target="_blank" class="text-sm text-link hover:underline me-2"><?= ui_icon('printer') ?> <?= te('bins.print_qr_label') ?></a>
                 <?php if ($gate?->allows('bins.manage')): ?>
                   <a href="/bins/<?= (int)$b['id'] ?>/edit" class="text-sm text-link hover:underline me-2"><?= te('action.edit') ?></a>
                   <form method="POST" action="/bins/<?= (int)$b['id'] ?>" class="inline">

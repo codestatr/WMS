@@ -2,7 +2,7 @@
 
 **Multi-tenant, multilingual Waste Management System** for East African operators, county governments, and platform owners.
 
-Built by [SANTO DEVELOPERS](https://santodevelopers.com) · PHP 8.2+ · MySQL 8 / MariaDB 10.6 · No framework dependency
+Built by [Dev Reggy](https://reggydevelopers.com) · PHP 8.2+ · MySQL 8 / MariaDB 10.6 · No framework dependency
 
 ---
 
@@ -12,11 +12,11 @@ Built by [SANTO DEVELOPERS](https://santodevelopers.com) · PHP 8.2+ · MySQL 8 
 |---|---|
 | **Multi-tenancy** | Operator / County / Platform tenant hierarchy, per-tenant settings, feature flags |
 | **Customers & Billing** | Customers, properties, subscriptions, invoices, M-Pesa STK Push, wallet ledger |
-| **Operations** | Zones, routes (with optimiser), schedules, vehicles, drivers, bins/QR, collection tasks |
+| **Operations** | Zones, routes (with optimiser), schedules, vehicles, drivers, bins/QR, collection tasks with GPS/photo/customer confirmation proof and offline sync |
 | **Waste Chain** | Waste records, hazard manifests, chain-of-custody, aggregation centres, buyback |
 | **EPR** | Producer registry, EPR reports, compliance certificates |
 | **USSD & SMS** | Session engine, multilingual menus, keyword routing, simulator, Africa's Talking |
-| **Customer Portal** | Phone+OTP login, invoices, payments, support tickets, pickup requests |
+| **Customer Portal** | Phone+OTP login, invoices, payments, service issue tickets, pickup requests |
 | **REST API** | Bearer-token API for mobile/integration, 17 scopes, webhook delivery |
 | **IoT** | Device management, telemetry ingestion, alert rules, firmware OTA |
 | **Rewards** | Points rules, catalogue, redemptions |
@@ -25,6 +25,7 @@ Built by [SANTO DEVELOPERS](https://santodevelopers.com) · PHP 8.2+ · MySQL 8 
 | **Privacy** | Data export (GDPR Art. 15), erasure (Art. 17), consent log |
 | **County mode** | Aggregate cross-operator KPIs, compliance, expiring permits |
 | **Platform mode** | Platform owner: all tenants, impersonation, global feature flags, health |
+| **Fleet Maintenance** | Vehicle service logs, upcoming and overdue maintenance alerts, fuel logs, insurance and inspection expiry alerts |
 | **Cron** | Invoice auto-gen, dunning, scheduling, notifications, webhooks, IoT roll-up |
 | **Low-data mode** | Inline-CSS layout, no external assets — safe for 2G/EDGE |
 
@@ -165,6 +166,9 @@ See [docs/CRON.md](docs/CRON.md) for all available jobs.
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Server setup, Nginx/Apache config, SSL, permissions |
 | [docs/ENV.md](docs/ENV.md) | All `.env` variables |
 | [docs/API.md](docs/API.md) | REST API reference |
+| [docs/UAT_EVIDENCE.md](docs/UAT_EVIDENCE.md) | User acceptance test evidence record and sign-off template |
+| [docs/OFFLINE_SYNCHRONISATION_EVIDENCE.md](docs/OFFLINE_SYNCHRONISATION_EVIDENCE.md) | Offline queue and synchronization evidence record |
+| [docs/DEPLOYMENT_MIGRATION_EVIDENCE.md](docs/DEPLOYMENT_MIGRATION_EVIDENCE.md) | Deployment, migration, and smoke-test evidence record |
 | [docs/CRON.md](docs/CRON.md) | Background jobs reference |
 
 ---

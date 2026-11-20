@@ -223,7 +223,7 @@ class PlatformController
              json_encode(['target_tenant_id'=>$targetId,'target_name'=>$target['name']])]
         );
 
-        Session::flash('warning', 'Impersonating tenant: '.$target['name'].'. <a href="/platform/impersonate/stop">Stop impersonation</a>');
+        Session::flash('warning', t('common.auto.impersonating_tenant', ['tenant' => e($target['name'])]) . '. <a href="/platform/impersonate/stop">' . e(t('common.auto.stop_impersonation')) . '</a>');
         return $response->redirect('/dashboard');
     }
 

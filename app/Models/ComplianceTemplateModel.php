@@ -17,7 +17,7 @@ class ComplianceTemplateModel extends BaseModel
 
     public static function forTenant(int $tenantId, string $country = ''): array
     {
-        $bindings = [$tenantId, $tenantId];
+        $bindings = [$tenantId];
         $extra    = '';
         if ($country) { $extra = ' AND ct.country = ?'; $bindings[] = $country; }
 

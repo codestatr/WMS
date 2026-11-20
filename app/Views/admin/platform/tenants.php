@@ -31,7 +31,7 @@
     <?php else: ?>
       <table class="table-brand">
         <thead>
-          <tr><th>Name</th><th>Slug</th><th>Type</th><th>Country</th><th class="text-center">Users</th><th class="text-center">Customers</th><th>Status</th><th>Plan</th><th>Created</th><th><span class="sr-only">Actions</span></th></tr>
+          <tr><th>Name</th><th>Slug</th><th>Type</th><th>Country</th><th class="text-center">Users</th><th class="text-center"><?= t('common.auto.customers') ?></th><th>Status</th><th>Plan</th><th>Created</th><th><span class="sr-only">Actions</span></th></tr>
         </thead>
         <tbody>
           <?php foreach ($rows as $t): ?>

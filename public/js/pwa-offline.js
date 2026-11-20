@@ -6,7 +6,7 @@
  *
  * Architecture:
  *  - IndexedDB store: "offline_queue" — {id, type, taskId, data, timestamp, attempts}
- *  - All forms with [data-offline-type] are intercepted when navigator.onLine===false
+ *  - Text fields and small proof photos are queued when navigator.onLine===false
  *  - Conflict handling: server returns per-action success; failed items get retried
  *    up to MAX_RETRIES then moved to "dead_letter" store for review
  *  - Background sync via SyncManager API where available; setInterval fallback
@@ -131,21 +131,35 @@
       data:    item.data,
     }));
 
-    let results;
+    const batches = [];
+    let batch = [];
+    for (const action of payload) {
+      const candidate = [...batch, action];
+      if (batch.length && (candidate.length > 100 || JSON.stringify({ actions: candidate }).length > 2500000)) {
+        batches.push(batch);
+        batch = [action];
+      } else {
+        batch = candidate;
+      }
+    }
+    if (batch.length) batches.push(batch);
+
+    const results = [];
     try {
       const baseUrl = window.WMS?.baseUrl || new URL('.', document.baseURI).pathname.replace(/\/$/, '');
-      const res = await fetch(`${baseUrl}/driver/sync`, {
-        method:  'POST',
-        headers: {
-          'Content-Type':  'application/json',
-          'X-Csrf-Token':  window.WMS?.csrfToken || '',
-        },
-        body: JSON.stringify({ actions: payload }),
-      });
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      results = json.results || [];
+      for (const actions of batches) {
+        const res = await fetch(`${baseUrl}/driver/sync`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Csrf-Token': window.WMS?.csrfToken || '',
+          },
+          body: JSON.stringify({ actions }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        results.push(...(json.results || []));
+      }
     } catch (err) {
       console.warn('[WmsOffline] Sync request failed:', err.message);
       return;
@@ -197,14 +211,24 @@
       const taskId = parseInt(form.dataset.taskId || '0', 10);
       if (!taskId) return;
 
-      // Collect text/select fields (skip file inputs — no offline photo upload)
+      // Preserve form values and a small compressed-by-device image proof in IndexedDB.
       const data = {};
       const fd = new FormData(form);
       for (const [key, val] of fd.entries()) {
-        if (typeof val === 'string') {
-          data[key] = val;
+        if (typeof val === 'string') data[key] = val;
+      }
+      const photo = fd.get('photo');
+      if (photo instanceof File && photo.size > 0) {
+        if (!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.size > 1024 * 1024) {
+          window.WmsToast?.('error', 'Offline proof photo must be JPEG, PNG, or WebP and no larger than 1 MB.');
+          return;
         }
-        // Files: not stored offline (too large for IndexedDB in general use)
+        data.offline_photo = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(reader.error || new Error('Could not read photo.'));
+          reader.readAsDataURL(photo);
+        });
       }
 
       // Validate mandatory skip reason

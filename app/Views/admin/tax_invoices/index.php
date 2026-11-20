@@ -15,10 +15,10 @@ $stats = $result['stats'] ?? [];
     <div class="flex gap-2">
       <?php if ($gate?->allows('settings.manage')): ?>
         <form method="POST" action="/tax-invoices/process"><?= csrf_field() ?>
-          <button class="btn-primary text-sm"><?= ui_icon('play') ?> Process Batch</button>
+          <button class="btn-primary text-sm"><?= ui_icon('play') ?> <?= t('common.auto.process_batch') ?></button>
         </form>
         <form method="POST" action="/tax-invoices/poll"><?= csrf_field() ?>
-          <button class="btn-secondary text-sm"><?= ui_icon('refresh') ?> Poll Status</button>
+          <button class="btn-secondary text-sm"><?= ui_icon('refresh') ?> <?= t('common.auto.poll_status') ?></button>
         </form>
       <?php endif; ?>
     </div>
@@ -44,7 +44,7 @@ $stats = $result['stats'] ?? [];
   <div class="flex gap-2 text-sm flex-wrap">
     <?php foreach (['' => 'All', 'pending' => 'Pending', 'failed' => 'Failed', 'submitted' => 'Submitted', 'accepted' => 'Accepted', 'rejected' => 'Rejected'] as $val => $lbl): ?>
       <a href="/tax-invoices<?= $val ? '?status='.$val : '' ?>"
-         class="px-3 py-1 rounded-full border <?= ($filters['status'] ?? '') === $val ? 'bg-brand-800 text-white border-brand-800' : 'border-surface hover:bg-surface-tint' ?>">
+         class="px-3 py-1 rounded-sm border <?= ($filters['status'] ?? '') === $val ? 'bg-brand-800 text-white border-brand-800' : 'border-surface hover:bg-surface-tint' ?>">
         <?= e($lbl) ?>
       </a>
     <?php endforeach; ?>
@@ -64,9 +64,9 @@ $stats = $result['stats'] ?? [];
             <th>Customer</th>
             <th class="text-end">Amount</th>
             <th>Status</th>
-            <th>Provider Ref</th>
+            <th><?= t('common.auto.provider_ref') ?></th>
             <th>Retries</th>
-            <th>Next Retry</th>
+            <th><?= t('common.auto.next_retry') ?></th>
             <th>Error</th>
             <th><span class="sr-only">Actions</span></th>
           </tr>

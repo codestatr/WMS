@@ -1,7 +1,7 @@
 <?php /* Translation Manager - domain overview */ ?>
 <div class="space-y-5">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Translation Manager</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.translation_manager') ?></h2>
     <div class="flex gap-2 items-center">
       <form method="GET" class="flex gap-2 items-center">
         <label class="form-label mb-0 text-sm">Locale</label>
@@ -19,7 +19,7 @@
 
   <!-- Missing key alert -->
   <?php if ($missingCount > 0): ?>
-    <div class="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800 flex items-center justify-between">
+    <div class="rounded-md border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800 flex items-center justify-between">
       <span><?= $missingCount ?> missing translation key(s) logged for <strong><?= e($locale) ?></strong></span>
       <a href="/translations/missing?locale=<?= e($locale) ?>" class="text-link underline text-xs">View log →</a>
     </div>
@@ -38,8 +38,8 @@
           <span class="font-semibold text-sm"><?= e($row['domain']) ?></span>
           <span class="text-sm font-bold <?= $pct>=90?'text-green-700':($pct>=60?'text-yellow-600':'text-red-600') ?>"><?= $pct ?>%</span>
         </div>
-        <div class="w-full bg-gray-100 rounded-full h-2 mb-2">
-          <div class="<?= $color ?> h-2 rounded-full" style="width:<?= $pct ?>%"></div>
+        <div class="w-full bg-gray-100 rounded-sm h-2 mb-2">
+          <div class="<?= $color ?> h-2 rounded-sm" style="width:<?= $pct ?>%"></div>
         </div>
         <div class="flex gap-3 text-xs text-muted">
           <span class="text-green-700"><?= ui_icon('check') ?> <?= (int)$row['approved'] ?></span>
@@ -53,7 +53,7 @@
 
   <!-- Quick actions -->
   <div class="card flex flex-wrap gap-3 items-end">
-    <h3 class="font-semibold text-sm w-full">Quick Actions</h3>
+    <h3 class="font-semibold text-sm w-full"><?= t('common.auto.quick_actions') ?></h3>
     <form method="POST" action="/translations/import" class="flex gap-2 items-end flex-wrap">
       <?= csrf_field() ?>
       <div>
@@ -73,6 +73,6 @@
       <button type="submit" class="btn-secondary text-sm">Import</button>
     </form>
     <a href="/translations/glossary?locale=<?= e($locale) ?>" class="btn-secondary text-sm"><?= ui_icon('file') ?> Glossary</a>
-    <a href="/translations/missing?locale=<?= e($locale) ?>" class="btn-secondary text-sm">Missing Log</a>
+    <a href="/translations/missing?locale=<?= e($locale) ?>" class="btn-secondary text-sm"><?= t('common.auto.missing_log') ?></a>
   </div>
 </div>

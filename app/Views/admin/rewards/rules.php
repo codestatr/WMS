@@ -55,7 +55,7 @@
     <?php else: ?>
       <table class="table-brand">
         <thead>
-          <tr><th>Name</th><th>Event</th><th class="text-end">Points</th><th>Period Cap</th><th>Active</th><th><span class="sr-only">Actions</span></th></tr>
+          <tr><th>Name</th><th>Event</th><th class="text-end">Points</th><th><?= t('common.auto.period_cap') ?></th><th>Active</th><th><span class="sr-only">Actions</span></th></tr>
         </thead>
         <tbody>
           <?php foreach ($rules as $rule): ?>
@@ -91,8 +91,8 @@
 </div>
 
 <!-- Edit rule modal -->
-<dialog id="edit-rule-modal" class="rounded-xl shadow-xl p-6 w-full max-w-md backdrop:bg-black/40">
-  <h3 class="font-semibold mb-4">Edit Rule</h3>
+<dialog id="edit-rule-modal" class="rounded-md shadow-sm p-6 w-full max-w-md backdrop:bg-black/40">
+  <h3 class="font-semibold mb-4"><?= t('common.auto.edit_rule') ?></h3>
   <form method="POST" id="edit-rule-form" class="space-y-3">
     <?= csrf_field() ?>
     <input type="hidden" name="_method" value="PUT">

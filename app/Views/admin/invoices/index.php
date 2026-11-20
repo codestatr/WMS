@@ -7,7 +7,7 @@ $si = ['draft'=>'file','sent'=>'file','partially_paid'=>'clock','paid'=>'check',
   <div class="flex items-center justify-between flex-wrap gap-4">
     <h2 class="text-xl font-bold text-brand-800"><?= te('nav.invoices') ?></h2>
     <div class="flex gap-2">
-      <a href="/invoices/unallocated" class="btn-secondary text-sm"><?= ui_icon('alert') ?> Unallocated</a>
+      <a href="/invoices/unallocated" class="btn-secondary text-sm"><?= ui_icon('alert') ?> <?= t('common.auto.unallocated') ?></a>
       <?php if ($gate?->allows('invoices.create')): ?>
         <a href="/invoices/create" class="btn-primary text-sm">+ <?= te('action.create') ?></a>
       <?php endif; ?>
@@ -17,7 +17,7 @@ $si = ['draft'=>'file','sent'=>'file','partially_paid'=>'clock','paid'=>'check',
   <?php if ($overdueCount > 0): ?>
     <div class="panel-tint border-red-400 text-red-800 text-sm">
       <?= ui_icon('alert') ?> <strong><?= $overdueCount ?></strong> invoice(s) are overdue.
-      <a href="?status=overdue" class="underline ms-2">View overdue</a>
+      <a href="?status=overdue" class="underline ms-2"><?= t('common.auto.view_overdue') ?></a>
     </div>
   <?php endif; ?>
 
@@ -69,8 +69,8 @@ $si = ['draft'=>'file','sent'=>'file','partially_paid'=>'clock','paid'=>'check',
               <td class="font-mono text-sm"><?= format_money($total, $currency) ?></td>
               <td>
                 <div class="flex items-center gap-2">
-                  <div class="w-16 bg-gray-200 rounded-full h-1.5" aria-hidden="true">
-                    <div class="h-1.5 rounded-full bg-brand-600" style="width:<?= $pct ?>%"></div>
+                  <div class="w-16 bg-gray-200 rounded-sm h-1.5" aria-hidden="true">
+                    <div class="h-1.5 rounded-sm bg-brand-600" style="width:<?= $pct ?>%"></div>
                   </div>
                   <span class="text-xs font-mono"><?= format_money($paid, $currency) ?></span>
                 </div>

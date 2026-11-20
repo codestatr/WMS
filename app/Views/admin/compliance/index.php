@@ -13,7 +13,7 @@ $statusIcons = [
 ?>
 <div class="space-y-4">
   <div class="flex items-center justify-between flex-wrap gap-4">
-    <h2 class="text-xl font-bold text-brand-800">Compliance Register</h2>
+    <h2 class="text-xl font-bold text-brand-800"><?= t('common.auto.compliance_register') ?></h2>
     <?php if ($gate?->allows('compliance.manage')): ?>
       <a href="/compliance/create" class="btn-primary text-sm">+ <?= te('action.create') ?></a>
     <?php endif; ?>
@@ -51,7 +51,7 @@ $statusIcons = [
       </select>
     </div>
     <div>
-      <label for="reference_type" class="form-label">Reference Type</label>
+      <label for="reference_type" class="form-label"><?= t('common.auto.reference_type') ?></label>
       <select id="reference_type" name="reference_type" class="form-input">
         <option value=""><?= te('general.all') ?></option>
         <?php foreach (['vehicle', 'driver', 'tenant'] as $rt): ?>
@@ -80,10 +80,10 @@ $statusIcons = [
           <tr>
             <th>Document / Licence</th>
             <th>Category</th>
-            <th>Reference</th>
+            <th><?= t('common.auto.reference') ?></th>
             <th>Licence No.</th>
-            <th>Issue Date</th>
-            <th>Expiry Date</th>
+            <th><?= t('common.auto.issue_date') ?></th>
+            <th><?= t('common.auto.expiry_date') ?></th>
             <th><?= te('common.status') ?: 'Status' ?></th>
             <th><span class="sr-only">Actions</span></th>
           </tr>

@@ -11,10 +11,10 @@ $statusClasses = [
   <div class="flex items-center justify-between flex-wrap gap-4">
     <div>
       <h2 class="text-xl font-bold text-brand-800">Payments</h2>
-      <p class="text-sm text-muted">Payment receipts and transaction history</p>
+      <p class="text-sm text-muted"><?= t('common.auto.payment_receipts_and_transaction_history') ?></p>
     </div>
     <?php if ($gate?->allows('payments.record')): ?>
-      <a href="/invoices" class="btn-primary text-sm">Record from invoice</a>
+      <a href="/invoices" class="btn-primary text-sm"><?= t('common.auto.record_from_invoice') ?></a>
     <?php endif; ?>
   </div>
 
@@ -26,7 +26,7 @@ $statusClasses = [
     <div>
       <label for="status" class="form-label">Status</label>
       <select id="status" name="status" class="form-input">
-        <option value="">All statuses</option>
+        <option value=""><?= t('common.auto.all_statuses') ?></option>
         <?php foreach ($statuses as $status): ?>
           <option value="<?= e($status) ?>" <?= ($filters['status'] ?? '') === $status ? 'selected' : '' ?>><?= e(ucfirst($status)) ?></option>
         <?php endforeach; ?>
@@ -35,7 +35,7 @@ $statusClasses = [
     <div>
       <label for="method" class="form-label">Method</label>
       <select id="method" name="method" class="form-input">
-        <option value="">All methods</option>
+        <option value=""><?= t('common.auto.all_methods') ?></option>
         <?php foreach ($methods as $method): ?>
           <option value="<?= e($method) ?>" <?= ($filters['method'] ?? '') === $method ? 'selected' : '' ?>><?= e(strtoupper(str_replace('_', ' ', $method))) ?></option>
         <?php endforeach; ?>
@@ -58,7 +58,7 @@ $statusClasses = [
       <div class="p-8 text-center text-muted"><?= ui_icon('wallet', 'ui-icon text-4xl') ?><p class="mt-2">No payments found.</p></div>
     <?php else: ?>
       <table class="table-brand">
-        <thead><tr><th>Date</th><th>Customer</th><th>Invoice</th><th>Amount</th><th>Method</th><th>Reference</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <thead><tr><th>Date</th><th>Customer</th><th>Invoice</th><th>Amount</th><th>Method</th><th><?= t('common.auto.reference') ?></th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
         <tbody>
           <?php foreach ($result['data'] as $payment): ?>
             <tr>

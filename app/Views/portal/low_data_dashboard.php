@@ -22,7 +22,7 @@
 </div>
 
 <?php if (!empty($recentInvoices)): ?>
-  <h2>Recent Invoices</h2>
+  <h2><?= t('common.auto.recent_invoices') ?></h2>
   <table>
     <thead><tr><th>Invoice</th><th>Amount</th><th>Status</th></tr></thead>
     <tbody>

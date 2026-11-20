@@ -33,6 +33,10 @@ class SettingsController
     private const SETTING_KEYS = [
         // Branding
         'product_name', 'primary_color', 'footer_credit_visible', 'logo_path',
+        'contact_phone', 'contact_email', 'contact_website', 'contact_address',
+        'brand_tagline', 'registration_number', 'tax_id', 'postal_address', 'company_city',
+        'support_url', 'facebook_url', 'linkedin_url', 'instagram_url',
+        'document_accent_color', 'document_accent_mode', 'footer_note', 'logo_position', 'logo_size',
         // Billing
         'currency_code', 'invoice_prefix', 'default_tax_rate', 'grace_days',
         'dunning_enabled', 'dunning_day_1', 'dunning_day_2', 'dunning_day_3',
@@ -133,6 +137,35 @@ class SettingsController
             $color = trim((string) $request->input('primary_color', ''));
             if ($color !== '' && !preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $color)) {
                 Session::flash('error', 'Enter a valid brand colour.');
+                return $response->redirect('/settings?tab=branding');
+            }
+            $email = trim((string) $request->input('contact_email', ''));
+            if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                Session::flash('error', 'Enter a valid company contact email.');
+                return $response->redirect('/settings?tab=branding');
+            }
+            foreach (['contact_website', 'support_url', 'facebook_url', 'linkedin_url', 'instagram_url'] as $urlKey) {
+                $url = trim((string) $request->input($urlKey, ''));
+                if ($url !== '' && (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('/^https?:\/\//i', $url))) {
+                    Session::flash('error', 'Enter valid website and social links beginning with http:// or https://.');
+                    return $response->redirect('/settings?tab=branding');
+                }
+            }
+            $accentMode = (string) $request->input('document_accent_mode', 'system');
+            if (!in_array($accentMode, ['system', 'custom'], true)) {
+                Session::flash('error', 'Choose a valid document colour mode.');
+                return $response->redirect('/settings?tab=branding');
+            }
+            $accent = trim((string) $request->input('document_accent_color', ''));
+            if ($accent !== '' && !preg_match('/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $accent)) {
+                Session::flash('error', 'Enter a valid document accent colour.');
+                return $response->redirect('/settings?tab=branding');
+            }
+            $logoPosition = (string) $request->input('logo_position', 'left');
+            $logoSize = (string) $request->input('logo_size', 'medium');
+            if (!in_array($logoPosition, ['left', 'center', 'right'], true)
+                || !in_array($logoSize, ['small', 'medium', 'large'], true)) {
+                Session::flash('error', 'Choose a valid logo layout.');
                 return $response->redirect('/settings?tab=branding');
             }
         }
@@ -262,7 +295,11 @@ class SettingsController
     private function keysForTab(string $tab): array
     {
         return match ($tab) {
-            'branding'      => ['product_name', 'primary_color', 'footer_credit_visible', 'default_locale', 'timezone'],
+            'branding'      => ['product_name', 'primary_color', 'footer_credit_visible', 'default_locale', 'timezone',
+                                'contact_phone', 'contact_email', 'contact_website', 'contact_address',
+                                'brand_tagline', 'registration_number', 'tax_id', 'postal_address', 'company_city',
+                                'support_url', 'facebook_url', 'linkedin_url', 'instagram_url',
+                                'document_accent_color', 'document_accent_mode', 'footer_note', 'logo_position', 'logo_size'],
             'billing'       => ['currency_code', 'invoice_prefix', 'default_tax_rate', 'grace_days',
                                 'dunning_enabled', 'dunning_day_1', 'dunning_day_2', 'dunning_day_3'],
             'integrations'  => ['sms_provider', 'sms_username', 'sms_sender_id', 'sms_env',

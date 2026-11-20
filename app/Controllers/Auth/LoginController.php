@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Auth;
 
-use App\Core\{Request, Response, Session};
+use App\Core\{Database, Request, Response, Session};
 use App\Helpers\MsisdnHelper;
 use App\Models\UserModel;
 use App\Services\{UserService, Validator};
@@ -109,6 +109,7 @@ class LoginController
         if ($user['status'] === 'pending' && !empty($user['must_change_password'])
             && ($user['role_slug'] ?? '') !== 'customer') {
             Session::start(config('app.session'));
+            Session::clearAuthenticatedIdentity();
             Session::set('staff_phone_pending_user_id', (int)$user['id']);
             Session::set('staff_phone_pending_tenant_id', $tenantId);
             return $response->redirect('/staff/verify');
@@ -119,15 +120,23 @@ class LoginController
                 ['identifier' => [t('auth.login.account_inactive')]], ['next' => $next]);
         }
 
+        // A successful credential check starts a new account context. Clear a
+        // previous admin/customer identity before entering 2FA or login so a
+        // pending challenge cannot continue under the old user's session.
+        Session::start(config('app.session'));
+        Session::clearAuthenticatedIdentity();
+
         // Field users do not have access to the staff reporting dashboard.
         // Send them to their field workspace when no explicit destination was
         // requested, including after the optional two-factor challenge.
         if ($next === '/dashboard') {
-            $next = match ($user['role_slug'] ?? '') {
-                'community_collector' => '/collector/jobs',
-                'driver'              => '/driver/jobs',
-                default               => $next,
-            };
+            $hasCollectorProfile = (bool) Database::getInstance()->scalar(
+                'SELECT 1 FROM collectors WHERE user_id = ? AND tenant_id = ? AND deleted_at IS NULL LIMIT 1',
+                [(int)$user['id'], $tenantId]
+            );
+            $next = $hasCollectorProfile || ($user['role_slug'] ?? '') === 'community_collector'
+                ? '/collector/jobs'
+                : (($user['role_slug'] ?? '') === 'driver' ? '/driver/jobs' : $next);
         }
 
         // ── Record success ────────────────────────────────────────────────────
