@@ -2,8 +2,10 @@ Options -Indexes
 RewriteEngine On
 RewriteBase /WMS/
 
-# Keep the project root private and send its root URL to the web front controller.
-RewriteRule ^$ public/ [R=302,L]
+# Keep the project root private and internally serve the public web root at `/`.
+# This avoids relying on a redirect that some Apache configurations re-check
+# against the private-root deny rule on the next request.
+RewriteRule ^$ public/ [L]
 
 # Allow requests only into the public web root. Application source, configuration,
 # dependencies, and storage remain outside the document-accessible area.
