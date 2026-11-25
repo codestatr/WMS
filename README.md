@@ -54,6 +54,28 @@ Customers use the separate portal at /portal/login, with phone-and-OTP or linked
 
 ## Quick Start
 
+### Run with Docker (recommended for another PC)
+
+Install Docker Desktop (Windows/macOS) or Docker Engine with the Compose plugin (Linux), then copy the project to the target PC. From the project directory, create a separate Docker environment file so your existing WAMP `.env` stays untouched:
+
+```bash
+cp .env.docker.example .env.docker
+```
+
+On Windows PowerShell, use `Copy-Item .env.docker.example .env.docker`. Edit `.env.docker`: replace both database passwords with different strong values, set a strong initial administrator password, generate `APP_KEY` and `SECRETS_KEY` as 64-character hexadecimal strings, and set `APP_URL` to the address users will open. For a new key in PHP, run `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"` twice on any machine with PHP, then paste the two results. Keep `.env.docker` private and back it up securely; losing `SECRETS_KEY` makes encrypted tenant credentials unreadable.
+
+Start the system:
+
+```bash
+docker compose --env-file .env.docker up --build -d
+```
+
+Open `http://localhost:8080` (or the remote PC's hostname/IP and configured `HTTP_PORT`). On first start the app waits for MySQL, applies database migrations, seeds initial data, and creates the administrator from `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD`. Initial seeding runs only once for the persistent storage volume. To inspect startup messages use `docker compose --env-file .env.docker logs -f app`. To stop it use `docker compose --env-file .env.docker down`; this preserves the database and uploads. `docker compose --env-file .env.docker down -v` deletes those persistent volumes and their data.
+
+Back up the database and uploaded files regularly. For example, `docker compose --env-file .env.docker exec -T db sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' > wms.sql` exports the database; back up the `wms_storage` volume separately. For a public internet deployment, put a TLS reverse proxy in front and set `APP_URL` to the HTTPS domain and `SESSION_SECURE=true`.
+
+### Run manually
+
 ```bash
 # 1. Clone & install dependencies
 git clone <repo> wms

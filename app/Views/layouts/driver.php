@@ -15,16 +15,25 @@ $fieldNav = $isCollector
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($locale) ?>" dir="<?= $dir ?>"
-      data-theme=""
+      data-theme="<?= e(tenant_theme_mode($tenant ?? null)) ?>"
       data-locale="<?= e($locale) ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
-  <meta name="theme-color" content="<?= e(theme_color('sidebar-bg')) ?>">
+  <meta name="theme-color" content="<?= e($tenant?->primaryColor() ?? theme_color('sidebar-bg')) ?>">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title><?= e($title) ?> | <?= e($appName) ?></title>
+
+  <script>
+    (function () {
+      try {
+        var theme = <?= json_encode(tenant_theme_mode($tenant ?? null)) ?>;
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_) { document.documentElement.setAttribute('data-theme', <?= json_encode(tenant_theme_mode($tenant ?? null)) ?>); }
+    })();
+  </script>
 
   <link rel="stylesheet" href="<?= asset('css/app.min.css') ?>">
   <?= tenant_brand_css($tenant) ?>

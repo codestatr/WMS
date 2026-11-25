@@ -22,10 +22,11 @@ $appName   = wms_brand_name($tenant ?? null);
 $logoPath  = $tenant?->get('logo_path') ?? null;
 $flashData = \App\Core\Session::getFlash();
 $csrfToken = csrf_token();
+$themeMode = tenant_theme_mode($tenant ?? null);
 ?>
 <!DOCTYPE html>
 <html lang="<?= e($locale) ?>" dir="<?= $dir ?>"
-      data-theme=""
+      data-theme="<?= e($themeMode) ?>"
       data-locale="<?= e($locale) ?>"
       data-low-data="<?= e(\App\Core\Session::get('low_data_mode', '0')) ?>">
 <head>
@@ -35,6 +36,18 @@ $csrfToken = csrf_token();
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="<?= e(theme_color('sidebar-bg')) ?>">
   <meta name="theme-color" media="(prefers-color-scheme: dark)"  content="<?= e(theme_color('sidebar-bg-dark')) ?>">
   <title><?= e($title) ?> | <?= e($appName) ?></title>
+
+  <!-- Apply the saved theme before CSS paints to prevent a dark flash on navigation. -->
+  <script>
+    (function () {
+      try {
+        var theme = <?= json_encode($themeMode) ?>;
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_) {
+        document.documentElement.setAttribute('data-theme', <?= json_encode($themeMode) ?>);
+      }
+    })();
+  </script>
 
   <?php if (!empty($canonicalUrl)): ?>
   <link rel="canonical" href="<?= e($canonicalUrl) ?>">
@@ -86,7 +99,7 @@ $csrfToken = csrf_token();
     <!-- Footer -->
     <footer class="px-6 py-3 text-xs text-muted border-t border-surface text-end">
       <?php if (config('app.footer_credit_visible') && !($tenant?->get('footer_credit_visible') === 0)): ?>
-        <?= te('footer.credit') ?> &mdash;
+        <?= e(footer_credit_text($locale)) ?> &mdash;
       <?php endif; ?>
       &copy; <?= date('Y') ?> <?= e($appName) ?>
     </footer>

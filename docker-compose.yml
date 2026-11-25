@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      STORAGE_PATH: /var/www/wms/storage
+      APP_URL: ${APP_URL:-http://localhost:8080}
+      SESSION_SECURE: ${SESSION_SECURE:-false}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - wms_storage:/var/www/wms/storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-wms}
+      MYSQL_USER: ${DB_USER:-wms_user}
+      MYSQL_PASSWORD: ${DB_PASS:?Set a strong DB_PASS in .env.docker}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:?Set a strong DB_ROOT_PASS in .env.docker}
+    volumes:
+      - wms_database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--host=127.0.0.1", "--user=root", "--password=${DB_ROOT_PASS}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  wms_database:
+  wms_storage:

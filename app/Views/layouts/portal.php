@@ -1,10 +1,18 @@
 <!DOCTYPE html>
-<html lang="<?= e($locale ?? 'en') ?>" dir="<?= ($isRtl ?? false) ? 'rtl' : 'ltr' ?>">
+<html lang="<?= e($locale ?? 'en') ?>" dir="<?= ($isRtl ?? false) ? 'rtl' : 'ltr' ?>" data-theme="<?= e(tenant_theme_mode($tenant ?? null)) ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="<?= e($tenant?->primaryColor() ?? theme_color('sidebar-bg')) ?>">
   <title><?= e($title ?? 'My Account') ?> | <?= e(wms_brand_name($tenant ?? null)) ?></title>
+  <script>
+    (function () {
+      try {
+        var theme = <?= json_encode(tenant_theme_mode($tenant ?? null)) ?>;
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (_) { document.documentElement.setAttribute('data-theme', <?= json_encode(tenant_theme_mode($tenant ?? null)) ?>); }
+    })();
+  </script>
   <link rel="stylesheet" href="<?= e(asset('css/app.min.css')) ?>">
   <?= tenant_brand_css($tenant) ?>
   <style>
@@ -138,7 +146,7 @@
         <a href="/faq" class="hover:text-brand-800">Help</a>
       </div>
       <?php if ($tenant?->footerCreditVisible()): ?>
-        <span><?= te('footer.credit') ?></span>
+        <span><?= e(footer_credit_text($locale ?? null)) ?></span>
       <?php endif; ?>
     </div>
   </footer>

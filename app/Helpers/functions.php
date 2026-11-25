@@ -79,6 +79,29 @@ function theme_color(string $token): string
     return 'currentColor';
 }
 
+/** Return the tenant-wide appearance preference shared by all portals and users. */
+function tenant_theme_mode(mixed $tenant = null): string
+{
+    static $modes = [];
+    $tenantId = $tenant instanceof \App\Core\TenantScope
+        ? $tenant->id()
+        : (is_array($tenant) ? (int)($tenant['id'] ?? 0)
+            : (is_object($tenant) && method_exists($tenant, 'get') ? (int)$tenant->get('id', 0) : 0));
+    if ($tenantId < 1) return 'light';
+    if (isset($modes[$tenantId])) return $modes[$tenantId];
+
+    try {
+        $value = \App\Core\Database::getInstance()->scalar(
+            "SELECT `value` FROM tenant_settings WHERE tenant_id=? AND `key`='theme_mode' LIMIT 1",
+            [$tenantId]
+        );
+        $modes[$tenantId] = in_array($value, ['light', 'dark'], true) ? $value : 'light';
+    } catch (\Throwable) {
+        $modes[$tenantId] = 'light';
+    }
+    return $modes[$tenantId];
+}
+
 /** Pick a readable theme foreground for a PDF or metadata color value. */
 function theme_contrast_text(string $hex): string
 {
@@ -118,7 +141,10 @@ function tenant_brand_css(mixed $tenant = null): string
     $luminance = (0.2126 * $red + 0.7152 * $green + 0.0722 * $blue) / 255;
     $foreground = $luminance > 0.58 ? '#0F172A' : '#FFFFFF';
 
-    return '<style>:root{--brand-800:' . $brandChannels . ';--primary:' . $color
+    // The dark-mode stylesheet uses more specific selectors than :root. Repeat
+    // the tenant tokens at matching specificity so the selected tenant brand
+    // remains visible in both light and dark mode, including the PWA header.
+    return '<style>:root,:root[data-theme="dark"],:root:not([data-theme="light"]){--brand-800:' . $brandChannels . ';--primary:' . $color
         . ';--on-primary:' . $foreground . ';--primary-hover:' . $hover . ';--sidebar-bg:' . $color
         . ';--sidebar-bg-dark:' . $hover . ';--sidebar-active-bg:' . $hover
         . ';--sidebar-text:' . $foreground
@@ -280,6 +306,13 @@ function tn(string $key, int|float $n, array $params = [], ?string $locale = nul
 function te(string $key, array $params = [], ?string $locale = null): string
 {
     return htmlspecialchars(t($key, $params, $locale), ENT_QUOTES, 'UTF-8');
+}
+
+/** Resolve configurable footer credit text, falling back to the active locale. */
+function footer_credit_text(?string $locale = null): string
+{
+    $custom = trim((string)config('app.footer_credit_text', ''));
+    return $custom !== '' ? $custom : t('footer.credit', [], $locale);
 }
 
 // ── CSRF ──────────────────────────────────────────────────────────────────────

@@ -82,9 +82,8 @@
   const Theme = {
     KEY: 'wms_theme',
     init() {
-      const saved = localStorage.getItem(this.KEY);
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const theme = saved || (prefersDark ? 'dark' : 'light');
+      const saved = document.documentElement.getAttribute('data-theme');
+      const theme = saved === 'dark' || saved === 'light' ? saved : 'light';
       this.apply(theme);
     },
     apply(theme) {
@@ -97,7 +96,23 @@
     },
     toggle() {
       const current = document.documentElement.getAttribute('data-theme') || 'light';
-      this.apply(current === 'dark' ? 'light' : 'dark');
+      const next = current === 'dark' ? 'light' : 'dark';
+      this.apply(next);
+      const endpoint = document.getElementById('theme-toggle')?.dataset.themeEndpoint;
+      if (endpoint) {
+        fetch(endpoint, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+            'X-CSRF-Token': window.WMS?.csrfToken || '',
+            'Accept': 'application/json',
+          },
+          body: new URLSearchParams({ theme: next }),
+        }).then(response => {
+          if (!response.ok) throw new Error('Theme preference was not saved');
+        }).catch(() => this.apply(current));
+      }
     },
   };
   Theme.init();
@@ -108,6 +123,47 @@
   const sidebarToggle  = document.getElementById('sidebar-toggle');
   const sidebar        = document.getElementById('sidebar');
   const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+  // Keep the sidebar at the same position across full-page navigation.
+  const sidebarScrollArea = sidebar?.querySelector('nav');
+  const sidebarScrollKey = 'wms_sidebar_scroll';
+  if (sidebarScrollArea) {
+    const saveSidebarScroll = () => {
+      try { sessionStorage.setItem(sidebarScrollKey, String(sidebarScrollArea.scrollTop)); } catch (_) {}
+    };
+    try {
+      const savedScroll = Number(sessionStorage.getItem(sidebarScrollKey));
+      if (Number.isFinite(savedScroll) && savedScroll > 0) {
+        sidebarScrollArea.scrollTop = savedScroll;
+      }
+    } catch (_) {}
+    sidebarScrollArea.addEventListener('scroll', saveSidebarScroll, { passive: true });
+    window.addEventListener('pagehide', saveSidebarScroll);
+  }
+
+  // Move the active highlight immediately on normal sidebar navigation. The
+  // next page still renders its server-side active item as the source of truth.
+  document.querySelectorAll('#sidebar .sidebar-nav-item').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (link.target && link.target !== '_self' || link.hasAttribute('download')) return;
+
+      let destination;
+      try {
+        destination = new URL(link.href, window.location.href);
+      } catch (_) {
+        return;
+      }
+      if (destination.origin !== window.location.origin) return;
+
+      document.querySelectorAll('#sidebar .sidebar-nav-item.active').forEach(item => {
+        item.classList.remove('active');
+        item.setAttribute('aria-current', 'false');
+      });
+      link.classList.add('active');
+      link.setAttribute('aria-current', 'page');
+    });
+  });
 
   const employeeImportForm = document.getElementById('employee-csv-import');
   if (employeeImportForm) {

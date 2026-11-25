@@ -69,12 +69,15 @@ $currentPath      = $_SERVER['REQUEST_URI'] ?? '/';
   </div>
 
   <!-- Dark/light mode toggle -->
+  <?php if ($gate?->allows('settings.manage')): ?>
   <button id="theme-toggle"
+          data-theme-endpoint="<?= e(request_base_url() . '/settings/theme') ?>"
           type="button"
           class="p-2 rounded hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           aria-label="Toggle dark mode">
     <span id="theme-icon" aria-hidden="true"><?= ui_icon('moon') ?></span>
   </button>
+  <?php endif; ?>
 
   <!-- Notification bell -->
   <button type="button"

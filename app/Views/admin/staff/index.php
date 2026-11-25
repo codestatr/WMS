@@ -25,6 +25,9 @@
             <td><span class="badge <?= ($person['status'] ?? '') === 'active' ? 'badge-success' : 'badge-neutral' ?>"><?= e(match ($person['status'] ?? '') { 'suspended' => 'Disabled', 'closed' => 'Blocked', default => ucfirst($person['status'] ?? 'Unknown') }) ?></span></td>
             <?php if ($gate?->allows('users.manage')): ?>
               <td><div class="flex flex-wrap gap-2">
+                <?php if (($person['status'] ?? '') === 'pending'): ?>
+                  <form method="POST" action="/staff/<?= (int)$person['id'] ?>/verification-code" onsubmit="return confirm('Generate a fresh six-digit verification code for this staff member?');"><?= csrf_field() ?><button class="btn-secondary" type="submit">Generate verification code</button></form>
+                <?php endif; ?>
                 <?php if ((int)$person['id'] !== (int)($user['id'] ?? 0)): ?>
                   <form method="POST" action="/staff/<?= (int)$person['id'] ?>/password-reset" onsubmit="return confirm('Generate a temporary password for this staff member? Their active sessions will end and they will need to choose a new password at next sign-in.');"><?= csrf_field() ?><button class="btn-secondary" type="submit"><?= t('common.auto.reset_password') ?></button></form>
                 <?php endif; ?>

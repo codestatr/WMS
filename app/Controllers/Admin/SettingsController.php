@@ -235,6 +235,23 @@ class SettingsController
 
     // ── Logo upload ───────────────────────────────────────────────────────────
 
+    public function updateTheme(Request $request, Response $response): Response
+    {
+        $request->get('gate')?->authorize('settings.manage');
+        $theme = (string)$request->input('theme', '');
+        if (!in_array($theme, ['light', 'dark'], true)) {
+            return $response->status(422)->json(['error' => 'Choose light or dark mode.']);
+        }
+
+        Database::getInstance()->statement(
+            "INSERT INTO tenant_settings (tenant_id, `key`, `value`, updated_at)
+             VALUES (?, 'theme_mode', ?, NOW())
+             ON DUPLICATE KEY UPDATE value=VALUES(value), updated_at=NOW()",
+            [(int)$request->get('tenant')->id(), $theme]
+        );
+        return $response->json(['ok' => true, 'theme' => $theme]);
+    }
+
     public function uploadLogo(Request $request, Response $response): Response
     {
         $request->get('gate')?->authorize('settings.manage');

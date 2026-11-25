@@ -17,7 +17,7 @@ $old = $old ?? [];
     <section class="card space-y-4">
       <div>
         <h1 class="text-2xl font-bold text-brand-800"><?= t('common.auto.verify_your_staff_account') ?></h1>
-        <p class="text-sm text-muted mt-2">Enter the six digit code sent to your phone after signing in with your staff password. The code expires after 10 minutes.</p>
+        <p class="text-sm text-muted mt-2">Enter the six-digit code provided by your administrator after you sign in with your staff password. The code expires after 10 minutes.</p>
       </div>
 
       <?php foreach (\App\Core\Session::getFlash() as $messages): foreach ($messages as $message): ?>
@@ -38,10 +38,7 @@ $old = $old ?? [];
         <button type="submit" class="btn-primary w-full"><?= t('common.auto.verify_phone') ?></button>
       </form>
 
-      <form method="POST" action="/staff/verify/resend">
-        <?= csrf_field() ?>
-        <button type="submit" class="btn-secondary w-full"><?= t('common.auto.resend_code') ?></button>
-      </form>
+      <p class="text-center text-sm text-muted">If the code expires, ask your administrator to generate a fresh one from Staff Accounts.</p>
       <p class="text-center text-sm"><a href="/login" class="text-link hover:underline"><?= t('common.auto.back_to_sign_in') ?></a></p>
     </section>
   </main>

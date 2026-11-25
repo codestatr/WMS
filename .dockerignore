@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+.cache
+.phpunit.result.cache
+tests
+tmp
+storage/**
+!storage/.htaccess
+!storage/**/.gitkeep

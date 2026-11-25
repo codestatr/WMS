@@ -48,7 +48,7 @@ return [
 
     // Footer credit
     'footer_credit_visible' => env('FOOTER_CREDIT_VISIBLE', true),
-    'footer_credit_text'    => 'Built by Dev santo',
+    'footer_credit_text'    => env('FOOTER_CREDIT_TEXT', ''),
 
     // Product name (configurable per tenant)
     'product_name' => env('APP_NAME', 'WMS'),

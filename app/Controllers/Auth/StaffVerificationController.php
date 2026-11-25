@@ -70,40 +70,7 @@ class StaffVerificationController
             Session::flash('info', 'Enter your staff phone number and password first.');
             return $response->redirect('/login');
         }
-        $db = Database::getInstance();
-        $staff = $db->selectOne(
-            "SELECT u.id, u.phone, u.preferred_locale FROM users u JOIN roles r ON r.id=u.role_id
-             WHERE u.tenant_id=? AND u.id=? AND u.status='pending'
-               AND u.must_change_password=1 AND r.slug<>'customer'
-             LIMIT 1",
-            [$tenant->id(), $staffId]
-        );
-
-        if ($staff) {
-            $recentlySent = (int)$db->scalar(
-                "SELECT COUNT(*) FROM notification_queue
-                 WHERE tenant_id=? AND reference_type='staff_phone_verify' AND reference_id=?
-                   AND created_at > DATE_SUB(NOW(), INTERVAL 1 MINUTE)",
-                [$tenant->id(), $staff['id']]
-            );
-            if ($recentlySent === 0) {
-                $otp = $this->users->generateOtp((int)$staff['id'], 'staff_phone_verify');
-                $tenantName = (string)($db->scalar(
-                    "SELECT COALESCE(product_name, name) FROM tenants WHERE id=? LIMIT 1",
-                    [$tenant->id()]
-                ) ?? 'WMS');
-                $verifyUrl = request_base_url() . '/staff/verify';
-                $body = "Your {$tenantName} staff verification code is {$otp}. It expires in 10 minutes. Verify your account at {$verifyUrl}";
-                $db->insert(
-                    "INSERT INTO notification_queue
-                        (tenant_id, channel, recipient, locale, subject, body, status, reference_type, reference_id, created_at, updated_at)
-                     VALUES (?, 'sms', ?, ?, '', ?, 'pending', 'staff_phone_verify', ?, NOW(), NOW())",
-                    [$tenant->id(), $staff['phone'], $staff['preferred_locale'] ?? 'en', $body, $staff['id']]
-                );
-            }
-        }
-
-        Session::flash('info', 'If the number belongs to a pending staff account, a new code has been queued. Please wait one minute before requesting another.');
+        Session::flash('info', 'Ask your administrator to generate a fresh verification code from Staff Accounts.');
         return $response->redirect('/staff/verify');
     }
 

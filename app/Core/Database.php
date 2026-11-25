@@ -31,7 +31,9 @@ class Database
         try {
             $this->pdo = new PDO($dsn, $config['username'], $config['password'], $config['options'] ?? []);
         } catch (PDOException $e) {
-            // Don't expose credentials in exception messages
+            // Keep connection details out of the page while preserving the
+            // driver error for server-side troubleshooting.
+            error_log(sprintf('[WMS] Database connection failed (%s): %s', (string)$e->getCode(), $e->getMessage()));
             throw new \RuntimeException('Database connection failed. Check your .env configuration.');
         }
 

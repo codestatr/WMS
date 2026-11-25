@@ -165,6 +165,7 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
   $r->get ('/staff',        'Admin\StaffController@index');
   $r->get ('/staff/create', 'Admin\StaffController@create');
   $r->post('/staff',        'Admin\StaffController@store');
+  $r->post('/staff/{id}/verification-code', 'Admin\StaffController@generateVerificationCode');
   $r->get ('/staff/{id}/password-reset', function ($request, $response) {
       \App\Core\Session::flash('info', 'Use the Reset Password action on the staff list to generate a temporary password.');
       return $response->redirect('/staff');
@@ -1541,6 +1542,7 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
     // ── Settings ──────────────────────────────────────────────────────────────
     $r->get ('/settings',                  'Admin\SettingsController@show');
     $r->post('/settings',                  'Admin\SettingsController@save');
+    $r->post('/settings/theme',            'Admin\SettingsController@updateTheme');
     $r->post('/settings/logo',             'Admin\SettingsController@uploadLogo');
 
     // ── Feature flags (quick toggles) ─────────────────────────────────────────

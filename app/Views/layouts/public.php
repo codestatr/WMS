@@ -60,7 +60,7 @@
         <a href="/faq"     class="hover:text-brand-800"><?= te('public.nav_faq') ?></a>
       </div>
       <?php if ($tenant?->footerCreditVisible()): ?>
-        <span><?= te('footer.credit') ?></span>
+        <span><?= e(footer_credit_text($locale ?? null)) ?></span>
       <?php endif; ?>
     </div>
   </footer>

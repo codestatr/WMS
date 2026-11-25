@@ -95,7 +95,7 @@ function authInput(string $field, string $type, string $labelKey, array $errors,
 
     <p class="text-center text-xs text-muted">
       <?php if (config('app.footer_credit_visible')): ?>
-        <?= te('footer.credit') ?>
+        <?= e(footer_credit_text($locale ?? null)) ?>
       <?php endif; ?>
     </p>
   </div>

@@ -119,8 +119,9 @@ if (!function_exists('sidebarGroupStart')) {
     </div>
 
     <?php if (sidebarCanSeeAny(['routes.view','schedules.view','pickups.view','bins.view','vehicles.view','collection_tasks.view','inventory.view'], $gate)): ?>
-    <?php sidebarGroupStart(te('nav.group.collection') ?: 'Collection', ['/routes','/schedules','/pickup-requests','/tasks','/bins','/vehicles','/inventory'], $currentPath); ?>
+    <?php sidebarGroupStart(te('nav.group.collection') ?: 'Collection', ['/routes','/zones','/schedules','/pickup-requests','/tasks','/bins','/vehicles','/inventory'], $currentPath); ?>
       <?php sidebarItem('/routes', 'map', 'nav.routes', $currentPath, 'routes.view', $gate); ?>
+      <?php sidebarItem('/zones', 'map', 'Zones', $currentPath, 'routes.view', $gate); ?>
       <?php sidebarItem('/schedules', 'calendar', 'nav.schedules', $currentPath, 'schedules.view', $gate); ?>
       <?php sidebarItem('/pickup-requests', 'truck', 'nav.pickups', $currentPath, 'pickups.view', $gate); ?>
       <?php sidebarItem('/tasks', 'clipboard', 'Collection Tasks', $currentPath, 'collection_tasks.view', $gate); ?>

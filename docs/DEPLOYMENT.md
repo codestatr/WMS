@@ -56,8 +56,11 @@ Navigate to `http://your-domain.com/install.php` and follow the 6-step wizard.
 
 **After completion:**
 ```bash
+grep '^INSTALLER_LOCKED=' .env   # installer should have written true
 rm public/install.php   # mandatory security step
 ```
+
+If an existing installation redirects to `install.php` and shows “Already installed,” add `INSTALLER_LOCKED=true` to its `.env` and reload the site. The installer writes this setting for new installations.
 
 ---
 

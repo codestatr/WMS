@@ -17,7 +17,7 @@ class StaffController
     {
         $request->get('gate')?->authorize('users.view');
         $rows = Database::getInstance()->select(
-            "SELECT u.id, u.name, u.email, u.phone, u.status, u.created_at,
+            "SELECT u.id, u.name, u.email, u.phone, u.status, u.must_change_password, u.created_at,
                     r.name AS role_name, r.slug AS role_slug
              FROM users u JOIN roles r ON r.id=u.role_id
              WHERE u.tenant_id=? AND r.slug NOT IN ('customer','platform_owner','super_admin')
@@ -38,6 +38,38 @@ class StaffController
             'title' => 'Create Staff Account', 'roles' => $this->assignableRoles(),
             'errors' => [], 'old' => [],
         ]);
+    }
+
+    public function generateVerificationCode(Request $request, Response $response): Response
+    {
+        $request->get('gate')?->authorize('users.manage');
+        $tenantId = (int)$request->get('tenant')->id();
+        $staffId = (int)$request->route('id');
+        $db = Database::getInstance();
+        $staff = $db->selectOne(
+            "SELECT u.id, u.name FROM users u JOIN roles r ON r.id=u.role_id
+             WHERE u.id=? AND u.tenant_id=? AND u.status='pending'
+               AND u.deleted_at IS NULL
+               AND r.slug NOT IN ('customer','platform_owner','super_admin')
+             LIMIT 1",
+            [$staffId, $tenantId]
+        );
+
+        if (!$staff) {
+            Session::flash('error', 'A verification code can only be generated for a pending staff account.');
+            return $response->redirect('/staff');
+        }
+
+        // Cancel older queued codes so a later SMS send cannot deliver a stale code.
+        $db->statement(
+            "UPDATE notification_queue SET status='cancelled', updated_at=NOW()
+             WHERE tenant_id=? AND reference_type='staff_phone_verify' AND reference_id=?
+               AND status='pending'",
+            [$tenantId, $staffId]
+        );
+        $otp = $this->users->generateOtp($staffId, 'staff_phone_verify');
+        Session::flash('info', 'Verification code for ' . $staff['name'] . ': ' . $otp . '. It expires in 10 minutes; share it directly with the staff member.');
+        return $response->redirect('/staff');
     }
 
     public function resetPassword(Request $request, Response $response): Response
@@ -214,24 +246,10 @@ class StaffController
             }
 
             $otp = $this->users->generateOtp((int)$staff['id'], 'staff_phone_verify');
-            $tenantName = (string)($db->scalar(
-                "SELECT COALESCE(product_name, name) FROM tenants WHERE id=? LIMIT 1",
-                [$tenant->id()]
-            ) ?? 'WMS');
-            $verifyUrl = request_base_url() . '/staff/verify';
-            $body = "Your {$tenantName} staff verification code is {$otp}. It expires in 10 minutes. Verify your account at {$verifyUrl}";
-            $db->insert(
-                "INSERT INTO notification_queue
-                    (tenant_id, channel, recipient, locale, subject, body, status, reference_type, reference_id, created_at, updated_at)
-                 VALUES (?, 'sms', ?, ?, '', ?, 'pending', 'staff_phone_verify', ?, NOW(), NOW())",
-                [$tenant->id(), $staff['phone'], $staff['preferred_locale'] ?? 'en', $body, $staff['id']]
-            );
         });
 
         Session::flash('success', 'Staff account created. Initial password: 12345678. The staff member should sign in with their phone and this password first, then enter the phone OTP and choose a new password.');
-        if (config('app.debug')) {
-            Session::flash('info', 'DEV staff OTP: ' . $otp);
-        }
+        Session::flash('info', 'Verification code for ' . trim((string)$input['name']) . ': ' . $otp . '. It expires in 10 minutes; share it directly with the staff member.');
         return $response->redirect('/staff');
     }
 

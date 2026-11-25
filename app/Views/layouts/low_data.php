@@ -85,7 +85,7 @@
   <p class="muted" style="margin-top:4px">
     <a href="?low_data=0"><?= t('common.auto.switch_to_full_site') ?></a> ·
     <a href="/faq">Help</a>
-    <?php if ($tenant?->footerCreditVisible()): ?> · <?= te('footer.credit') ?><?php endif; ?>
+    <?php if ($tenant?->footerCreditVisible()): ?> · <?= e(footer_credit_text($locale ?? null)) ?><?php endif; ?>
   </p>
 </body>
 </html>
