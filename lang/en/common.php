@@ -181,7 +181,7 @@ return [
     'datetime.in'            => 'in :time',
 
     // Footer
-    'footer.credit'          => 'Built by DEV santo',
+    'footer.credit'          => 'Built by Dev Reggy',
     'footer.rights'          => 'All rights reserved.',
 
     // Phase 6 additions
