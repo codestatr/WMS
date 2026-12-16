@@ -57,7 +57,16 @@
         <?php endif; ?>
         <div>
           <label for="bf_loc" class="form-label"><?= te('bins.service_location_id') ?></label>
-          <input type="number" id="bf_loc" name="service_location_id" value="<?= e($old['service_location_id'] ?? '') ?>" min="0" class="form-input">
+          <select id="bf_loc" name="service_location_id" class="form-input">
+            <option value="">No location assigned</option>
+            <?php foreach (($locations ?? []) as $location): ?>
+              <?php $locationTitle = trim(($location['customer_name'] ?? 'Customer') . ' — ' . ($location['label'] ?: 'Location')); ?>
+              <option value="<?= (int) $location['id'] ?>" <?= (string)($old['service_location_id'] ?? '') === (string)$location['id'] ? 'selected' : '' ?>>
+                <?= e($locationTitle) ?><?= !empty($location['plus_code']) ? ' · ' . e($location['plus_code']) : '' ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <?php if (empty($locations)): ?><p class="text-xs text-muted mt-1">No service locations have been created yet. The bin can remain unassigned.</p><?php endif; ?>
         </div>
       </div>
       <div>

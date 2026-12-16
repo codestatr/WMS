@@ -44,9 +44,11 @@ class BinController
     public function create(Request $request, Response $response): Response
     {
         $request->get('gate')?->authorize('bins.manage');
+        $tenantId = (int) $request->get('tenant')->id();
         return $this->layout($response, $request, 'admin/bins/form', [
             'title' => 'Register Bin', 'bin' => null, 'errors' => [], 'old' => [],
             'suggestedCode' => BinModel::generateCode(),
+            'locations' => \App\Models\ServiceLocationModel::forTenant($tenantId),
         ]);
     }
 
@@ -58,8 +60,9 @@ class BinController
         $trans    = $request->get('translator');
         $input    = $request->only(['code','type','size_litres','material','color',
                                      'condition','service_location_id','notes']);
+        $db = \App\Core\Database::getInstance();
 
-        $v = new Validator($input, $trans, \App\Core\Database::getInstance());
+        $v = new Validator($input, $trans, $db);
         $v->required('code')->maxLength('code', 50)
           ->unique('code', 'bins', 'code', null, $tenantId);
 
@@ -67,10 +70,20 @@ class BinController
             return $this->layout($response, $request, 'admin/bins/form', [
                 'title' => 'Register Bin', 'bin' => null, 'errors' => $v->errors(), 'old' => $input,
                 'suggestedCode' => BinModel::generateCode(),
+                'locations' => \App\Models\ServiceLocationModel::forTenant($tenantId),
             ]);
         }
 
-        $locationId  = $v->int('service_location_id');
+        $rawLocationId = trim((string) ($input['service_location_id'] ?? ''));
+        $locationId = $rawLocationId === '' ? null : filter_var($rawLocationId, FILTER_VALIDATE_INT);
+        if ($rawLocationId !== '' && ($locationId === false || !$db->selectOne(
+            "SELECT id FROM service_locations WHERE id=? AND tenant_id=? LIMIT 1",
+            [(int) $locationId, $tenantId]
+        ))) {
+            Session::flash('error', 'Choose a valid service location for this tenant, or leave it unassigned.');
+            return $response->redirect('/bins/create');
+        }
+        $locationId = $locationId === null ? null : (int) $locationId;
         $deployedAt  = $locationId ? date('Y-m-d H:i:s') : null;
 
         $id = BinModel::create([
@@ -95,10 +108,12 @@ class BinController
     {
         $request->get('gate')?->authorize('bins.manage');
         $bin = $this->findOrFail($request);
+        $tenantId = (int) $request->get('tenant')->id();
         return $this->layout($response, $request, 'admin/bins/form', [
             'title' => 'Edit Bin: ' . e($bin['code']),
             'bin' => $bin, 'errors' => [], 'old' => $bin,
             'suggestedCode' => $bin['code'],
+            'locations' => \App\Models\ServiceLocationModel::forTenant($tenantId),
         ]);
     }
 
@@ -107,9 +122,19 @@ class BinController
         $request->get('gate')?->authorize('bins.manage');
         $tenant = $request->get('tenant');
         $bin    = $this->findOrFail($request);
+        $tenantId = (int) $tenant->id();
         $trans  = $request->get('translator');
         $input  = $request->only(['type','size_litres','material','color',
                                    'condition','status','service_location_id','notes']);
+        $rawLocationId = trim((string) ($input['service_location_id'] ?? ''));
+        $locationId = $rawLocationId === '' ? null : filter_var($rawLocationId, FILTER_VALIDATE_INT);
+        if ($rawLocationId !== '' && ($locationId === false || !\App\Core\Database::getInstance()->selectOne(
+            "SELECT id FROM service_locations WHERE id=? AND tenant_id=? LIMIT 1",
+            [(int) $locationId, $tenantId]
+        ))) {
+            Session::flash('error', 'Choose a valid service location for this tenant, or leave it unassigned.');
+            return $response->redirect('/bins/' . (int) $bin['id'] . '/edit');
+        }
 
         BinModel::update([
             'type'                => $input['type'] ?? 'wheelie_bin',
@@ -118,7 +143,7 @@ class BinController
             'color'               => $input['color'] ?? null,
             'condition'           => $input['condition'] ?? 'good',
             'status'              => $input['status'] ?? 'in_stock',
-            'service_location_id' => !empty($input['service_location_id']) ? (int) $input['service_location_id'] : null,
+            'service_location_id' => $locationId === null ? null : (int) $locationId,
             'notes'               => $input['notes'] ?? null,
         ], ['id' => $bin['id'], 'tenant_id' => $tenant->id()]);
 

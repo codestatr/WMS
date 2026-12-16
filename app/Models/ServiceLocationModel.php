@@ -34,6 +34,19 @@ class ServiceLocationModel extends BaseModel
         );
     }
 
+    /** List service locations available to a tenant, with their customer names. */
+    public static function forTenant(int $tenantId): array
+    {
+        return static::db()->select(
+            "SELECT sl.id, sl.customer_id, sl.label, sl.plus_code, c.name AS customer_name
+             FROM service_locations sl
+             JOIN customers c ON c.id=sl.customer_id AND c.tenant_id=sl.tenant_id
+             WHERE sl.tenant_id=? AND c.deleted_at IS NULL
+             ORDER BY c.name, sl.is_primary DESC, sl.label, sl.id",
+            [$tenantId]
+        );
+    }
+
     public static function findByPlusCode(string $plusCode, int $tenantId): ?array
     {
         return static::db()->selectOne(
