@@ -59,7 +59,7 @@ class DriverController
                                      'licence_number','licence_expiry','licence_class',
                                      'emergency_contact_name','emergency_contact_phone','notes']);
 
-        $v = new Validator($input, $trans, \App\Core\Database::getInstance());
+        $v = new Validator($input, $trans, \App\Core\Database::getInstance(), $tenantId);
         $v->required('name')->required('phone')->phone('phone', $tenant->country())
           ->required('password')->password('password')
           ->unique('phone', 'users', 'phone', null, $tenantId)

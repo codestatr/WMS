@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($title ?? 'WMS') ?> | <?= e(wms_brand_name($tenant ?? null)) ?></title>
+  <?= tenant_brand_css($tenant ?? null) ?>
   <style>
     /* Low-data: pure inline CSS, no external files */
     :root{
@@ -12,8 +13,8 @@
       --ld-surface-tint:<?= theme_color('surface-tint') ?>;
       --ld-text:<?= theme_color('text') ?>;
       --ld-muted:<?= theme_color('text-muted') ?>;
-      --ld-primary:<?= theme_color('sidebar-bg') ?>;
-      --ld-on-primary:<?= theme_color('sidebar-text') ?>;
+      --ld-primary:var(--primary,<?= theme_color('sidebar-bg') ?>);
+      --ld-on-primary:var(--on-primary,<?= theme_color('sidebar-text') ?>);
       --ld-border:<?= theme_color('surface-border') ?>;
       --ld-input-border:<?= theme_color('input-border') ?>;
       --success-bg:<?= theme_color('success-bg') ?>;
@@ -30,8 +31,13 @@
     a{color:var(--ld-primary)}
     h1{font-size:1.25rem;margin:8px 0}
     h2{font-size:1.1rem;margin:6px 0}
-    .hdr{background:var(--ld-primary);color:var(--ld-on-primary);padding:6px 8px;margin:-8px -8px 8px -8px;display:flex;justify-content:space-between;align-items:center}
-    .hdr a{color:var(--header-muted);font-size:.85rem}
+    .hdr{background:var(--ld-primary);color:var(--ld-on-primary);padding:10px 12px;margin:-8px -8px 12px -8px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid color-mix(in srgb,var(--ld-on-primary) 34%,var(--ld-primary));box-shadow:0 4px 14px rgb(15 23 42 / .14)}
+    .hdr-brand{display:flex;align-items:center;gap:9px;color:var(--ld-on-primary)!important;font-weight:bold;text-decoration:none;min-width:0}
+    .hdr-mark{display:grid;place-items:center;width:34px;height:34px;flex:none;overflow:hidden;border-radius:9px;background:color-mix(in srgb,var(--ld-on-primary) 14%,transparent)}
+    .hdr-mark img{width:100%;height:100%;object-fit:contain;padding:3px;background:#fff}
+    .hdr-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+    .hdr-actions a{color:var(--header-muted);font-size:.8rem;text-decoration:none}
+    .hdr-actions a:hover{color:var(--ld-on-primary);text-decoration:underline}
     .nav{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
     .nav a{border:1px solid var(--ld-border);padding:3px 8px;font-size:.85rem;border-radius:3px;text-decoration:none;color:var(--ld-text)}
     .nav a.active{background:var(--ld-primary);color:var(--ld-on-primary);border-color:var(--ld-primary)}
@@ -56,10 +62,17 @@
 </head>
 <body>
   <div class="hdr">
-    <a href="/dashboard" style="color:var(--ld-on-primary);font-weight:bold;text-decoration:none">
+    <a href="<?= ($customer ?? null) ? '/portal' : '/dashboard' ?>" class="hdr-brand">
+      <span class="hdr-mark">
+        <?php if (tenant_logo_url($tenant ?? null)): ?>
+          <img src="<?= e(tenant_logo_url($tenant ?? null)) ?>" alt="">
+        <?php else: ?>
+          <?= e(mb_strtoupper(mb_substr(wms_brand_name($tenant ?? null), 0, 1))) ?>
+        <?php endif; ?>
+      </span>
       <?= e(wms_brand_name($tenant ?? null)) ?>
     </a>
-    <div style="display:flex;gap:8px;align-items:center">
+    <div class="hdr-actions">
       <?php if ($customer ?? null): ?>
         <a href="/portal/logout"><?= e(($customer['name'] ?? '')) ?> · Out</a>
       <?php elseif ($user ?? null): ?>

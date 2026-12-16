@@ -44,7 +44,7 @@ class RegisterController
 
         $input = $request->only(['name', 'email', 'phone', 'password', 'password_confirmation', 'locale']);
 
-        $v = new Validator($input, $translator, \App\Core\Database::getInstance());
+        $v = new Validator($input, $translator, \App\Core\Database::getInstance(), $tenantId);
 
         $v->required('name')->minLength('name', 2)->maxLength('name', 150)
           ->password('password')->confirmed('password');

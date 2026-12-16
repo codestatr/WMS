@@ -27,4 +27,28 @@
       <button type="submit" class="btn-primary"><?= t('common.auto.save_changes') ?></button>
     </div>
   </form>
+
+  <form method="POST" action="/profile/password" class="card space-y-4">
+    <?= csrf_field() ?>
+    <div>
+      <h3 class="text-lg font-semibold text-brand-800">Change password</h3>
+      <p class="text-sm text-muted">Enter your current password, then choose a new one.</p>
+    </div>
+    <div>
+      <label for="current_password" class="form-label">Current password</label>
+      <input id="current_password" type="password" name="current_password" class="form-input w-full" autocomplete="current-password" required>
+    </div>
+    <div>
+      <label for="password" class="form-label">New password</label>
+      <input id="password" type="password" name="password" class="form-input w-full" autocomplete="new-password" required>
+      <p class="text-xs text-muted mt-1">At least <?= password_min_length($tenant ?? null) ?> characters with uppercase, lowercase, a number, and a symbol.</p>
+    </div>
+    <div>
+      <label for="password_confirmation" class="form-label">Confirm new password</label>
+      <input id="password_confirmation" type="password" name="password_confirmation" class="form-input w-full" autocomplete="new-password" required>
+    </div>
+    <div class="flex justify-end">
+      <button type="submit" class="btn-primary">Change password</button>
+    </div>
+  </form>
 </div>

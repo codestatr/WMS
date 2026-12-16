@@ -44,6 +44,7 @@ return [
     'nav.pickups'         => 'Ukusanyaji',
     'nav.billing'         => 'Bili',
     'nav.invoices'        => 'Ankara',
+    'nav.quotations'      => 'Makadirio ya bei',
     'nav.payments'        => 'Malipo',
     'nav.reports'         => 'Ripoti',
     'nav.support'         => 'Msaada',

@@ -108,11 +108,17 @@ class InvoiceController
             "SELECT * FROM tax_rates WHERE tenant_id = ? AND (effective_until IS NULL OR effective_until >= CURDATE()) ORDER BY name",
             [$tenantId]
         );
+        $customers = \App\Core\Database::getInstance()->select(
+            "SELECT id, name, phone FROM customers WHERE tenant_id = ? AND deleted_at IS NULL ORDER BY name, id",
+            [$tenantId]
+        );
 
         return $this->layout($response, $request, 'admin/invoices/form', [
             'title'      => 'New Invoice',
             'invoice'    => null,
             'taxRates'   => $taxRates,
+            'customers'  => $customers,
+            'currency'   => $request->get('tenant')->currencyCode(),
             'customerId' => $customerId,
             'errors'     => [], 'old' => [],
         ]);
@@ -129,6 +135,14 @@ class InvoiceController
         $v = new Validator($input, $trans);
         $v->required('customer_id')->integer('customer_id');
 
+        $customer = ctype_digit((string) ($input['customer_id'] ?? ''))
+            ? CustomerModel::findBy(['id' => (int) $input['customer_id'], 'tenant_id' => $tenantId, 'deleted_at' => null])
+            : null;
+        if (!$customer) {
+            Session::flash('error', 'Select a valid customer from your tenant before creating the invoice.');
+            return $response->redirect('/invoices/create');
+        }
+
         $lines = [];
         $rawLines = $request->json()['lines'] ?? $request->input('lines', []);
         if (!is_array($rawLines) || empty($rawLines)) {
@@ -137,11 +151,20 @@ class InvoiceController
         }
 
         foreach ($rawLines as $line) {
-            if (empty($line['description']) || !isset($line['unit_price_minor'])) continue;
+            if (empty($line['description'])) continue;
+            // The browser form submits a decimal currency amount. Keep support
+            // for API clients that submit integer minor units.
+            if (isset($line['unit_price'])) {
+                $unitPriceMinor = \App\Core\Money::of((string) $line['unit_price'], $tenant->currencyCode())->minor();
+            } elseif (isset($line['unit_price_minor'])) {
+                $unitPriceMinor = max(0, (int) $line['unit_price_minor']);
+            } else {
+                continue;
+            }
             $lines[] = [
                 'description'      => substr(trim($line['description']), 0, 300),
                 'quantity'         => max(0.001, (float)($line['quantity'] ?? 1)),
-                'unit_price_minor' => max(0, (int)$line['unit_price_minor']),
+                'unit_price_minor' => max(0, $unitPriceMinor),
                 'tax_rate_id'      => !empty($line['tax_rate_id']) ? (int)$line['tax_rate_id'] : null,
             ];
         }

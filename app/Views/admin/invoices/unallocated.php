@@ -23,7 +23,7 @@
               <p class="font-semibold"><?= format_money((int)$r['amount_minor'], $currency) ?>
                 <span class="badge badge-warning ms-2"><?= e(ucfirst($r['reason'])) ?></span>
               </p>
-              <p class="text-xs text-muted">Via <?= e(ucfirst($r['provider'])) ?> · <?= e(substr($r['received_at']??'',0,10)) ?></p>
+              <p class="text-xs text-muted">Via <?= e(wms_payment_method_label($r['provider'])) ?> · <?= e(substr($r['received_at']??'',0,10)) ?></p>
               <?php if ($r['raw_account_ref']): ?><p class="text-xs font-mono">Ref: <?= e($r['raw_account_ref']) ?></p><?php endif; ?>
               <?php if ($r['sender_msisdn']): ?><p class="text-xs font-mono">MSISDN: <?= e($r['sender_msisdn']) ?></p><?php endif; ?>
             </div>

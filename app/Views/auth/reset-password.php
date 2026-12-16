@@ -38,7 +38,7 @@
                    class="form-input <?= !empty($errors['password']) ? 'border-red-500' : '' ?>"
                    autocomplete="new-password" required autofocus
                    aria-describedby="pw-hint <?= !empty($errors['password']) ? 'err-pw' : '' ?>">
-            <p id="pw-hint" class="text-xs text-muted mt-1"><?= te('auth.password.requirements') ?></p>
+            <p id="pw-hint" class="text-xs text-muted mt-1"><?= te('auth.password.requirements', [':min' => password_min_length($tenant ?? null)]) ?></p>
             <?php if (!empty($errors['password'])): ?>
               <p id="err-pw" class="form-error" role="alert"><?= e($errors['password'][0]) ?></p>
             <?php endif; ?>

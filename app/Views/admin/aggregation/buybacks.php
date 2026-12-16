@@ -31,7 +31,7 @@
               <td class="text-end text-xs text-muted"><?= format_money((int)$tx['price_minor_per_kg'],$currency) ?></td>
               <td class="text-end font-medium"><?= format_money((int)$tx['total_minor'],$currency) ?></td>
               <td class="text-sm text-muted"><?= e($tx['seller_name']??($tx['collector_name']??'-')) ?></td>
-              <td class="text-xs text-muted"><?= e(ucfirst($tx['payment_method']??'cash')) ?></td>
+              <td class="text-xs text-muted"><?= e(wms_payment_method_label($tx['payment_method'] ?? 'cash')) ?></td>
             </tr>
           <?php endforeach; ?>
         </tbody>

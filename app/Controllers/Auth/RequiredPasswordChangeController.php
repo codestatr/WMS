@@ -30,7 +30,7 @@ class RequiredPasswordChangeController
         $validator = new Validator([
             'password' => $password,
             'password_confirmation' => (string)$request->input('password_confirmation', ''),
-        ], $request->get('translator'));
+        ], $request->get('translator'), Database::getInstance(), (int) $request->get('tenant')->id());
         $validator->required('password')->password('password')->confirmed('password');
 
         if ($validator->fails()) {

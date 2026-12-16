@@ -19,20 +19,24 @@
   <a href="#main-content" class="skip-link"><?= te('common.skip_to_content') ?></a>
 
   <!-- Public top nav -->
-  <header class="bg-white border-b border-gray-200">
+  <header class="public-topbar">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-      <a href="/" class="flex flex-col items-center justify-center gap-1 leading-tight">
+      <a href="/" class="flex items-center gap-3 leading-tight no-underline">
+        <span class="public-brand-mark">
         <?php if (tenant_logo_url($tenant)): ?>
-          <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="" class="h-9 w-9 object-contain rounded-sm bg-white p-1">
+          <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="">
+        <?php else: ?>
+          <span aria-hidden="true" class="font-bold"><?= e(mb_strtoupper(mb_substr(wms_brand_name($tenant ?? null), 0, 1))) ?></span>
         <?php endif; ?>
-        <span class="font-bold text-brand-800 text-xs"><?= e(wms_brand_name($tenant ?? null)) ?></span>
+        </span>
+        <span class="font-bold text-sm"><?= e(wms_brand_name($tenant ?? null)) ?></span>
       </a>
       <nav class="flex items-center gap-5 text-sm" aria-label="Public navigation">
-        <a href="/calendar"       class="text-gray-600 hover:text-brand-800 <?= str_starts_with($_SERVER['REQUEST_URI']??'','/calendar')?'font-semibold text-brand-800':'' ?>"><?= te('public.nav_calendar') ?></a>
-        <a href="/sorting-guide"  class="text-gray-600 hover:text-brand-800 <?= str_starts_with($_SERVER['REQUEST_URI']??'','/sorting-guide')?'font-semibold text-brand-800':'' ?>"><?= te('public.nav_sorting') ?></a>
-        <a href="/report-dumping" class="text-gray-600 hover:text-brand-800 <?= str_starts_with($_SERVER['REQUEST_URI']??'','/report-dumping')?'font-semibold text-brand-800':'' ?>"><?= te('public.nav_report') ?></a>
-        <a href="/faq"            class="text-gray-600 hover:text-brand-800 <?= str_starts_with($_SERVER['REQUEST_URI']??'','/faq')?'font-semibold text-brand-800':'' ?>"><?= te('public.nav_faq') ?></a>
-        <a href="/login"          class="btn-primary text-sm py-1 px-3"><?= te('auth.login.title') ?></a>
+        <a href="/calendar"       <?= str_starts_with($_SERVER['REQUEST_URI']??'','/calendar')?'aria-current="page"':'' ?>><?= te('public.nav_calendar') ?></a>
+        <a href="/sorting-guide"  <?= str_starts_with($_SERVER['REQUEST_URI']??'','/sorting-guide')?'aria-current="page"':'' ?>><?= te('public.nav_sorting') ?></a>
+        <a href="/report-dumping" <?= str_starts_with($_SERVER['REQUEST_URI']??'','/report-dumping')?'aria-current="page"':'' ?>><?= te('public.nav_report') ?></a>
+        <a href="/faq"            <?= str_starts_with($_SERVER['REQUEST_URI']??'','/faq')?'aria-current="page"':'' ?>><?= te('public.nav_faq') ?></a>
+        <a href="/login" class="public-signin inline-flex items-center px-4 py-2 font-semibold"><?= te('auth.login.title') ?></a>
       </nav>
     </div>
   </header>

@@ -120,7 +120,9 @@ class PasswordResetController
 
         $v = new Validator(
             ['token' => $token, 'password' => $password, 'password_confirmation' => $request->input('password_confirmation', '')],
-            $translator
+            $translator,
+            \App\Core\Database::getInstance(),
+            $tenantId
         );
         $v->required('token')->required('password')->password('password')->confirmed('password');
 

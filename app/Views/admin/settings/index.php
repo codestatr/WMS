@@ -132,7 +132,7 @@ $checked = fn(string $k) => $s($k, '0') === '1';
       <div class="space-y-4">
         <!-- M-Pesa -->
         <div class="card space-y-3">
-          <h3 class="font-semibold text-sm flex items-center gap-2"><?= ui_icon('wallet') ?> M-Pesa / Daraja</h3>
+          <h3 class="font-semibold text-sm flex items-center gap-2"><?= ui_icon('wallet') ?> M-Pesa</h3>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div><label class="form-label text-xs"><?= t('common.auto.environment') ?></label>
               <select name="mpesa_env" class="form-input">
@@ -261,7 +261,7 @@ $checked = fn(string $k) => $s($k, '0') === '1';
         </label>
         <div class="grid grid-cols-2 gap-4">
           <div><label class="form-label">Session Timeout (minutes)</label><input type="number" name="session_timeout_minutes" value="<?= e($s('session_timeout_minutes','480')) ?>" class="form-input" min="5" max="10080"></div>
-          <div><label class="form-label"><?= t('common.auto.minimum_password_length') ?></label><input type="number" name="min_password_length" value="<?= e($s('min_password_length','8')) ?>" class="form-input" min="8" max="128"></div>
+          <div><label class="form-label"><?= t('common.auto.minimum_password_length') ?></label><input type="number" name="min_password_length" value="<?= e($s('min_password_length',(string) config('auth.min_length',10))) ?>" class="form-input" min="8" max="128"></div>
         </div>
       </div>
     <?php endif; ?>

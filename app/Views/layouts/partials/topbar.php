@@ -25,16 +25,29 @@ $currentPath      = $_SERVER['REQUEST_URI'] ?? '/';
     <?= e(wms_brand_name($tenant ?? null)) ?>
   </a>
 
-  <div class="flex-1"></div>
+  <!-- Workspace identity (desktop) -->
+  <a href="/dashboard" class="topbar-context hidden 2xl:flex items-center gap-3" aria-label="<?= e(wms_brand_name($tenant ?? null)) ?> dashboard">
+    <span class="topbar-brand-mark">
+      <?php if (tenant_logo_url($tenant ?? null)): ?>
+        <img src="<?= e(tenant_logo_url($tenant ?? null)) ?>" alt="">
+      <?php else: ?>
+        <?= e(mb_strtoupper(mb_substr(wms_brand_name($tenant ?? null), 0, 1))) ?>
+      <?php endif; ?>
+    </span>
+    <span class="topbar-context-copy">
+      <span class="topbar-context-brand"><?= e(wms_brand_name($tenant ?? null)) ?></span>
+      <span class="topbar-context-title"><?= e($title ?? t('nav.dashboard')) ?></span>
+    </span>
+  </a>
 
   <!-- Global search -->
-  <form action="/search" method="GET" role="search" class="hidden md:flex items-center">
+  <form action="/search" method="GET" role="search" class="topbar-search hidden md:flex items-center">
     <label for="global-search" class="sr-only"><?= te('action.search') ?></label>
     <input id="global-search"
            type="search"
            name="q"
            placeholder="<?= te('action.search') ?>…"
-           class="form-input w-64 text-sm"
+           class="form-input text-sm"
            autocomplete="off">
   </form>
 

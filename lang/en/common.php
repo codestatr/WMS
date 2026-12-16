@@ -75,6 +75,7 @@ return [
     'nav.pickups'         => 'Pickups',
     'nav.billing'         => 'Billing',
     'nav.invoices'        => 'Invoices',
+    'nav.quotations'      => 'Quotations',
     'nav.payments'        => 'Payments',
     'nav.reports'         => 'Reports',
     'nav.support'         => 'Support',

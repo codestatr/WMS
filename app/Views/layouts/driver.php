@@ -56,10 +56,14 @@ $fieldNav = $isCollector
       </svg>
     </button>
     <div class="flex flex-col items-center leading-tight text-center">
+      <span class="pwa-brand-mark" aria-hidden="true">
       <?php if (tenant_logo_url($tenant)): ?>
-        <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="" class="h-8 w-8 object-contain rounded-sm bg-white p-0.5 mb-1">
+        <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="">
+      <?php else: ?>
+        <span class="font-bold"><?= e(mb_strtoupper(mb_substr($appName, 0, 1))) ?></span>
       <?php endif; ?>
-      <span class="text-xs font-medium"><?= e($appName) ?></span>
+      </span>
+      <span class="text-[0.65rem] opacity-80"><?= e($appName) ?></span>
       <h1 class="text-xs font-semibold"><?= e($title) ?></h1>
     </div>
     <span id="offline-queue-badge" class="hidden text-[0.65rem] rounded bg-amber-200 text-amber-950 px-2 py-1" aria-live="polite"></span>

@@ -43,6 +43,6 @@
     </table>
   </div>
   <?php if ($run['status'] === 'paid'): ?>
-    <p class="card text-sm"><?= t('common.auto.paid_via') ?><?= e(strtoupper($run['payment_method'] ?? 'other')) ?><?= $run['payment_reference'] ? ' · Reference ' . e($run['payment_reference']) : '' ?> on <?= e(date('d M Y H:i', strtotime($run['paid_at']))) ?>.</p>
+    <p class="card text-sm"><?= t('common.auto.paid_via') ?><?= e(wms_payment_method_label($run['payment_method'] ?? 'other')) ?><?= $run['payment_reference'] ? ' · Reference ' . e($run['payment_reference']) : '' ?> on <?= e(date('d M Y H:i', strtotime($run['paid_at']))) ?>.</p>
   <?php endif; ?>
 </div>

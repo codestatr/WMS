@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Admin;
 
-use App\Core\{Request, Response, Session};
+use App\Core\{Money, Request, Response, Session};
 use App\Models\ServicePlanModel;
 use App\Services\Validator;
 
@@ -45,7 +45,7 @@ class PlanController
         $tenant = $request->get('tenant');
         $trans  = $request->get('translator');
         $input  = $request->only(['name','frequency','billing_cycle','payment_model',
-                                   'price_minor','bin_size','waste_category_id','sort_order']);
+                                   'price_amount','bin_size','waste_category_id','sort_order']);
 
         $v = new Validator($input, $trans);
         $v->required('name')->maxLength('name', 150)
@@ -55,7 +55,7 @@ class PlanController
           ->in('billing_cycle', ['daily','weekly','monthly'])
           ->required('payment_model')
           ->in('payment_model', ['subscription','pay_per_pickup','pay_per_bag','prepaid_wallet'])
-          ->required('price_minor')->integer('price_minor')->min('price_minor', 0);
+          ->required('price_amount')->numeric('price_amount')->min('price_amount', 0);
 
         if ($v->fails()) {
             return $this->layout($response, $request, 'admin/plans/form', [
@@ -70,7 +70,7 @@ class PlanController
             'frequency'       => $input['frequency'],
             'billing_cycle'   => $input['billing_cycle'],
             'payment_model'   => $input['payment_model'],
-            'price_minor'     => $v->int('price_minor'),
+            'price_minor'     => Money::of($v->string('price_amount'), $tenant->currencyCode())->minor(),
             'currency_code'   => $tenant->currencyCode(),
             'bin_size'        => $v->string('bin_size'),
             'waste_category_id' => $v->int('waste_category_id'),
@@ -99,11 +99,11 @@ class PlanController
         $trans  = $request->get('translator');
         $plan   = $this->findOrFail($request);
         $input  = $request->only(['name','frequency','billing_cycle','payment_model',
-                                   'price_minor','bin_size','waste_category_id','sort_order','is_active']);
+                                   'price_amount','bin_size','waste_category_id','sort_order','is_active']);
 
         $v = new Validator($input, $trans);
         $v->required('name')->required('frequency')->required('billing_cycle')
-          ->required('payment_model')->required('price_minor')->min('price_minor', 0);
+          ->required('payment_model')->required('price_amount')->numeric('price_amount')->min('price_amount', 0);
 
         if ($v->fails()) {
             return $this->layout($response, $request, 'admin/plans/form', [
@@ -117,7 +117,7 @@ class PlanController
             'frequency'     => $input['frequency'],
             'billing_cycle' => $input['billing_cycle'],
             'payment_model' => $input['payment_model'],
-            'price_minor'   => $v->int('price_minor'),
+            'price_minor'   => Money::of($v->string('price_amount'), $tenant->currencyCode())->minor(),
             'bin_size'      => $v->string('bin_size'),
             'sort_order'    => $v->int('sort_order') ?? 0,
             'is_active'     => $v->bool('is_active') ? 1 : 0,

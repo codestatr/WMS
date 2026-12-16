@@ -85,8 +85,31 @@ class RouteModel extends BaseModel
         );
     }
 
+    /** Available service locations for a tenant, with human-readable labels. */
+    public static function serviceLocations(int $tenantId): array
+    {
+        return static::db()->select(
+            "SELECT sl.id, sl.label, sl.plus_code, c.name AS customer_name,
+                    p.building_name, p.plot_number
+             FROM service_locations sl
+             JOIN customers c ON c.id = sl.customer_id AND c.tenant_id = sl.tenant_id
+             LEFT JOIN properties p ON p.id = sl.property_id
+             WHERE sl.tenant_id = ?
+             ORDER BY c.name, sl.is_primary DESC, sl.label, sl.id",
+            [$tenantId]
+        );
+    }
+
     public static function addStop(int $tenantId, int $routeId, int $locationId): int
     {
+        $locationExists = static::db()->scalar(
+            "SELECT COUNT(*) FROM service_locations WHERE id = ? AND tenant_id = ?",
+            [$locationId, $tenantId]
+        );
+        if (!(int) $locationExists) {
+            throw new \InvalidArgumentException('Service location not found for this tenant.');
+        }
+
         $max = static::db()->scalar(
             "SELECT COALESCE(MAX(sort_order), 0) FROM route_stops WHERE route_id = ?",
             [$routeId]

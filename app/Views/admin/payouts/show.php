@@ -85,7 +85,7 @@ $hasPendingItems = count(array_filter($batch['items'], static fn($item) => $item
             <td class="font-mono text-sm"><?= e($item['collector_phone'] ?? '-') ?></td>
             <td class="text-end font-medium"><?= format_money((int)$item['amount_minor'],$currency) ?></td>
             <td><span class="badge <?= $itemColors[$item['status']] ?? 'badge-neutral' ?> text-xs"><?= e(ucfirst($item['status'])) ?></span></td>
-            <td class="text-xs"><?= e(ucwords(str_replace('_', ' ', $item['payment_method'] ?? '—'))) ?></td>
+            <td class="text-xs"><?= e(wms_payment_method_label($item['payment_method'] ?? '—')) ?></td>
             <td class="font-mono text-xs text-muted"><?= e($item['provider_ref'] ?? '-') ?></td>
             <td class="text-xs text-muted"><?= e(substr($item['paid_at'] ?? '', 0, 16)) ?></td>
             <td class="text-end">

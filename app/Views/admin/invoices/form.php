@@ -9,9 +9,18 @@
     <div class="card space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label for="customer_id" class="form-label">Customer ID *</label>
-          <input type="number" id="customer_id" name="customer_id" value="<?= e($customerId ?: '') ?>"
-                 class="form-input" required min="1">
+          <label for="customer_id" class="form-label">Customer *</label>
+          <select id="customer_id" name="customer_id" class="form-input" required>
+            <option value="">Select a customer</option>
+            <?php foreach (($customers ?? []) as $customer): ?>
+              <option value="<?= (int) $customer['id'] ?>" <?= (int) $customerId === (int) $customer['id'] ? 'selected' : '' ?>>
+                <?= e($customer['name']) ?><?= !empty($customer['phone']) ? ' · ' . e($customer['phone']) : '' ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <?php if (empty($customers)): ?>
+            <p class="text-xs text-muted mt-1">No customers found. <a href="/customers/create" class="text-link hover:underline">Create a customer</a> first.</p>
+          <?php endif; ?>
         </div>
         <div>
           <label for="due_date" class="form-label">Due Date</label>
@@ -29,11 +38,11 @@
         <div id="lines-container" class="space-y-2">
           <!-- Template row (hidden, cloned by JS) -->
           <div class="line-row grid grid-cols-12 gap-2 items-end template hidden">
-            <div class="col-span-5"><input type="text" name="lines[0][description]" placeholder="Description" class="form-input text-sm" required></div>
-            <div class="col-span-2"><input type="number" name="lines[0][quantity]" value="1" min="0.001" step="0.001" class="form-input text-sm"></div>
-            <div class="col-span-3"><input type="number" name="lines[0][unit_price_minor]" placeholder="Minor units" min="0" step="1" class="form-input text-sm" required></div>
+            <div class="col-span-5"><input type="text" name="lines[0][description]" placeholder="Description" class="form-input text-sm" required disabled></div>
+            <div class="col-span-2"><input type="number" name="lines[0][quantity]" value="1" min="0.001" step="0.001" class="form-input text-sm" disabled></div>
+            <div class="col-span-3"><input type="number" name="lines[0][unit_price]" placeholder="Amount (<?= e($currency ?? 'KES') ?>)" min="0" step="0.01" class="form-input text-sm" required disabled></div>
             <div class="col-span-1">
-              <select name="lines[0][tax_rate_id]" class="form-input text-xs">
+              <select name="lines[0][tax_rate_id]" class="form-input text-xs" disabled>
                 <option value="">No tax</option>
                 <?php foreach ($taxRates as $r): ?>
                   <option value="<?= (int)$r['id'] ?>"><?= e($r['name']) ?> (<?= e($r['rate_pct']) ?>%)</option>
@@ -43,7 +52,6 @@
             <div class="col-span-1"><button type="button" class="remove-line text-red-500 hover:text-red-700 w-full" aria-label="Remove"><?= ui_icon('close') ?></button></div>
           </div>
         </div>
-        <input type="hidden" id="lines-json" name="lines">
       </div>
     </div>
     <div class="flex gap-3 mt-4">
@@ -61,6 +69,7 @@ function addLine() {
   const row = template.cloneNode(true);
   row.classList.remove('template','hidden');
   row.querySelectorAll('[name]').forEach(el => {
+    el.disabled = false;
     el.name = el.name.replace('[0]', `[${lineCount}]`);
   });
   row.querySelector('.remove-line')?.addEventListener('click', () => row.remove());
@@ -70,18 +79,4 @@ function addLine() {
 
 document.getElementById('add-line')?.addEventListener('click', addLine);
 addLine(); // Start with one line
-
-document.getElementById('invoice-form')?.addEventListener('submit', (e) => {
-  // Serialize lines to JSON for server
-  const lines = [];
-  container.querySelectorAll('.line-row:not(.template)').forEach(row => {
-    lines.push({
-      description:      row.querySelector('[name*="description"]')?.value || '',
-      quantity:         parseFloat(row.querySelector('[name*="quantity"]')?.value || '1'),
-      unit_price_minor: parseInt(row.querySelector('[name*="unit_price_minor"]')?.value || '0', 10),
-      tax_rate_id:      row.querySelector('[name*="tax_rate_id"]')?.value || null,
-    });
-  });
-  document.getElementById('lines-json').value = JSON.stringify(lines);
-});
 </script>

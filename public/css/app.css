@@ -459,18 +459,42 @@ a[href]:hover { text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── Top bar ────────────────────────────────────────────────────────────── */
 .topbar {
-  background-color: var(--topbar-bg);
-  border-bottom:    1px solid var(--topbar-border);
+  background-color: color-mix(in srgb, var(--topbar-bg) 94%, var(--primary));
+  border-bottom:    1px solid color-mix(in srgb, var(--topbar-border) 72%, var(--primary));
   color:            var(--text);
-  height:           3.5rem;
+  height:           4rem;
   display:          flex;
   align-items:      center;
-  padding:          0 1.25rem;
-  gap:              1rem;
+  padding:          0 1.5rem;
+  gap:              0.75rem;
   position:         sticky;
   top:              0;
   z-index:          40;
+  box-shadow:       0 4px 16px rgb(15 23 42 / 0.06);
+  backdrop-filter:  blur(12px);
 }
+
+.topbar > * { position: relative; }
+.topbar::after { content:""; position:absolute; inset-inline-start:0; bottom:-1px; width:clamp(3rem,7vw,7rem); height:3px; background:var(--primary); pointer-events:none; }
+.topbar button,
+.topbar a { transition: background-color 140ms ease, color 140ms ease, transform 140ms ease; }
+.topbar button:hover,
+.topbar a:hover { background-color: color-mix(in srgb, var(--primary) 9%, var(--topbar-bg)); }
+.topbar-search { flex:1; max-width:34rem; margin-inline:1rem; }
+.topbar #global-search { width:100%; border-radius:999px; min-height:2.55rem; padding-inline:1rem; background:var(--surface); }
+.topbar-context { flex:0 0 auto; min-width:12rem; color:var(--text); text-decoration:none; }
+.topbar-context:hover { text-decoration:none; }
+.topbar-brand-mark { display:grid; place-items:center; width:2.65rem; height:2.65rem; overflow:hidden; flex:none; border-radius:.85rem; background:var(--primary); color:var(--on-primary); font-weight:800; box-shadow:0 2px 6px rgb(15 23 42 / .16); }
+.topbar-brand-mark img { width:100%; height:100%; object-fit:contain; padding:.2rem; background:#fff; }
+.topbar-context-copy { display:flex; min-width:0; flex-direction:column; line-height:1.15; }
+.topbar-context-brand { color:var(--text-muted); font-size:.67rem; font-weight:650; white-space:nowrap; }
+.topbar-context-title { margin-top:.2rem; color:var(--text); font-size:.88rem; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.topbar #theme-toggle,
+.topbar #locale-switcher-btn,
+.topbar > button[aria-label*="Notifications"] { border-radius: 999px; }
+.topbar #profile-menu,
+.topbar a[href="/profile"] { border: 1px solid transparent; border-radius: 999px; padding-inline: .5rem .75rem; }
+.topbar a[href="/profile"] > span:first-child { background: var(--primary); color: var(--on-primary); border-radius: 999px; }
 
 .wordmark {
   color: var(--text);
@@ -481,6 +505,49 @@ a[href]:hover { text-decoration: underline; text-underline-offset: 2px; }
   background-color: var(--topbar-bg);
   border-bottom:    2px solid var(--topbar-border);
 }
+
+/* Portal shell follows the configured tenant brand, including dark mode. */
+.portal-topbar {
+  color: var(--sidebar-text) !important;
+  background: var(--sidebar-bg) !important;
+  border-bottom: 3px solid color-mix(in srgb,var(--on-primary) 34%,var(--sidebar-bg)) !important;
+  box-shadow: 0 6px 20px rgb(15 23 42 / .14);
+}
+.portal-topbar a,
+.portal-topbar button { color: inherit; }
+.portal-topbar a:hover,
+.portal-topbar button:hover { color: var(--sidebar-text); }
+.portal-brand { display:flex; align-items:center; gap:.75rem; font-size:.95rem; font-weight:700; letter-spacing:.01em; }
+.portal-brand-mark { display:grid; place-items:center; width:2.5rem; height:2.5rem; overflow:hidden; border-radius:.75rem; color:var(--on-primary); background:var(--primary); box-shadow:inset 0 0 0 1px rgb(255 255 255 / .2); }
+.portal-brand-mark img { width:100%; height:100%; object-fit:contain; background:#fff; padding:.2rem; }
+.portal-user-pill { display:flex; align-items:center; gap:.75rem; padding:.35rem .45rem .35rem .85rem; border:1px solid rgb(255 255 255 / .2); border-radius:999px; background:rgb(255 255 255 / .08); }
+.portal-signout { display:inline-flex; align-items:center; min-height:2.25rem; padding:.35rem .8rem; border-radius:999px; background:var(--primary); color:var(--on-primary) !important; font-size:.8rem; font-weight:700; text-decoration:none; }
+.portal-shell { max-width:90rem; }
+.portal-desktop-nav { padding:.25rem 0; }
+.portal-sidebar { margin-top:1.5rem; padding:.85rem; border:1px solid color-mix(in srgb,var(--sidebar-text) 12%,transparent); border-radius:1rem; color:var(--sidebar-text); background:var(--sidebar-bg); box-shadow:0 10px 28px rgb(15 23 42 / .10); }
+.portal-sidebar::before { content:""; display:block; height:.2rem; margin:0 .45rem .75rem; border-radius:999px; background:var(--primary); }
+.portal-nav-link { color:color-mix(in srgb,var(--sidebar-text) 78%,transparent); padding:.72rem .8rem; border-radius:.7rem; }
+.portal-nav-link:hover { color:var(--sidebar-text) !important; background:color-mix(in srgb,var(--sidebar-text) 10%,var(--sidebar-bg)) !important; }
+.portal-nav-link.active { color:var(--sidebar-text) !important; background:color-mix(in srgb,var(--primary) 25%,var(--sidebar-bg)) !important; box-shadow:inset 3px 0 0 var(--primary); }
+.portal-mobile-dock { background:var(--sidebar-bg); border-color:color-mix(in srgb,var(--sidebar-text) 16%,transparent); box-shadow:0 -8px 24px rgb(15 23 42 / .12); }
+.portal-mobile-dock a { color:color-mix(in srgb,var(--sidebar-text) 72%,transparent); }
+.portal-mobile-dock a[aria-current="page"] { color:var(--sidebar-text); box-shadow:inset 0 3px 0 var(--primary); }
+@media(max-width:639px){ .portal-user-pill { padding:.3rem; border:0; background:transparent; } .portal-signout { min-height:2rem; padding:.3rem .65rem; } }
+
+/* Branded headers shared by the field, low-data, and public portals. */
+.pwa-header { position:sticky; top:0; z-index:40; min-height:4.25rem; padding:.6rem 1rem; border-bottom:3px solid color-mix(in srgb,var(--on-primary) 34%,var(--primary)); box-shadow:0 5px 18px rgb(15 23 42 / .14); }
+.pwa-header button { display:grid; place-items:center; width:2.6rem; height:2.6rem; border:1px solid color-mix(in srgb,var(--on-primary) 28%,transparent); border-radius:.8rem; background:color-mix(in srgb,var(--on-primary) 10%,transparent); color:var(--on-primary); }
+.pwa-brand-mark { display:grid; place-items:center; width:2.1rem; height:2.1rem; overflow:hidden; margin-bottom:.15rem; border-radius:.65rem; background:color-mix(in srgb,var(--on-primary) 12%,transparent); }
+.pwa-brand-mark img { width:100%; height:100%; object-fit:contain; padding:.15rem; background:#fff; }
+.public-topbar { position:sticky; top:0; z-index:40; color:var(--sidebar-text); background:var(--sidebar-bg); border-bottom:3px solid color-mix(in srgb,var(--on-primary) 34%,var(--sidebar-bg)); box-shadow:0 5px 18px rgb(15 23 42 / .12); }
+.public-topbar a { color:inherit; }
+.public-topbar nav a:not(.public-signin) { opacity:.82; text-decoration:none; }
+.public-topbar nav a:not(.public-signin):hover,
+.public-topbar nav a[aria-current="page"] { opacity:1; text-decoration:none; }
+.public-brand-mark { display:grid; place-items:center; width:2.4rem; height:2.4rem; overflow:hidden; border-radius:.7rem; background:var(--primary); color:var(--on-primary); }
+.public-brand-mark img { width:100%; height:100%; object-fit:contain; padding:.15rem; background:#fff; }
+.public-signin { min-height:2.5rem; border-radius:999px; background:var(--surface); color:var(--primary)!important; box-shadow:0 1px 3px rgb(0 0 0 / .12); }
+@media(max-width:639px){ .public-topbar>div { align-items:flex-start; flex-direction:column; } .public-topbar nav { width:100%; gap:.75rem; overflow-x:auto; padding-bottom:.15rem; } .public-topbar nav a { white-space:nowrap; } }
 
 /* ── Wordmark ────────────────────────────────────────────────────────────── */
 .wordmark {

@@ -78,7 +78,7 @@ $title  = $title  ?? t('auth.register.title');
                    class="form-input <?= !empty($errors['password']) ? 'border-red-500' : '' ?>"
                    autocomplete="new-password" required
                    aria-describedby="password-hint <?= !empty($errors['password']) ? 'err-password' : '' ?>">
-            <p id="password-hint" class="text-xs text-muted mt-1"><?= te('auth.password.requirements') ?></p>
+            <p id="password-hint" class="text-xs text-muted mt-1"><?= te('auth.password.requirements', [':min' => password_min_length($tenant ?? null)]) ?></p>
             <?php if (!empty($errors['password'])): ?>
               <p id="err-password" class="form-error" role="alert"><?= e($errors['password'][0]) ?></p>
             <?php endif; ?>

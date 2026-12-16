@@ -37,7 +37,7 @@ $statusClasses = [
       <select id="method" name="method" class="form-input">
         <option value=""><?= t('common.auto.all_methods') ?></option>
         <?php foreach ($methods as $method): ?>
-          <option value="<?= e($method) ?>" <?= ($filters['method'] ?? '') === $method ? 'selected' : '' ?>><?= e(strtoupper(str_replace('_', ' ', $method))) ?></option>
+          <option value="<?= e($method) ?>" <?= ($filters['method'] ?? '') === $method ? 'selected' : '' ?>><?= e(wms_payment_method_label($method)) ?></option>
         <?php endforeach; ?>
       </select>
     </div>
@@ -66,7 +66,7 @@ $statusClasses = [
               <td><div class="font-medium"><?= e($payment['customer_name']) ?></div><div class="text-xs text-muted"><?= e($payment['customer_phone']) ?></div></td>
               <td class="text-sm"><?php if ($payment['invoice_id']): ?><a href="/invoices/<?= (int)$payment['invoice_id'] ?>" class="text-link hover:underline"><?= e($payment['invoice_number']) ?></a><?php else: ?>-<?php endif; ?></td>
               <td class="font-mono text-sm"><?= format_money((int)$payment['amount_minor'], $payment['currency_code'] ?: $currency) ?></td>
-              <td class="text-sm"><?= e(strtoupper(str_replace('_', ' ', $payment['method']))) ?></td>
+              <td class="text-sm"><?= e(wms_payment_method_label($payment['method'])) ?></td>
               <td class="text-sm font-mono"><?= e($payment['provider_ref'] ?: '-') ?></td>
               <td><span class="badge <?= $statusClasses[$payment['status']] ?? 'badge-neutral' ?>"><?= e(ucfirst($payment['status'])) ?></span></td>
               <td><?php if ($payment['status'] === 'completed'): ?><a href="/invoices/receipts/<?= (int)$payment['id'] ?>" class="text-sm text-link hover:underline">Receipt</a><?php endif; ?></td>

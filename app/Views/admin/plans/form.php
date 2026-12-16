@@ -3,6 +3,13 @@ $isEdit = $plan !== null;
 $old = $old ?? ($plan ?? []);
 $errors = $errors ?? [];
 $currency = $tenant?->currencyCode() ?? 'KES';
+$priceFactor = match (strtoupper($currency)) {
+  'UGX', 'TZS', 'RWF', 'BIF' => 1,
+  default => 100,
+};
+$priceValue = $old['price_amount'] ?? (isset($old['price_minor'])
+  ? number_format(((int) $old['price_minor']) / $priceFactor, $priceFactor === 1 ? 0 : 2, '.', '')
+  : '0.00');
 ?>
 <div class="max-w-xl space-y-6">
   <div class="flex items-center gap-3">
@@ -60,12 +67,11 @@ $currency = $tenant?->currencyCode() ?? 'KES';
           </select>
         </div>
         <div>
-          <label for="price_minor" class="form-label">Price (<?= e($currency) ?> minor units) *</label>
-          <input type="number" id="price_minor" name="price_minor"
-                 value="<?= e($old['price_minor'] ?? 0) ?>" min="0" step="1"
-                 class="form-input <?= !empty($errors['price_minor']) ? 'border-red-500' : '' ?>" required>
-          <p class="text-xs text-muted mt-1">e.g. 50000 = KSh 500.00</p>
-          <?php if (!empty($errors['price_minor'])): ?><p class="form-error"><?= e($errors['price_minor'][0]) ?></p><?php endif; ?>
+          <label for="price_amount" class="form-label">Price (<?= e($currency) ?>) *</label>
+          <input type="number" id="price_amount" name="price_amount"
+                 value="<?= e($priceValue) ?>" min="0" step="<?= $priceFactor === 1 ? '1' : '0.01' ?>"
+                 class="form-input <?= !empty($errors['price_amount']) ? 'border-red-500' : '' ?>" required>
+          <?php if (!empty($errors['price_amount'])): ?><p class="form-error"><?= e($errors['price_amount'][0]) ?></p><?php endif; ?>
         </div>
         <div>
           <label for="bin_size" class="form-label">Bin Size (optional)</label>

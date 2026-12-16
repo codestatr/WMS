@@ -55,11 +55,105 @@ class CustomerController
         $gate?->authorize('customers.view');
 
         $customer = $this->findOrFail($request);
+        $locations = \App\Models\ServiceLocationModel::forCustomer(
+            (int) $customer['id'],
+            (int) $request->get('tenant')->id()
+        );
+        $portalAccount = null;
+        if (!empty($customer['user_id'])) {
+            $portalAccount = \App\Core\Database::getInstance()->selectOne(
+                "SELECT u.id, u.email, u.status
+                 FROM users u JOIN roles r ON r.id=u.role_id
+                 WHERE u.id=? AND u.tenant_id=? AND u.deleted_at IS NULL AND r.slug='customer'
+                 LIMIT 1",
+                [(int) $customer['user_id'], (int) $request->get('tenant')->id()]
+            );
+        }
 
         return $this->renderWithLayout($response, $request, 'admin/customers/show', [
             'title'    => e($customer['name']),
             'customer' => $customer,
+            'locations' => $locations,
+            'portalAccount' => $portalAccount,
         ]);
+    }
+
+    public function savePortalAccount(Request $request, Response $response): Response
+    {
+        $request->get('gate')?->authorize('customers.edit');
+        $customer = $this->findOrFail($request);
+        $tenantId = (int) $request->get('tenant')->id();
+        $customerId = (int) $customer['id'];
+        $email = strtolower(trim((string) $request->input('email', '')));
+        $password = (string) $request->input('password', '');
+        $confirmation = (string) $request->input('password_confirmation', '');
+        $db = \App\Core\Database::getInstance();
+
+        $v = new Validator([
+            'email' => $email,
+            'password' => $password,
+            'password_confirmation' => $confirmation,
+        ], $request->get('translator'), $db, $tenantId);
+        $v->required('email')->email('email')->maxLength('email', 254)
+          ->required('password')->password('password')->confirmed('password');
+        if ($v->fails()) {
+            Session::flash('error', implode(' ', array_merge(...array_values($v->errors()))));
+            return $response->redirect("/customers/{$customerId}");
+        }
+
+        $linked = null;
+        if (!empty($customer['user_id'])) {
+            $linked = $db->selectOne(
+                "SELECT u.id FROM users u JOIN roles r ON r.id=u.role_id
+                 WHERE u.id=? AND u.tenant_id=? AND u.deleted_at IS NULL AND r.slug='customer' LIMIT 1",
+                [(int) $customer['user_id'], $tenantId]
+            );
+        }
+
+        $emailOwner = $db->selectOne(
+            "SELECT id FROM users WHERE tenant_id=? AND email=? AND deleted_at IS NULL LIMIT 1",
+            [$tenantId, $email]
+        );
+        if ($emailOwner && (!$linked || (int) $emailOwner['id'] !== (int) $linked['id'])) {
+            Session::flash('error', 'That email is already used by another account.');
+            return $response->redirect("/customers/{$customerId}");
+        }
+        $otherCustomer = $db->selectOne(
+            "SELECT id FROM customers WHERE tenant_id=? AND email=? AND id<>? AND deleted_at IS NULL LIMIT 1",
+            [$tenantId, $email, $customerId]
+        );
+        if ($otherCustomer) {
+            Session::flash('error', 'That email is already assigned to another customer.');
+            return $response->redirect("/customers/{$customerId}");
+        }
+
+        $userService = new \App\Services\UserService($db);
+        $db->transaction(function () use ($db, $userService, $linked, $customer, $customerId, $tenantId, $email, $password, $request): void {
+            if ($linked) {
+                $userService->changePassword((int) $linked['id'], $password);
+                $db->statement("UPDATE users SET email=?, name=?, updated_at=NOW() WHERE id=? AND tenant_id=?",
+                    [$email, $customer['name'], (int) $linked['id'], $tenantId]);
+                $userId = (int) $linked['id'];
+            } else {
+                $role = $db->selectOne("SELECT id FROM roles WHERE slug='customer' AND tenant_id IS NULL LIMIT 1");
+                if (!$role) throw new \RuntimeException('Customer portal role is not configured.');
+                $created = $userService->create([
+                    'tenant_id' => $tenantId,
+                    'name' => $customer['name'],
+                    'email' => $email,
+                    'password' => $password,
+                    'role_id' => (int) $role['id'],
+                    'status' => 'active',
+                    'preferred_locale' => $customer['language'] ?? 'en',
+                ]);
+                $userId = (int) $created['id'];
+            }
+            $db->statement("UPDATE customers SET user_id=?, email=?, updated_at=NOW() WHERE id=? AND tenant_id=?",
+                [$userId, $email, $customerId, $tenantId]);
+        });
+
+        Session::flash('success', 'Customer portal account saved. Share the email and password directly with the customer.');
+        return $response->redirect("/customers/{$customerId}");
     }
 
     public function invoicesShortcut(Request $request, Response $response): Response

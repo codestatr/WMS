@@ -35,6 +35,7 @@
           <div>
             <label for="df_pw" class="form-label">Password *</label>
             <input type="password" id="df_pw" name="password" class="form-input <?= !empty($errors['password'])?'border-red-500':'' ?>" required autocomplete="new-password">
+            <p class="text-xs text-muted mt-1">At least <?= password_min_length($tenant ?? null) ?> characters with uppercase, lowercase, a number, and a symbol.</p>
             <?php if (!empty($errors['password'])): ?><p class="form-error"><?= e($errors['password'][0]) ?></p><?php endif; ?>
           </div>
         </div>

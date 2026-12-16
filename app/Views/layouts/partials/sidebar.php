@@ -139,8 +139,9 @@ if (!function_exists('sidebarGroupStart')) {
     <?php endif; ?>
 
     <?php if (sidebarCanSeeAny(['invoices.view','payments.view','subscriptions.view','plans.manage','payouts.view'], $gate)): ?>
-    <?php sidebarGroupStart(te('nav.group.finance') ?: 'Finance', ['/invoices','/payments','/payouts','/subscriptions','/plans'], $currentPath); ?>
+    <?php sidebarGroupStart(te('nav.group.finance') ?: 'Finance', ['/invoices','/quotations','/payments','/payouts','/subscriptions','/plans'], $currentPath); ?>
       <?php sidebarItem('/invoices', 'file', 'nav.invoices', $currentPath, 'invoices.view', $gate); ?>
+      <?php sidebarItem('/quotations', 'file', 'nav.quotations', $currentPath, 'invoices.view', $gate); ?>
       <?php sidebarItem('/payments', 'wallet', 'nav.payments', $currentPath, 'payments.view', $gate); ?>
       <?php sidebarItem('/payouts', 'wallet', 'nav.payouts', $currentPath, 'payouts.view', $gate); ?>
       <?php sidebarItem('/subscriptions', 'clipboard', 'nav.subscriptions', $currentPath, 'subscriptions.view', $gate); ?>

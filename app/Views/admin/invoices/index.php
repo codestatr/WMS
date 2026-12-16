@@ -7,6 +7,9 @@ $si = ['draft'=>'file','sent'=>'file','partially_paid'=>'clock','paid'=>'check',
   <div class="flex items-center justify-between flex-wrap gap-4">
     <h2 class="text-xl font-bold text-brand-800"><?= te('nav.invoices') ?></h2>
     <div class="flex gap-2">
+      <?php if ($gate?->allows('invoices.view')): ?>
+        <a href="/quotations" class="btn-secondary text-sm">Quotations</a>
+      <?php endif; ?>
       <a href="/invoices/unallocated" class="btn-secondary text-sm"><?= ui_icon('alert') ?> <?= t('common.auto.unallocated') ?></a>
       <?php if ($gate?->allows('invoices.create')): ?>
         <a href="/invoices/create" class="btn-primary text-sm">+ <?= te('action.create') ?></a>

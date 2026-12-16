@@ -158,6 +158,7 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
   // ── Staff profile ────────────────────────────────────────────────────────
   $r->get ('/profile', 'Admin\ProfileController@show');
   $r->post('/profile', 'Admin\ProfileController@update');
+  $r->post('/profile/password', 'Admin\ProfileController@updatePassword');
   $r->get ('/password/change', 'Auth\RequiredPasswordChangeController@show');
   $r->post('/password/change', 'Auth\RequiredPasswordChangeController@update');
 
@@ -208,6 +209,7 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
     $r->get ('/customers/import',         'Admin\CustomerController@importForm');
     $r->post('/customers/import',         'Admin\CustomerController@import');
     $r->get ('/customers/{id}',           'Admin\CustomerController@show');
+    $r->post('/customers/{id}/portal-account', 'Admin\CustomerController@savePortalAccount');
     $r->get ('/customers/{id}/invoices',  'Admin\CustomerController@invoicesShortcut');
     $r->get ('/customers/{id}/tickets',   'Admin\CustomerController@ticketsShortcut');
     $r->get ('/customers/{id}/edit',      'Admin\CustomerController@edit');
@@ -268,12 +270,30 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
         $customerId = (int) $req->route('customer_id');
         $input      = $req->only(['label','lat','lng','plus_code','notes']);
 
+        $customer = \App\Models\CustomerModel::findBy([
+            'id' => $customerId,
+            'tenant_id' => $tenantId,
+        ]);
+        if (!$customer) throw new \App\Core\Exceptions\NotFoundException('Customer not found.');
+
+        $label = trim((string) ($input['label'] ?? ''));
+        if ($label === '') {
+            if ($req->expectsJson()) return $res->status(422)->json(['error' => 'Location name is required.']);
+            \App\Core\Session::flash('error', 'Location name is required.');
+            return $res->redirect("/customers/{$customerId}");
+        }
+
         $id = \App\Models\ServiceLocationModel::createForCustomer(array_merge($input, [
             'tenant_id'   => $tenantId,
             'customer_id' => $customerId,
+            'label'       => mb_substr($label, 0, 150),
             'is_primary'  => 0,
         ]));
 
+        if (!$req->expectsJson()) {
+            \App\Core\Session::flash('success', 'Service location saved.');
+            return $res->redirect("/customers/{$customerId}");
+        }
         return $res->json(['id' => $id]);
     });
 
@@ -329,6 +349,7 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
     $r->post('/routes/{id}/delete',             'Admin\RouteController@destroy');
 
     // Route stops sub-resource
+    $r->get ('/routes/{id}/stops',              'Admin\RouteController@show');
     $r->post('/routes/{id}/stops',              'Admin\RouteController@addStop');
     $r->post('/routes/{id}/stops/{stop_id}/remove', 'Admin\RouteController@removeStop');
 
@@ -656,6 +677,11 @@ $router->group(['middleware' => ['tenant', 'locale', 'auth', 'csrf', 'rbac']], f
     $r->get ('/invoices',                          'Admin\InvoiceController@index');
     $r->get ('/invoices/create',                   'Admin\InvoiceController@create');
     $r->post('/invoices',                          'Admin\InvoiceController@store');
+    $r->get ('/quotations',                        'Admin\QuotationController@index');
+    $r->get ('/quotations/create',                 'Admin\QuotationController@create');
+    $r->post('/quotations',                        'Admin\QuotationController@store');
+    $r->get ('/quotations/{id}',                   'Admin\QuotationController@show');
+    $r->post('/quotations/{id}/send',              'Admin\QuotationController@send');
     $r->get ('/invoices/unallocated',              'Admin\InvoiceController@unallocated');
     $r->get ('/invoices/{id}/pdf',                 'Admin\InvoiceController@pdf');
     $r->get ('/invoices/{id}',                     'Admin\InvoiceController@show');

@@ -42,7 +42,8 @@ return [
     'reset.success'         => 'Password reset successfully. Please sign in.',
 
     'password.weak'         => 'Password does not meet strength requirements.',
-    'password.requirements' => 'At least 10 characters, including uppercase, lowercase, number, and special character.',
+    'password.weak_detail'  => 'Password must include :requirements.',
+    'password.requirements' => 'At least :min characters, including uppercase, lowercase, number, and special character.',
 
     'two_factor.title'      => 'Two-Factor Verification',
     'two_factor.prompt'     => 'Enter the code sent to :destination.',

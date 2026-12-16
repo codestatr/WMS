@@ -60,6 +60,7 @@
       <label for="password" class="form-label"><?= te('collectors.login_password') ?> <span class="text-red-500">*</span></label>
       <input type="password" id="password" name="password" class="form-input <?= isset($errors['password']) ? 'border-red-500' : '' ?>"
              required autocomplete="new-password">
+      <p class="text-xs text-muted mt-1">At least <?= password_min_length($tenant ?? null) ?> characters with uppercase, lowercase, a number, and a symbol.</p>
       <p class="text-xs text-muted mt-1"><?= te('collectors.approved_login_note') ?></p>
       <?php if (!empty($errors['password'])): ?>
         <p class="text-red-600 text-xs mt-1"><?= e($errors['password'][0]) ?></p>

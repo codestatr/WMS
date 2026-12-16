@@ -27,6 +27,7 @@ class Validator
     private array      $data;
     private Translator $translator;
     private ?Database  $db;
+    private ?int       $tenantId;
 
     /**
      * Simple factory used by tests and lightweight call sites.
@@ -77,11 +78,12 @@ class Validator
     /** @var string Currently focused field */
     private string $field = '';
 
-    public function __construct(array $data, Translator $translator, ?Database $db = null)
+    public function __construct(array $data, Translator $translator, ?Database $db = null, ?int $tenantId = null)
     {
         $this->data       = $data;
         $this->translator = $translator;
         $this->db         = $db;
+        $this->tenantId   = $tenantId;
     }
 
     // ── Field focus ───────────────────────────────────────────────────────────
@@ -214,14 +216,33 @@ class Validator
         $value = (string) ($this->value($field) ?? '');
         $config = config('auth');
 
-        $ok = strlen($value) >= ($config['min_length'] ?? 10)
-            && (!($config['require_upper']   ?? true) || preg_match('/[A-Z]/', $value))
-            && (!($config['require_lower']   ?? true) || preg_match('/[a-z]/', $value))
-            && (!($config['require_digit']   ?? true) || preg_match('/[0-9]/', $value))
-            && (!($config['require_special'] ?? true) || preg_match('/[^A-Za-z0-9]/', $value));
+        // Count Unicode characters rather than UTF-8 bytes, and let accented
+        // letters satisfy the same case rules as ASCII letters.
+        $length = function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+        $hasUpper = preg_match('/\\p{Lu}/u', $value) === 1;
+        $hasLower = preg_match('/\\p{Ll}/u', $value) === 1;
+        $hasDigit = preg_match('/\\p{N}/u', $value) === 1;
+        $hasSpecial = preg_match('/[^\\p{L}\\p{N}]/u', $value) === 1;
 
-        if (!$ok) {
-            $this->addError($field, 'auth.password.weak', [':field' => $label ?? $field]);
+        $minLength = (int) ($config['min_length'] ?? 10);
+        if ($this->db && $this->tenantId) {
+            $tenantMin = $this->db->scalar(
+                "SELECT value FROM tenant_settings WHERE tenant_id=? AND `key`='min_password_length' LIMIT 1",
+                [$this->tenantId]
+            );
+            if ($tenantMin !== null && ctype_digit((string) $tenantMin)) {
+                $minLength = min(128, max(8, (int) $tenantMin));
+            }
+        }
+        $missing = [];
+        if ($length < $minLength) $missing[] = "at least {$minLength} characters";
+        if (($config['require_upper'] ?? true) && !$hasUpper) $missing[] = 'an uppercase letter';
+        if (($config['require_lower'] ?? true) && !$hasLower) $missing[] = 'a lowercase letter';
+        if (($config['require_digit'] ?? true) && !$hasDigit) $missing[] = 'a number';
+        if (($config['require_special'] ?? true) && !$hasSpecial) $missing[] = 'a symbol';
+
+        if ($missing) {
+            $this->addError($field, 'auth.password.weak_detail', [':requirements' => implode(', ', $missing)]);
         }
         return $this;
     }
@@ -371,6 +392,12 @@ class Validator
 
     private function addError(string $field, string $messageKey, array $params = []): void
     {
-        $this->errors[$field][] = $this->translator->t($messageKey, $params);
+        // Validator rules conventionally pass placeholders with their leading
+        // colon; Translator expects bare parameter names.
+        $normalised = [];
+        foreach ($params as $key => $value) {
+            $normalised[ltrim((string) $key, ':%{}')] = $value;
+        }
+        $this->errors[$field][] = $this->translator->t($messageKey, $normalised);
     }
 }

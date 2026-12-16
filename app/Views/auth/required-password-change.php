@@ -24,7 +24,7 @@
         <div>
           <label for="password" class="form-label"><?= t('common.auto.new_password') ?></label>
           <input id="password" name="password" type="password" class="form-input" required autocomplete="new-password" autofocus>
-          <p class="text-xs text-muted mt-1">At least 10 characters with uppercase, lowercase, a number, and a symbol.</p>
+          <p class="text-xs text-muted mt-1">At least <?= password_min_length($tenant ?? null) ?> characters with uppercase, lowercase, a number, and a symbol.</p>
         </div>
         <div>
           <label for="password_confirmation" class="form-label"><?= t('common.auto.confirm_new_password') ?></label>

@@ -11,7 +11,7 @@
       <?php foreach ($payments as $p): ?>
         <div class="px-4 py-3 flex items-center justify-between">
           <div>
-            <p class="text-sm font-medium"><?= e(ucfirst($p['method'] ?? 'payment')) ?></p>
+            <p class="text-sm font-medium"><?= e(wms_payment_method_label($p['method'] ?? 'payment')) ?></p>
             <p class="text-xs text-gray-400"><?= e(date('d M Y H:i', strtotime($p['received_at'] ?? 'now'))) ?></p>
             <?php if ($p['provider_ref']): ?>
               <p class="text-xs font-mono text-gray-400"><?= e($p['provider_ref']) ?></p>

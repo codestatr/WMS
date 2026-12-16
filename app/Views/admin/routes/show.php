@@ -36,8 +36,23 @@
       <?= csrf_field() ?>
       <div class="flex gap-3 items-end flex-wrap">
         <div class="flex-1 min-w-40">
-          <label for="stop_loc_id" class="form-label text-xs"><?= t('common.auto.service_location_id') ?></label>
-          <input type="number" id="stop_loc_id" name="service_location_id" class="form-input" required>
+          <label for="stop_loc_id" class="form-label text-xs">Service location</label>
+          <select id="stop_loc_id" name="service_location_id" class="form-input" required>
+            <option value="">Select a customer location</option>
+            <?php foreach (($locations ?? []) as $location): ?>
+              <?php
+                $locationParts = array_filter([
+                  $location['customer_name'] ?? '',
+                  $location['label'] ?? '',
+                  $location['building_name'] ?? '',
+                  $location['plot_number'] ?? '',
+                  $location['plus_code'] ?? '',
+                ], static fn($part) => trim((string) $part) !== '');
+              ?>
+              <option value="<?= (int) $location['id'] ?>"><?= e(implode(' · ', $locationParts)) ?></option>
+            <?php endforeach; ?>
+          </select>
+          <?php if (empty($locations)): ?><p class="text-xs text-muted mt-1">Create a service location for a customer before adding a route stop.</p><?php endif; ?>
         </div>
         <button type="submit" class="btn-primary text-sm"><?= te('action.save') ?></button>
       </div>

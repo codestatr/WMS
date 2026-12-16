@@ -90,11 +90,13 @@ class RouteController
         $request->get('gate')?->authorize('routes.view');
         $route = $this->findOrFail($request);
         $stops = RouteModel::stops((int) $route['id']);
+        $locations = RouteModel::serviceLocations((int) $request->get('tenant')->id());
 
         return $this->layout($response, $request, 'admin/routes/show', [
             'title' => e($route['name']),
             'route' => $route,
             'stops' => $stops,
+            'locations' => $locations,
         ]);
     }
 
@@ -169,6 +171,15 @@ class RouteController
 
         if (!$locationId) {
             Session::flash('error', 'Service location required.');
+            return $response->redirect("/routes/{$route['id']}");
+        }
+
+        $validLocation = \App\Core\Database::getInstance()->scalar(
+            'SELECT COUNT(*) FROM service_locations WHERE id = ? AND tenant_id = ?',
+            [$locationId, $tenantId]
+        );
+        if (!(int) $validLocation) {
+            Session::flash('error', 'Select a valid service location for this tenant.');
             return $response->redirect("/routes/{$route['id']}");
         }
 

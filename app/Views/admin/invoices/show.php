@@ -140,7 +140,7 @@ $canRecord = $gate?->allows('payments.record') && !in_array($invoice['status'],[
           <?php foreach ($payments as $p): ?>
             <tr>
               <td><?= e(substr($p['received_at']??'',0,10)) ?></td>
-              <td><?= e(ucwords(str_replace('_',' ',$p['method']??''))) ?></td>
+              <td><?= e(wms_payment_method_label($p['method'] ?? '')) ?></td>
               <td class="font-mono"><?= format_money((int)$p['amount_minor'],$currency) ?></td>
               <td class="font-mono text-xs"><?= e($p['provider_ref']??'-') ?></td>
               <td><a href="/invoices/receipts/<?= (int)$p['id'] ?>" target="_blank" class="text-link text-xs hover:underline"><?= ui_icon('printer') ?> Receipt</a></td>

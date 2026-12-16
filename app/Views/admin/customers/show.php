@@ -85,6 +85,85 @@ $statusIcons  = ['active'=>'check','pending'=>'clock','suspended'=>'pause','clos
     </dl>
   </div>
 
+  <!-- Customer portal access -->
+  <section class="card space-y-4">
+    <div>
+      <h3 class="font-semibold">Customer portal access</h3>
+      <p class="text-sm text-muted mt-1">Create a sign-in for this customer or set a new password on their existing account. Portal sign-in: <a class="text-primary underline" href="/portal/login">/portal/login</a>.</p>
+    </div>
+    <?php if (!empty($portalAccount)): ?>
+      <p class="text-sm">Account linked: <strong><?= e($portalAccount['email']) ?></strong>
+        <span class="badge <?= $portalAccount['status'] === 'active' ? 'badge-success' : 'badge-warning' ?> ml-2"><?= e(ucfirst($portalAccount['status'])) ?></span>
+      </p>
+    <?php else: ?>
+      <p class="text-sm text-muted">No portal account is linked yet.</p>
+    <?php endif; ?>
+    <?php if ($gate?->allows('customers.edit')): ?>
+      <form method="POST" action="/customers/<?= (int) $customer['id'] ?>/portal-account" class="space-y-3 border-t border-surface pt-4">
+        <?= csrf_field() ?>
+        <div>
+          <label for="portal-email" class="form-label text-xs">Portal email *</label>
+          <input id="portal-email" type="email" name="email" class="form-input" maxlength="254" value="<?= e($portalAccount['email'] ?? $customer['email'] ?? '') ?>" required autocomplete="email">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="portal-password" class="form-label text-xs"> <?= !empty($portalAccount) ? 'New password' : 'Password' ?> *</label>
+            <input id="portal-password" type="password" name="password" class="form-input" required autocomplete="new-password">
+          </div>
+          <div>
+            <label for="portal-password-confirmation" class="form-label text-xs">Confirm password *</label>
+            <input id="portal-password-confirmation" type="password" name="password_confirmation" class="form-input" required autocomplete="new-password">
+          </div>
+        </div>
+        <p class="text-xs text-muted">Use the password rules shown by the system, then give the customer their sign-in details directly.</p>
+        <button type="submit" class="btn-primary text-sm"><?= !empty($portalAccount) ? 'Save portal password' : 'Create portal account' ?></button>
+      </form>
+    <?php endif; ?>
+  </section>
+
+  <!-- Service locations -->
+  <section class="card space-y-4">
+    <div>
+      <h3 class="font-semibold">Service locations</h3>
+      <p class="text-sm text-muted mt-1">Collection addresses for this customer. Saved locations can be assigned to route stops.</p>
+    </div>
+    <?php if (!empty($locations)): ?>
+      <ul class="divide-y divide-surface border-y border-surface">
+        <?php foreach ($locations as $location): ?>
+          <li class="py-3">
+            <p class="font-medium text-sm"><?= e($location['label'] ?: 'Location') ?></p>
+            <?php if (!empty($location['notes'])): ?><p class="text-sm text-muted mt-1"><?= e($location['notes']) ?></p><?php endif; ?>
+            <?php if (!empty($location['plus_code'])): ?><p class="font-mono text-xs text-muted mt-1"><?= e($location['plus_code']) ?></p><?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    <?php else: ?>
+      <p class="text-sm text-muted">No service locations yet.</p>
+    <?php endif; ?>
+
+    <?php if ($gate?->allows('customers.edit')): ?>
+      <form method="POST" action="/customers/<?= (int) $customer['id'] ?>/locations" class="space-y-3 border-t border-surface pt-4">
+        <?= csrf_field() ?>
+        <h4 class="text-sm font-semibold">Add a location</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="location-label" class="form-label text-xs">Location name *</label>
+            <input id="location-label" name="label" class="form-input" maxlength="150" placeholder="Home, shop, office" required>
+          </div>
+          <div>
+            <label for="location-plus-code" class="form-label text-xs">Plus Code (optional)</label>
+            <input id="location-plus-code" name="plus_code" class="form-input" maxlength="20" placeholder="e.g. 6GCR...">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="location-address" class="form-label text-xs">Address or landmark</label>
+            <textarea id="location-address" name="notes" class="form-input" rows="2" placeholder="Estate, street, building, landmark"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary text-sm">Save location</button>
+      </form>
+    <?php endif; ?>
+  </section>
+
   <!-- Quick links panel -->
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
     <?php $quickLinks = [

@@ -308,6 +308,25 @@ function te(string $key, array $params = [], ?string $locale = null): string
     return htmlspecialchars(t($key, $params, $locale), ENT_QUOTES, 'UTF-8');
 }
 
+/** Password length used by account forms, including a tenant override. */
+function password_min_length(mixed $tenant = null): int
+{
+    $min = (int) config('auth.min_length', 10);
+    $tenantId = $tenant instanceof \App\Core\TenantScope
+        ? $tenant->id()
+        : (is_array($tenant) ? (int) ($tenant['id'] ?? 0) : (is_numeric($tenant) ? (int) $tenant : 0));
+    if ($tenantId > 0) {
+        $value = \App\Core\Database::getInstance()->scalar(
+            "SELECT value FROM tenant_settings WHERE tenant_id=? AND `key`='min_password_length' LIMIT 1",
+            [$tenantId]
+        );
+        if ($value !== null && ctype_digit((string) $value)) {
+            $min = min(128, max(8, (int) $value));
+        }
+    }
+    return $min;
+}
+
 /** Resolve configurable footer credit text, falling back to the active locale. */
 function footer_credit_text(?string $locale = null): string
 {
@@ -337,6 +356,22 @@ function money(int $minor, string $currency): Money
 function format_money(int $minor, string $currency): string
 {
     return Money::ofMinor($minor, $currency)->format();
+}
+
+/** Return a customer-friendly payment name while keeping provider slugs internal. */
+function wms_payment_method_label(mixed $value): string
+{
+    $label = trim((string) ($value ?? ''));
+    if ($label === '') {
+        return 'Payment';
+    }
+
+    $key = strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '_', $label), '_'));
+    if (in_array($key, ['mpesa', 'm_pesa', 'mpesa_daraja', 'm_pesa_daraja', 'mpesadaraja'], true)) {
+        return 'M-Pesa';
+    }
+
+    return ucwords(str_replace('_', ' ', $label));
 }
 
 function boolish(mixed $value, bool $default = false): bool

@@ -76,7 +76,7 @@ class CollectorController
         $data['phone'] = trim((string) ($data['phone'] ?? ''));
         $data['email'] = trim((string) ($data['email'] ?? '')) ?: null;
         $db   = Database::getInstance();
-        $v    = new Validator($data, $request->get('translator'), $db);
+        $v    = new Validator($data, $request->get('translator'), $db, $tenantId);
         $v->required('name')->maxLength('name', 150)
           ->required('phone')->phone('phone', $request->get('tenant')->country())
           ->required('password')->password('password')

@@ -19,15 +19,16 @@
     .skip-link{position:absolute;left:-9999px;top:0;z-index:999}
     .skip-link:focus{left:0;background:var(--sidebar-bg);color:var(--sidebar-text);padding:.5rem 1rem;z-index:9999}
     body.portal-body{background:var(--bg);color:var(--text)}
-    .portal-topbar{background:var(--surface);color:var(--text);border-bottom:1px solid var(--surface-border)}
-    .portal-shell{max-width:76rem}
+    .portal-topbar{color:var(--sidebar-text);background:var(--sidebar-bg);border-bottom:3px solid var(--primary);box-shadow:0 6px 20px rgb(15 23 42 / .14)}
+    .portal-shell{max-width:90rem}
     .portal-desktop-nav{padding:.25rem 0}
-    .portal-nav-link{display:flex;align-items:center;gap:.5rem;padding:.55rem .65rem;border-radius:.375rem;font-size:.875rem;font-weight:500;transition:background-color 100ms ease,color 100ms ease}
-    .portal-nav-link:hover{background:var(--surface-tint)}
-    .portal-nav-link.active{background:var(--surface-tint);color:var(--text);font-weight:600}
+    .portal-nav-link{display:flex;align-items:center;gap:.65rem;padding:.72rem .8rem;border-radius:.7rem;font-size:.9rem;font-weight:500;transition:background-color 140ms ease,color 140ms ease}
+    .portal-nav-link:hover{background:color-mix(in srgb,var(--sidebar-text) 10%,var(--sidebar-bg));color:var(--sidebar-text)}
+    .portal-nav-link.active{background:color-mix(in srgb,var(--primary) 25%,var(--sidebar-bg));color:var(--sidebar-text);font-weight:700;box-shadow:inset 3px 0 0 var(--primary)}
     .portal-nav-link svg{width:1rem;height:1rem;flex:none}
     .portal-mobile-nav{overflow-x:auto;scrollbar-width:none}.portal-mobile-nav::-webkit-scrollbar{display:none}
-    .portal-mobile-nav a{min-width:3.5rem;flex:1}.portal-mobile-nav a span:last-child{white-space:nowrap;font-size:.68rem}
+    .portal-mobile-nav a{min-width:3.5rem;flex:1;color:color-mix(in srgb,var(--sidebar-text) 72%,transparent)}.portal-mobile-nav a span:last-child{white-space:nowrap;font-size:.68rem}
+    .portal-mobile-nav a[aria-current="page"]{color:var(--sidebar-text);box-shadow:inset 0 3px 0 var(--primary)}
     .portal-content{min-height:65vh}.portal-footer{padding-bottom:max(1rem,env(safe-area-inset-bottom))}
     @media(max-width:639px){.portal-topbar>div{min-height:4.5rem}.portal-content{padding-top:1rem}.portal-mobile-nav{padding-bottom:env(safe-area-inset-bottom)}}
   </style>
@@ -38,29 +39,33 @@
   <!-- Top bar -->
   <header class="portal-topbar sticky top-0 z-40">
     <div class="portal-shell mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="/portal" class="flex flex-col items-center justify-center gap-1 leading-tight">
+      <a href="/portal" class="portal-brand leading-tight">
+        <span class="portal-brand-mark">
         <?php if (tenant_logo_url($tenant)): ?>
-          <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="" class="h-9 w-9 object-contain rounded-sm bg-white p-1">
+          <img src="<?= e(tenant_logo_url($tenant)) ?>" alt="">
+        <?php else: ?>
+          <span aria-hidden="true"><?= e(mb_strtoupper(mb_substr(wms_brand_name($tenant ?? null), 0, 1))) ?></span>
         <?php endif; ?>
-        <span class="font-semibold text-xs"><?= e(wms_brand_name($tenant ?? null)) ?></span>
+        </span>
+        <span><?= e(wms_brand_name($tenant ?? null)) ?></span>
       </a>
       <?php if ($customer ?? null): ?>
-        <div class="flex items-center gap-3">
-          <span class="text-sm opacity-85 hidden sm:inline truncate max-w-32"><?= e($customer['name']) ?></span>
+        <div class="portal-user-pill">
+          <span class="text-sm hidden sm:inline truncate max-w-48"><?= e($customer['name']) ?></span>
           <form method="POST" action="/portal/logout" class="inline">
             <?= csrf_field() ?>
-            <button class="text-sm opacity-85 hover:opacity-100 underline">Sign out</button>
+            <button class="portal-signout">Sign out</button>
           </form>
         </div>
       <?php else: ?>
-        <a href="/portal/login" class="text-sm opacity-85 hover:opacity-100">Sign in</a>
+        <a href="/portal/login" class="portal-signout">Sign in</a>
       <?php endif; ?>
     </div>
   </header>
 
   <?php if ($customer ?? null): ?>
     <!-- Bottom navigation (mobile-first) -->
-    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 z-40 sm:hidden"
+    <nav class="portal-mobile-dock fixed bottom-0 inset-x-0 border-t z-40 sm:hidden"
          aria-label="Portal navigation">
       <div class="portal-mobile-nav flex h-16">
         <?php
@@ -68,10 +73,17 @@
         $navItems = [
           ['/portal',          'home', 'Home'],
           ['/portal/invoices', 'file', 'Invoices'],
-          ['/portal/payments', 'wallet', 'Pay'],
+          ['/portal/payments', 'wallet', 'M-Pesa'],
           ['/portal/pickups',  'trash', 'Pickup'],
           ['/portal/tickets',  'ticket', 'Tickets'],
           ['/portal/rewards', 'wallet', 'Rewards'],
+          ['/portal/profile',  'user', 'Profile'],
+        ];
+        $mobileNavItems = [
+          ['/portal',          'home', 'Home'],
+          ['/portal/invoices', 'file', 'Invoices'],
+          ['/portal/payments', 'wallet', 'M-Pesa'],
+          ['/portal/pickups',  'trash', 'Pickup'],
           ['/portal/profile',  'user', 'Profile'],
         ];
         $portalIcons = [
@@ -82,14 +94,13 @@
           'user' => '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20a7 7 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
           'wallet' => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 16.5zM4 8h16m-4 5h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         ];
-        foreach ($navItems as [$href, $icon, $label]):
+        foreach ($mobileNavItems as [$href, $icon, $label]):
           $active = rtrim($uri,'/')===$href || str_starts_with($uri, $href.'/');
         ?>
           <a href="<?= e($href) ?>"
-             class="flex items-center justify-center gap-0.5 text-xs
-                    <?= $active ? 'text-brand-800 font-semibold' : 'text-gray-500' ?>
-                    min-h-touch"
+             class="flex flex-col items-center justify-center gap-1 text-xs min-h-touch"
              <?= $active ? 'aria-current="page"' : '' ?>>
+            <span class="w-5 h-5" aria-hidden="true"><?= $portalIcons[$icon] ?></span>
             <span><?= $label ?></span>
           </a>
         <?php endforeach; ?>
@@ -98,13 +109,13 @@
 
     <!-- Sidebar (desktop) -->
     <div class="hidden sm:flex portal-shell mx-auto px-4 gap-5">
-      <aside class="w-52 pt-6 shrink-0">
+      <aside class="portal-sidebar w-56 pt-4 shrink-0">
         <nav aria-label="Portal menu" class="portal-desktop-nav space-y-1 sticky top-24">
           <?php foreach ($navItems as [$href, $icon, $label]):
             $active = rtrim($uri,'/')===$href || str_starts_with($uri, $href.'/');
           ?>
             <a href="<?= e($href) ?>"
-               class="portal-nav-link <?= $active ? 'active' : 'text-gray-700' ?>"
+               class="portal-nav-link <?= $active ? 'active' : '' ?>"
                <?= $active ? 'aria-current="page"' : '' ?>>
               <span class="w-5 h-5" aria-hidden="true"><?= $portalIcons[$icon] ?></span><?= $label ?>
             </a>

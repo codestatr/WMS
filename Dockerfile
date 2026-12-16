@@ -1,3 +1,13 @@
+FROM node:20-alpine AS assets
+
+WORKDIR /build
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY tailwind.config.js ./
+COPY app ./app
+COPY public ./public
+RUN npm run build
+
 FROM php:8.3-apache
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -19,6 +29,7 @@ WORKDIR /var/www/wms
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-autoloader --no-interaction --prefer-dist --no-progress
 COPY . .
+COPY --from=assets /build/public/css/app.min.css /var/www/wms/public/css/app.min.css
 RUN composer dump-autoload --no-dev --optimize
 COPY docker/entrypoint.sh /usr/local/bin/wms-entrypoint
 RUN chmod +x /usr/local/bin/wms-entrypoint \
