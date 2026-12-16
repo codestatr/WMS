@@ -32,7 +32,8 @@ COPY . .
 COPY --from=assets /build/public/css/app.min.css /var/www/wms/public/css/app.min.css
 RUN composer dump-autoload --no-dev --optimize
 COPY docker/entrypoint.sh /usr/local/bin/wms-entrypoint
-RUN chmod +x /usr/local/bin/wms-entrypoint \
+RUN sed -i 's/\r$//' /usr/local/bin/wms-entrypoint \
+    && chmod +x /usr/local/bin/wms-entrypoint \
     && mkdir -p storage/framework/sessions storage/framework/cache storage/logs \
     && chown -R www-data:www-data storage
 
